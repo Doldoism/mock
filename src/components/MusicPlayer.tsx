@@ -23,6 +23,7 @@ let lyrics: Lyric[] = [];
 let lyricKey = "";
 let booted = false;
 let showLyricGlobal = true;
+let mobileCollapsedGlobal = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 const url = (name: string) => `/music/${encodeURIComponent(name)}`;
@@ -132,6 +133,10 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
     showLyricGlobal = !showLyricGlobal;
     emit();
   };
+  const toggleCollapse = () => {
+    mobileCollapsedGlobal = !mobileCollapsedGlobal;
+    emit();
+  };
   const seek = (v: number) => {
     if (Number.isFinite(v)) audio.currentTime = v;
   };
@@ -205,7 +210,7 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
   }
 
   return (
-    <div class="music-mobile" aria-label="音乐播放器">
+    <div class={`music-mobile${mobileCollapsedGlobal ? " is-collapsed" : ""}`} aria-label="音乐播放器">
       <div class="mm-top">
         <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
         <div class="mm-meta">
@@ -215,7 +220,7 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
         <div class="mm-ctl">
           <button
             type="button"
-            class="mm-btn"
+            class="mm-btn mm-step"
             aria-label="上一曲"
             disabled={s.index <= 0}
             onClick={() => loadTrack(s.index - 1, true)}
@@ -232,7 +237,7 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
           </button>
           <button
             type="button"
-            class="mm-btn"
+            class="mm-btn mm-step"
             aria-label="下一曲"
             disabled={s.index >= s.total - 1}
             onClick={() => loadTrack(s.index + 1, true)}
@@ -247,6 +252,15 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
             onClick={toggleLyric}
           >
             词
+          </button>
+          <button
+            type="button"
+            class="mm-btn mm-toggle"
+            aria-label={mobileCollapsedGlobal ? "展开播放器" : "收起播放器"}
+            aria-expanded={!mobileCollapsedGlobal}
+            onClick={toggleCollapse}
+          >
+            <Icon name="chevronDown" />
           </button>
         </div>
       </div>

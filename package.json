@@ -1,8 +1,11 @@
 {
   "name": "mock",
   "private": true,
-  "version": "6.2.0",
+  "version": "6.3.0",
   "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
   "scripts": {
     "dev": "node scripts/build-banks.mjs && vite",
     "build": "node scripts/build-banks.mjs && tsc --noEmit && vite build",

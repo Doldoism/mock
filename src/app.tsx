@@ -21,6 +21,7 @@ import { Icon, IconSprite, type IconName } from "./components/icons";
 import { Dialog, SoftkeyBar } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { FeedbackDialog } from "./components/FeedbackDialog";
+import { MocksWord } from "./components/BrandWordmark";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
 import { PaperView } from "./views/PaperView";
@@ -77,10 +78,7 @@ export function App() {
   const [toast, setToast] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
-  const [playerHidden, setPlayerHidden] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
-  const lastScrollY = useRef(0);
-  const scrollCooldown = useRef(0);
 
   useEffect(() => {
     if (!saveData(data)) {
@@ -91,37 +89,7 @@ export function App() {
 
   useEffect(() => {
     stageRef.current?.scrollTo({ top: 0 });
-    lastScrollY.current = 0;
-    scrollCooldown.current = 0;
-    setPlayerHidden(false);
   }, [view]);
-
-  // 手机播放条：下滚隐藏、上滚显示，回到顶部一定显示。
-  // 切换后进入冷却并重置基准，避免折叠播放条引起的 scrollTop 抖动来回翻转。
-  function handleStageScroll(e: Event) {
-    const el = e.currentTarget as HTMLElement;
-    const now = window.performance.now();
-    const y = el.scrollTop;
-    const dy = y - lastScrollY.current;
-    lastScrollY.current = y;
-    if (now < scrollCooldown.current) return;
-    if (Math.abs(dy) < 8) return;
-    const settle = () => {
-      lastScrollY.current = el.scrollTop;
-    };
-    const toggle = (hide: boolean) => {
-      setPlayerHidden(hide);
-      scrollCooldown.current = now + 420;
-      window.setTimeout(settle, 90);
-      window.setTimeout(settle, 280);
-    };
-    if (y < 24) {
-      if (playerHidden) toggle(false);
-      return;
-    }
-    if (dy > 0 && !playerHidden) toggle(true);
-    else if (dy < 0 && playerHidden) toggle(false);
-  }
 
   function notify(msg: string) {
     setToast(msg);
@@ -534,6 +502,7 @@ export function App() {
     else setFeedbackOpen(true);
   };
   const isFlipSession = view.name === "session" && data.activeSession?.kind === "flip";
+  const dictEnabled = view.name === "subjects" || view.name === "paper";
 
   const subjectsProps = {
     data,
@@ -679,12 +648,15 @@ export function App() {
     <div class={`app app-${view.name}`} data-view={view.name}>
       <IconSprite />
       <aside class="rail" aria-label="侧栏">
-        <button type="button" class="brand-card" onClick={goHome} aria-label="回到学科首页">
-          <span class="mark" aria-hidden="true">
-            <span class="mark-d">D</span>
-          </span>
-          <span class="brand-name">Doldo mocks</span>
-        </button>
+        <div class="brand-card">
+          <button type="button" class="brand-home" onClick={goHome} aria-label="回到学科首页">
+            <span class="mark" aria-hidden="true">
+              <span class="mark-d">D</span>
+            </span>
+            <span class="brand-name">Doldo</span>
+          </button>{" "}
+          <MocksWord enabled={dictEnabled} idSuffix="rail" />
+        </div>
 
         <nav class="rail-nav" aria-label="主导航">
           {navItems.map((item) => (
@@ -707,12 +679,12 @@ export function App() {
         </div>
       </aside>
 
-      <div class="stage" id="stage" ref={stageRef} onScroll={handleStageScroll}>
+      <div class="stage" id="stage" ref={stageRef}>
         <div class="tab-ribbon" aria-hidden="true">
           <span>{ribbonText()}</span>
         </div>
 
-        <header class={`topbar${playerHidden ? " is-player-hidden" : ""}`}>
+        <header class="topbar">
           <div class="top-left">
             <button
               type="button"
@@ -738,7 +710,8 @@ export function App() {
               <span class="mark mark-sm" aria-hidden="true">
                 <span class="mark-d">D</span>
               </span>
-              <span class="brand-name">Doldo mocks</span>
+              <span class="brand-name">Doldo</span>{" "}
+              <MocksWord enabled={dictEnabled} idSuffix="mobile" />
             </div>
             <span class="m-page">{ribbonText()}</span>
           </div>
@@ -775,11 +748,7 @@ export function App() {
         </Dialog>
       ) : null}
 
-      <FeedbackDialog
-        open={feedbackOpen}
-        context={ribbonText() || "Doldo mocks"}
-        onClose={() => setFeedbackOpen(false)}
-      />
+      <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
 
       {toast ? (
         <div class="toast" role="status">

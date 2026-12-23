@@ -101,11 +101,18 @@ async function runDesktop(browser) {
   await shot(page, "01-home");
   check((await page.locator(".subject-card").count()) === 2, "首页应显示 2 个学科");
   const bodyText = await page.locator("body").innerText();
-  check(bodyText.includes("Doldo mocks"), "页面页头未显示 Doldo mocks");
+  check(bodyText.replace(/\s+/g, "").includes("Doldomocks"), "页面页头未显示 Doldo mocks");
   check((await page.title()) === "Doldo科诨", "站点 title 应为 Doldo科诨，实际 " + (await page.title()));
   const navOrder = await page.locator(".rail-item .nav-label").allInnerTexts();
   check(navOrder.join("|") === "学科|错题本|统计|反馈|设置", "左栏导航顺序应为 学科|错题本|统计|反馈|设置，实际 " + navOrder.join("|"));
   await noOverflow(page, "home");
+
+  // 字标 mocks 词典气泡（桌面悬停）
+  await page.locator(".rail .mocks-word").hover();
+  await page.locator(".dict-pop").waitFor();
+  check((await page.locator(".dict-pop").innerText()).includes("模拟"), "词典气泡缺少 mock 释义");
+  await page.mouse.move(700, 500);
+  await page.waitForTimeout(150);
 
   await page.locator(".subject-card").first().click();
   await page.locator(".view-subject").waitFor();
@@ -325,6 +332,12 @@ async function runMobile(browser) {
   await page.locator(".view-subjects").waitFor();
   await shot(page, "21-mobile-home");
   await noOverflow(page, "mobile-home");
+
+  // 手机播放条手动收起/展开
+  await page.locator(".mm-toggle").click();
+  check((await page.locator(".music-mobile").getAttribute("class")).includes("is-collapsed"), "手机播放条未收起");
+  await page.locator(".mm-toggle").click();
+  await page.waitForTimeout(120);
 
   // 菜单弹窗
   await page.locator(".softbar .soft-key.is-left").click();

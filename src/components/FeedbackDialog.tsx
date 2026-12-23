@@ -3,7 +3,8 @@ import { Dialog } from "./ui";
 
 const FEEDBACK_ENDPOINT = "https://formspree.io/f/xrpqwdpz";
 
-export function FeedbackDialog(props: { open: boolean; context: string; onClose: () => void }) {
+/** 全站统一反馈：不绑定页面上下文，任何入口提交的都是同一份反馈。 */
+export function FeedbackDialog(props: { open: boolean; onClose: () => void }) {
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -45,10 +46,9 @@ export function FeedbackDialog(props: { open: boolean; context: string; onClose:
   return (
     <Dialog title="反馈" onClose={props.onClose}>
       <form class="feedback-form" ref={formRef} onSubmit={submit}>
-        <p class="feedback-note">关于「{props.context || "Doldo科诨"}」</p>
-        <input type="hidden" name="note" value={props.context} />
+        <p class="feedback-note">你的反馈会直接发给作者，全站使用同一份反馈表单。</p>
         <input type="hidden" name="url" value={typeof window !== "undefined" ? window.location.href : ""} />
-        <input type="hidden" name="_subject" value={`Doldo科诨 反馈 · ${props.context || "页面"}`} />
+        <input type="hidden" name="_subject" value="Doldo科诨 反馈" />
         <input type="text" name="_gotcha" class="feedback-gotcha" tabIndex={-1} autoComplete="off" />
         <label class="field-label">
           您的称呼
