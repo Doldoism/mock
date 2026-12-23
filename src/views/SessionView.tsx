@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ActiveSession, CatalogView, DoneRecord, Question, Rating } from "../types";
 import { formatDuration } from "../lib/logic";
-import { Dialog, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
+import { Dialog, SoftkeyBar, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 
 export interface SessionActions {
@@ -595,7 +595,7 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
   );
 }
 
-function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions: SessionActions }) {
+function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions: SessionActions; onMenu?: () => void }) {
   const { session, catalog, actions } = props;
   const entry = session.pending[0];
   const question = entry ? catalog.questions.get(entry.questionKey) : undefined;
@@ -608,7 +608,7 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
     setLeaving(null);
     scrollTop();
     if (!enterFrom) return;
-    const t = window.setTimeout(() => setEnterFrom(null), 300);
+    const t = window.setTimeout(() => setEnterFrom(null), 420);
     return () => window.clearTimeout(t);
   }, [entry?.entryId]);
 
@@ -623,7 +623,7 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
     window.setTimeout(() => {
       setEnterFrom(direction === "right" ? "left" : "right");
       actions.rateFlip(direction === "left" ? "unknown" : "known");
-    }, 240);
+    }, 320);
   }
 
   useEffect(() => {
@@ -660,6 +660,10 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
             </button>
           </div>
         </div>
+        <SoftkeyBar
+          left={{ label: "菜单", onClick: () => props.onMenu?.() }}
+          right={{ label: "退出", onClick: actions.exitSession }}
+        />
       </section>
     );
   }
@@ -765,11 +769,29 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
           </div>
         </div>
       </div>
+
+      {phase === "ask" ? (
+        <SoftkeyBar
+          left={{ label: "菜单", onClick: () => props.onMenu?.() }}
+          center={{ label: "显示答案", onClick: actions.revealFlip, accent: true, title: "空格 / Enter" }}
+          right={{ label: "退出", onClick: actions.exitSession, title: "退出并保留本轮" }}
+        />
+      ) : (
+        <SoftkeyBar
+          left={{ label: "不会", onClick: () => rate("left"), title: "1 / ←", disabled: leaving !== null }}
+          right={{ label: "会", onClick: () => rate("right"), title: "2 / →", disabled: leaving !== null }}
+        />
+      )}
     </section>
   );
 }
 
-export function SessionView(props: { session: ActiveSession; catalog: CatalogView; actions: SessionActions }) {
+export function SessionView(props: {
+  session: ActiveSession;
+  catalog: CatalogView;
+  actions: SessionActions;
+  onMenu?: () => void;
+}) {
   if (props.session.kind === "exam") return <ExamView {...props} />;
   if (props.session.kind === "flip") return <FlipView {...props} />;
   return <PracticeView {...props} />;

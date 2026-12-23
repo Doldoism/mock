@@ -2,13 +2,11 @@ import type { AppData, Subject } from "../types";
 import { Icon } from "../components/icons";
 import { pad2, tapActivate } from "../components/ui";
 import { countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
-import { sessionModeLabel } from "../lib/logic";
 
 export function SubjectView(props: {
   subject: Subject;
   data: AppData;
   onOpenPaper: (paperId: string) => void;
-  onResume: () => void;
 }) {
   const { subject, data } = props;
   return (
@@ -29,18 +27,13 @@ export function SubjectView(props: {
       <div class="subject-list">
         {subject.papers.map((paper, i) => {
           const c = countsForPaper(paper, data);
-          const active = data.activeSession && data.activeSession.paperId === paper.id ? data.activeSession : null;
           const meta = `${paper.chapters.length} 章 · ${paper.questions.length} 题 · 已会 ${knownCount(c)} / ${c.total}`;
           return (
             <button
               key={paper.id}
               type="button"
               class="subject-card paper-card"
-              onClick={(e) =>
-                tapActivate(e.currentTarget as HTMLElement, () =>
-                  active ? props.onResume() : props.onOpenPaper(paper.id),
-                )
-              }
+              onClick={(e) => tapActivate(e.currentTarget as HTMLElement, () => props.onOpenPaper(paper.id))}
             >
               <span class="subject-num slab-dots" aria-hidden="true">
                 {pad2(i + 1)}
@@ -50,7 +43,6 @@ export function SubjectView(props: {
                 <span class="subject-meta">
                   {meta}
                   {needsWorkCount(c) > 0 ? ` · 待巩固 ${needsWorkCount(c)}` : ""}
-                  {active ? ` · 继续${sessionModeLabel(active)}` : ""}
                 </span>
               </span>
               <span class="tile tile-go">

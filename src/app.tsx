@@ -1,5 +1,5 @@
 import { Fragment } from "preact";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { AppData, CatalogView, RoundResult, SessionSetup } from "./types";
 import { catalog, questionsInScopes } from "./lib/catalog";
 import {
@@ -20,6 +20,7 @@ import { emptyData, loadData, normalizeData, saveData } from "./lib/storage";
 import { Icon, IconSprite, type IconName } from "./components/icons";
 import { Dialog, SoftkeyBar } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
+import { FeedbackDialog } from "./components/FeedbackDialog";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
 import { PaperView } from "./views/PaperView";
@@ -75,6 +76,11 @@ export function App() {
   const [result, setResult] = useState<RoundResult | null>(null);
   const [toast, setToast] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [playerHidden, setPlayerHidden] = useState(false);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const lastScrollY = useRef(0);
+  const scrollCooldown = useRef(0);
 
   useEffect(() => {
     if (!saveData(data)) {
@@ -84,8 +90,38 @@ export function App() {
   }, [data]);
 
   useEffect(() => {
-    document.querySelector(".stage")?.scrollTo({ top: 0 });
+    stageRef.current?.scrollTo({ top: 0 });
+    lastScrollY.current = 0;
+    scrollCooldown.current = 0;
+    setPlayerHidden(false);
   }, [view]);
+
+  // 手机播放条：下滚隐藏、上滚显示，回到顶部一定显示。
+  // 切换后进入冷却并重置基准，避免折叠播放条引起的 scrollTop 抖动来回翻转。
+  function handleStageScroll(e: Event) {
+    const el = e.currentTarget as HTMLElement;
+    const now = window.performance.now();
+    const y = el.scrollTop;
+    const dy = y - lastScrollY.current;
+    lastScrollY.current = y;
+    if (now < scrollCooldown.current) return;
+    if (Math.abs(dy) < 8) return;
+    const settle = () => {
+      lastScrollY.current = el.scrollTop;
+    };
+    const toggle = (hide: boolean) => {
+      setPlayerHidden(hide);
+      scrollCooldown.current = now + 420;
+      window.setTimeout(settle, 90);
+      window.setTimeout(settle, 280);
+    };
+    if (y < 24) {
+      if (playerHidden) toggle(false);
+      return;
+    }
+    if (dy > 0 && !playerHidden) toggle(true);
+    else if (dy < 0 && playerHidden) toggle(false);
+  }
 
   function notify(msg: string) {
     setToast(msg);
@@ -483,15 +519,21 @@ export function App() {
     return true;
   }
 
-  const navItems: Array<{ key: NavKey; label: string; icon: IconName; view: View }> = [
+  const navItems: Array<{ key: NavKey | "feedback"; label: string; icon: IconName; view?: View }> = [
     { key: "subjects", label: "学科", icon: "subjects", view: { name: "subjects" } },
     { key: "wrongbook", label: "错题本", icon: "wrongbook", view: { name: "wrongbook" } },
     { key: "stats", label: "统计", icon: "stats", view: { name: "stats" } },
+    { key: "feedback", label: "反馈", icon: "feedback" },
     { key: "settings", label: "设置", icon: "settings", view: { name: "settings" } },
   ];
 
   const activeNav = navKeyFor(view);
   const openMenu = () => setMenuOpen(true);
+  const openNavItem = (item: (typeof navItems)[number]) => {
+    if (item.view) go(item.view);
+    else setFeedbackOpen(true);
+  };
+  const isFlipSession = view.name === "session" && data.activeSession?.kind === "flip";
 
   const subjectsProps = {
     data,
@@ -512,7 +554,6 @@ export function App() {
             subject={subject}
             data={data}
             onOpenPaper={(paperId) => go({ name: "paper", paperId })}
-            onResume={() => setView({ name: "session" })}
           />
         );
       }
@@ -543,7 +584,7 @@ export function App() {
       }
       case "session":
         if (!data.activeSession) return <SubjectsView {...subjectsProps} />;
-        return <SessionView session={data.activeSession} catalog={catalog} actions={sessionActions} />;
+        return <SessionView session={data.activeSession} catalog={catalog} actions={sessionActions} onMenu={openMenu} />;
       case "result":
         if (!result) {
           return (
@@ -652,7 +693,7 @@ export function App() {
               type="button"
               class={`rail-item${activeNav === item.key ? " is-active" : ""}`}
               title={item.label}
-              onClick={() => go(item.view)}
+              onClick={() => openNavItem(item)}
             >
               <Icon name={item.icon} class="rail-ic" />
               <span class="nav-label">{item.label}</span>
@@ -666,12 +707,12 @@ export function App() {
         </div>
       </aside>
 
-      <div class="stage" id="stage">
+      <div class="stage" id="stage" ref={stageRef} onScroll={handleStageScroll}>
         <div class="tab-ribbon" aria-hidden="true">
           <span>{ribbonText()}</span>
         </div>
 
-        <header class="topbar">
+        <header class={`topbar${playerHidden ? " is-player-hidden" : ""}`}>
           <div class="top-left">
             <button
               type="button"
@@ -710,7 +751,7 @@ export function App() {
         </main>
       </div>
 
-      <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />
+      {isFlipSession ? null : <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />}
 
       {menuOpen ? (
         <Dialog title="菜单" onClose={() => setMenuOpen(false)}>
@@ -722,7 +763,7 @@ export function App() {
                 class="menu-row"
                 onClick={() => {
                   setMenuOpen(false);
-                  go(item.view);
+                  openNavItem(item);
                 }}
               >
                 <Icon name={item.icon} class="menu-ic" />
@@ -733,6 +774,12 @@ export function App() {
           </div>
         </Dialog>
       ) : null}
+
+      <FeedbackDialog
+        open={feedbackOpen}
+        context={ribbonText() || "Doldo mocks"}
+        onClose={() => setFeedbackOpen(false)}
+      />
 
       {toast ? (
         <div class="toast" role="status">

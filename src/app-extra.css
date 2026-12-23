@@ -2620,3 +2620,488 @@ textarea.select-input {
     font-size: 12.5px;
   }
 }
+
+/* ==========================================================================
+   v6.2 设计审查后的结构与视觉修订
+   1) 波点回归为「书封布料」：只出现在承载面之间的留白与手机品牌行，文字/图标一律落在实色卡片上
+   2) 统一圆角/阴影/间距令牌，降低珊瑚色噪声，统一图标尺寸
+   3) 手机模式卡改横向紧凑行；播放条歌词与进度同行，并支持下滚隐藏/上滚显示
+   4) 翻卡操作栏吸底；手机翻卡改用软键中间橙键「显示答案」，翻面后左右临时变「不会/会」
+   ========================================================================== */
+
+:root {
+  --r-ctl: 12px;
+  --r-row: 14px;
+  --r-card: 18px;
+  --r-lg: 22px;
+  --sh-card: 0 2px 0 rgba(36, 53, 95, 0.08);
+  --sh-lift: 0 6px 0 rgba(36, 53, 95, 0.1), 0 20px 28px -20px rgba(36, 53, 95, 0.42);
+}
+
+/* ---------- 波点回归：作为封面布料，不做文字/图标承载面 ---------- */
+
+.app {
+  background-color: var(--blue);
+  background-image:
+    radial-gradient(circle 2.7px at 28% 28%, rgba(252, 251, 247, 0.92) 0 96%, transparent 100%),
+    radial-gradient(circle 2.7px at 78% 78%, rgba(252, 251, 247, 0.92) 0 96%, transparent 100%);
+  background-size: 21px 21px;
+}
+
+.rail {
+  padding: 16px 12px 14px;
+  gap: 12px;
+  background: transparent;
+  background-image: none;
+  border-right: 0;
+}
+
+.brand-card {
+  background: var(--blue-deep);
+  border-color: #1b2c59;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+    0 3px 0 rgba(20, 30, 60, 0.28);
+}
+
+.brand-card::after {
+  background-image: radial-gradient(circle, rgba(239, 106, 76, 0.9) 1.1px, transparent 1.4px);
+  opacity: 0.9;
+}
+
+.rail-item {
+  background: var(--paper-hi);
+  border-color: var(--line);
+  box-shadow: var(--sh-card);
+}
+
+.rail-item:hover {
+  border-color: var(--coral);
+}
+
+.rail-item.is-active {
+  background: var(--blue-deep);
+  border-color: #1b2c59;
+  color: var(--dot);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+    0 2px 0 rgba(20, 30, 60, 0.26);
+}
+
+.rail-note {
+  padding: 6px 8px;
+  background: var(--paper-hi);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink-2);
+}
+
+.player-rail {
+  box-shadow: var(--sh-card);
+}
+
+.stage {
+  height: auto;
+  min-height: 0;
+  align-self: stretch;
+  margin: 12px 14px 12px 0;
+  border-radius: var(--r-lg);
+  box-shadow:
+    0 0 0 1.5px rgba(27, 38, 72, 0.16),
+    0 10px 22px -18px rgba(15, 23, 48, 0.55);
+}
+
+.topbar {
+  padding: 20px 48px 14px 44px;
+}
+
+.content {
+  padding: 12px 48px 72px 44px;
+}
+
+/* 桌面右上角页签：半椭圆形 */
+.tab-ribbon {
+  padding: 24px 9px 26px;
+  border-radius: 100% 0 0 100% / 50% 0 0 50%;
+  box-shadow: -3px 3px 0 rgba(36, 53, 95, 0.18);
+}
+
+.tab-ribbon span {
+  font-size: 13.5px;
+}
+
+/* ---------- 一致性：圆角 / 阴影 / 间距 / 图标尺寸 ---------- */
+
+.btn {
+  border-radius: var(--r-ctl);
+}
+
+.subject-card,
+.mode-card,
+.flip-card,
+.result-card,
+.stats-overview,
+.empty-block,
+.setting-block,
+.setting-link,
+.modal {
+  border-radius: var(--r-card);
+}
+
+.mode-card,
+.flip-card {
+  border-radius: var(--r-lg);
+}
+
+.menu-row,
+.compact-row,
+.resume-card,
+.history-row,
+.wrong-group,
+.chapter-stat-row {
+  border-radius: var(--r-row);
+}
+
+.subject-card,
+.mode-card,
+.flip-card,
+.result-card,
+.stats-overview,
+.empty-block {
+  box-shadow: var(--sh-card);
+}
+
+.subject-card {
+  padding: 20px 24px 20px 20px;
+}
+
+.subject-num {
+  font-size: 76px;
+}
+
+.paper-card .subject-num {
+  font-size: 60px;
+}
+
+.mode-card {
+  height: 264px;
+  padding: 20px 20px 22px;
+}
+
+.mode-info {
+  max-width: 62%;
+}
+
+.mode-num {
+  bottom: -24px;
+  font-size: 108px;
+}
+
+.result-score {
+  font-size: 76px;
+}
+
+.rail-ic {
+  width: 32px;
+  height: 32px;
+}
+
+.mode-ic {
+  width: 48px;
+  height: 48px;
+}
+
+.mode-ic .ic {
+  width: 48px;
+  height: 48px;
+}
+
+.menu-ic {
+  width: 34px;
+  height: 34px;
+}
+
+.row-ic {
+  width: 32px;
+  height: 32px;
+}
+
+/* 降低珊瑚色噪声：普通小标签改深蓝，珊瑚只留给主操作/当前状态/题号规则 */
+.kicker,
+.explain-head h4,
+.setting-block h2,
+.group-title {
+  color: var(--blue-deep);
+}
+
+.kicker-coral {
+  color: var(--coral-deep);
+}
+
+.dot-rule {
+  background-image: radial-gradient(circle, var(--line-2) 1.2px, transparent 1.45px);
+  opacity: 0.9;
+}
+
+/* ---------- 翻卡：操作栏吸底 + 更明显的滑出/滑入 ---------- */
+
+.view-flip .flip-under {
+  position: sticky;
+  bottom: 0;
+  z-index: 6;
+  margin: 0 -9999px;
+  padding: 14px 9999px calc(18px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(251, 247, 238, 0) 0%, var(--paper) 42%);
+}
+
+.flip-card.is-leaving-left {
+  transform: translateX(-120px) rotate(-4deg) scale(0.97);
+  opacity: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0.2),
+    opacity 0.3s ease;
+}
+
+.flip-card.is-leaving-right {
+  transform: translateX(120px) rotate(4deg) scale(0.97);
+  opacity: 0;
+  transition:
+    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0.2),
+    opacity 0.3s ease;
+}
+
+.flip-card.is-entering-left {
+  animation: flipInLeft2 0.36s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+.flip-card.is-entering-right {
+  animation: flipInRight2 0.36s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes flipInLeft2 {
+  from {
+    opacity: 0;
+    transform: translateX(-84px) rotate(-2deg) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes flipInRight2 {
+  from {
+    opacity: 0;
+    transform: translateX(84px) rotate(2deg) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 软键中间橙键（仅翻卡「显示答案」） */
+.soft-key.is-accent {
+  height: 34px;
+  margin: 0 6px;
+  padding: 0 16px;
+  border: 1.5px solid var(--coral-deep);
+  border-radius: 999px;
+  background: var(--coral);
+  color: #fffdf8;
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    0 2px 0 rgba(20, 30, 60, 0.3);
+  letter-spacing: 0.06em;
+}
+
+.soft-key.is-accent:active {
+  transform: translateY(1px);
+  opacity: 1;
+}
+
+/* ---------- 手机：品牌行恢复波点，文字/图标落在实色卡片上 ---------- */
+
+@media (max-width: 900px) {
+  .app {
+    background-color: var(--blue);
+  }
+
+  .stage {
+    height: 100vh;
+    height: 100dvh;
+    margin: 0;
+    padding-bottom: 76px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .topbar {
+    padding: 0;
+    background-color: var(--blue);
+    background-image:
+      radial-gradient(circle 2.4px at 28% 28%, rgba(252, 251, 247, 0.9) 0 96%, transparent 100%),
+      radial-gradient(circle 2.4px at 78% 78%, rgba(252, 251, 247, 0.9) 0 96%, transparent 100%);
+    background-size: 18px 18px;
+  }
+
+  .content {
+    padding: 14px 16px 28px;
+  }
+
+  .m-head {
+    height: 54px;
+    padding: 0 12px;
+    background: transparent;
+  }
+
+  .m-brand {
+    padding: 3px 10px 3px 4px;
+    background: var(--blue-deep);
+    border: 1.5px solid #1b2c59;
+    border-radius: 12px;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+      0 2px 0 rgba(20, 30, 60, 0.26);
+  }
+
+  .m-page {
+    background: var(--paper-hi);
+    border: 1.5px solid var(--line);
+    color: var(--blue-deep);
+    box-shadow: var(--sh-card);
+  }
+
+  .content {
+    padding-top: 12px;
+  }
+
+  .subject-num {
+    font-size: 52px;
+  }
+  .paper-card .subject-num {
+    font-size: 46px;
+  }
+
+  /* 模式卡：横向紧凑行，减少滚动与空白 */
+  .mode-card {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    grid-template-areas: "ic info";
+    align-items: center;
+    column-gap: 12px;
+    height: auto;
+    padding: 12px 14px;
+  }
+
+  .mode-top {
+    display: contents;
+  }
+
+  .mode-ic {
+    grid-area: ic;
+    width: 48px;
+    height: 48px;
+  }
+
+  .mode-ic .ic {
+    width: 48px;
+    height: 48px;
+  }
+
+  .mode-arrow {
+    display: none;
+  }
+
+  .mode-info {
+    grid-area: info;
+    max-width: none;
+    margin: 0;
+    padding-right: 56px;
+  }
+
+  .mode-num {
+    --dp: 5.5px;
+    --dr: 1.35px;
+    right: -2px;
+    bottom: -14px;
+    font-size: 66px;
+  }
+
+  .mode-card:hover,
+  .mode-card.is-tapped {
+    transform: translateY(-1px);
+  }
+
+  /* 手机播放条：进度条缩短，与歌词同行；下滚隐藏、上滚显示 */
+  .music-mobile {
+    max-height: 140px;
+    overflow: hidden;
+    transition:
+      max-height 0.24s ease,
+      opacity 0.18s ease,
+      padding 0.24s ease,
+      border-width 0.24s ease;
+  }
+
+  .topbar.is-player-hidden .music-mobile {
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    border-bottom-width: 0;
+    opacity: 0;
+  }
+
+  .mm-row2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 24px;
+    margin-top: 2px;
+  }
+
+  .mm-progress {
+    display: flex;
+    flex: 0 0 42%;
+    align-items: center;
+    max-width: 160px;
+    height: 14px;
+    margin-top: 0;
+  }
+
+  .mm-row2.is-off .mm-progress {
+    flex: 1 1 auto;
+    max-width: none;
+  }
+
+  .mm-range {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 14px;
+  }
+
+  .mm-lyrics {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    margin-top: 0;
+    padding-left: 0;
+    text-align: center;
+    font-size: 10.5px;
+    line-height: 1.35;
+    color: rgba(252, 251, 247, 0.82);
+  }
+
+  .mm-orig,
+  .mm-trans {
+    max-width: 100%;
+  }
+
+  /* 手机翻卡：操作交给软键，内容区按钮隐藏 */
+  .view-flip .flip-under {
+    display: none;
+  }
+}

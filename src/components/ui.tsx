@@ -8,6 +8,8 @@ export interface SoftkeyAction {
   disabled?: boolean;
   title?: string;
   chevron?: "left" | "right";
+  /** 中间主操作键（v6.2 仅翻卡「显示答案」使用，恢复珊瑚橙小胶囊） */
+  accent?: boolean;
 }
 
 /** v6.1 手机软键栏：只放最基础的全局操作（菜单 / 返回·退出），统一在 App 根节点渲染。 */
@@ -18,7 +20,7 @@ export function SoftkeyBar(props: { left?: SoftkeyAction; center?: SoftkeyAction
     action ? (
       <button
         type="button"
-        class={`soft-key is-${pos}`}
+        class={`soft-key is-${pos}${action.accent ? " is-accent" : ""}`}
         disabled={action.disabled}
         title={action.title ?? action.label}
         onClick={action.onClick}

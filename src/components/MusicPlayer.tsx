@@ -250,25 +250,27 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
           </button>
         </div>
       </div>
-      <div class="mm-progress">
-        <input
-          class="mm-range"
-          type="range"
-          min="0"
-          max={s.duration || 0}
-          step="0.1"
-          value={Math.min(s.current, s.duration || 0)}
-          style={{ "--p": `${pct}%` }}
-          aria-label="播放进度"
-          onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
-        />
-      </div>
-      {showLyricGlobal ? (
-        <div class="mm-lyrics">
-          <span class="mm-orig">{s.original || s.track.title}</span>
-          {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
+      <div class={`mm-row2${showLyricGlobal ? "" : " is-off"}`}>
+        <div class="mm-progress">
+          <input
+            class="mm-range"
+            type="range"
+            min="0"
+            max={s.duration || 0}
+            step="0.1"
+            value={Math.min(s.current, s.duration || 0)}
+            style={{ "--p": `${pct}%` }}
+            aria-label="播放进度"
+            onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+          />
         </div>
-      ) : null}
+        {showLyricGlobal ? (
+          <div class="mm-lyrics">
+            <span class="mm-orig">{s.original || s.track.title}</span>
+            {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
+          </div>
+        ) : null}
+      </div>
     </div>
   );
 }

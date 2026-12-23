@@ -1,8 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView } from "../types";
 import { Dialog } from "../components/ui";
-import { Icon } from "../components/icons";
-import { FeedbackDialog } from "../components/FeedbackDialog";
 import { downloadBackup, isWeChatBrowser } from "../lib/storage";
 
 export function SettingsView(props: {
@@ -18,7 +16,6 @@ export function SettingsView(props: {
   const [guideOpen, setGuideOpen] = useState(false);
   const [clearAllOpen, setClearAllOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [checked, setChecked] = useState(false);
   const firstPaper = catalog.papers[0];
   const [resetSubjectId, setResetSubjectId] = useState(firstPaper?.subjectId ?? "");
@@ -112,17 +109,6 @@ export function SettingsView(props: {
               }}
             >
               清空全部记录
-            </button>
-          </div>
-        </section>
-
-        <section class="setting-block">
-          <h2>其他</h2>
-          <p class="setting-hint">遇到问题或有建议，可以直接发给作者。</p>
-          <div class="btn-row">
-            <button type="button" class="btn btn-ghost" onClick={() => setFeedbackOpen(true)}>
-              <Icon name="feedback" size={18} />
-              <span>意见反馈</span>
             </button>
           </div>
         </section>
@@ -263,7 +249,6 @@ export function SettingsView(props: {
         </Dialog>
       ) : null}
 
-      <FeedbackDialog open={feedbackOpen} context="设置" onClose={() => setFeedbackOpen(false)} />
     </section>
   );
 }

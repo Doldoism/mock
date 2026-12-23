@@ -103,6 +103,8 @@ async function runDesktop(browser) {
   const bodyText = await page.locator("body").innerText();
   check(bodyText.includes("Doldo mocks"), "页面页头未显示 Doldo mocks");
   check((await page.title()) === "Doldo科诨", "站点 title 应为 Doldo科诨，实际 " + (await page.title()));
+  const navOrder = await page.locator(".rail-item .nav-label").allInnerTexts();
+  check(navOrder.join("|") === "学科|错题本|统计|反馈|设置", "左栏导航顺序应为 学科|错题本|统计|反馈|设置，实际 " + navOrder.join("|"));
   await noOverflow(page, "home");
 
   await page.locator(".subject-card").first().click();
@@ -261,7 +263,7 @@ async function runDesktop(browser) {
     const btn = firstCard ? page.locator(".flip-under .btn-no") : page.locator(".flip-under .btn-yes");
     firstCard = false;
     await btn.click();
-    await page.waitForTimeout(420);
+    await page.waitForTimeout(540);
   }
   await page.locator(".view-result").waitFor();
   await shot(page, "18-result-flip");
@@ -377,11 +379,17 @@ async function runMobile(browser) {
   await page.waitForTimeout(260);
   await shot(page, "30-mobile-flip-front");
   await noOverflow(page, "mobile-flip-front");
-  await page.locator(".flip-under .btn-reveal").click(); // 显示答案
+  await page.locator(".softbar .soft-key.is-center").click(); // 显示答案（软键中间橙键）
   await page.locator(".flip-card.is-back").waitFor();
   await page.waitForTimeout(260);
   await shot(page, "31-mobile-flip-back");
   await noOverflow(page, "mobile-flip-back");
+  const backKeys = (await page.locator(".softbar .soft-key").allInnerTexts()).map((t) => t.trim());
+  check(backKeys.join("|") === "不会|会", "翻卡翻面后软键应为 不会|会，实际 " + backKeys.join("|"));
+  await page.locator(".softbar .soft-key.is-right").click(); // 会
+  await page.waitForTimeout(620);
+  const askKeys = (await page.locator(".softbar .soft-key").allInnerTexts()).map((t) => t.trim());
+  check(askKeys.join("|") === "菜单|显示答案|退出", "翻卡下一张后软键应恢复 菜单|显示答案|退出，实际 " + askKeys.join("|"));
 
   await ctx.close();
 }
