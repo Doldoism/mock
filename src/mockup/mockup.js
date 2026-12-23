@@ -1,3 +1,4 @@
+import "@fontsource-variable/noto-sans-sc";
 import "./mockup.css";
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -7,7 +8,7 @@ const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 function updateClock() {
   const now = new Date();
   const pad = (n) => String(n).padStart(2, "0");
-  const el = $("#statusClock");
+  const el = $("#topClock");
   if (el) el.textContent = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
 }
 updateClock();
@@ -31,7 +32,7 @@ function setView(name) {
   $$(".view").forEach((v) => v.classList.toggle("is-active", v.dataset.view === name));
   const page = $("#statusPage");
   if (page) page.textContent = PAGE_NAMES[name] || "";
-  $$(".hw-key").forEach((k) => k.classList.toggle("is-active", k.dataset.nav === name));
+  $$(".nav-item").forEach((k) => k.classList.toggle("is-active", k.dataset.nav === name));
   const menu = $("#mobileMenu");
   if (menu) menu.hidden = true;
   const body = $(".view.is-active .win-body");
@@ -76,52 +77,49 @@ const skLeft = $("#skLeft");
 const skCenter = $("#skCenter");
 const skRight = $("#skRight");
 
-function setKey(btn, label, handler, disabled = false, hidden = false) {
+function setKey(btn, label, handler, { disabled = false, hidden = false, primary = false } = {}) {
   if (!btn) return;
-  if (hidden) {
-    btn.hidden = true;
-    btn.onclick = null;
-    return;
-  }
-  btn.hidden = false;
-  btn.textContent = label;
-  btn.disabled = disabled;
-  btn.onclick = handler;
+  btn.classList.toggle("is-ghost", hidden);
+  btn.classList.toggle("is-primary", primary && !hidden);
+  btn.textContent = hidden ? "" : label;
+  btn.disabled = disabled || hidden;
+  btn.onclick = hidden ? null : handler;
 }
 
 function updateSoftkeys() {
+  const openMenu = () => {
+    if (mobileMenu) mobileMenu.hidden = false;
+  };
   if (currentView === "subjects") {
-    setKey(skLeft, "菜单", () => {
-      if (mobileMenu) mobileMenu.hidden = false;
-    });
+    setKey(skLeft, "菜单", openMenu);
     setKey(skCenter, "错题本", () => setView("wrongbook"));
-    setKey(skRight, "统计", () => setView("stats"));
+    setKey(skRight, "继续做题", () => setView("practice"), { primary: true });
   } else if (currentView === "paper") {
     setKey(skLeft, "返回", goBack);
     setKey(skCenter, "翻卡速刷", () => setView("flip"));
-    setKey(skRight, "顺序练习", () => setView("practice"));
+    setKey(skRight, "开始练习", () => setView("practice"), { primary: true });
   } else if (currentView === "practice") {
     setKey(skLeft, "退出", () => setView("paper"));
     setKey(skCenter, "答题卡", openAnswerCard);
     if (practiceState.confirmed) {
-      setKey(skRight, "下一题", resetPractice);
+      setKey(skRight, "下一题", resetPractice, { primary: true });
     } else {
-      setKey(skRight, "确认答案", confirmPractice, !practiceState.selected);
+      setKey(skRight, "确认答案", confirmPractice, { disabled: !practiceState.selected, primary: true });
     }
   } else if (currentView === "flip") {
     if (!flipState.flipped) {
       setKey(skLeft, "退出", () => setView("paper"));
-      setKey(skCenter, "显示答案", showFlipAnswer);
-      setKey(skRight, "", null, false, true);
+      setKey(skCenter, "显示答案", showFlipAnswer, { primary: true });
+      setKey(skRight, "", null, { hidden: true });
     } else {
       setKey(skLeft, "不会", () => rateFlip("left"));
-      setKey(skCenter, "", null, false, true);
-      setKey(skRight, "会", () => rateFlip("right"));
+      setKey(skCenter, "", null, { hidden: true });
+      setKey(skRight, "会", () => rateFlip("right"), { primary: true });
     }
   } else {
     setKey(skLeft, "返回", goBack);
-    setKey(skCenter, "", null, false, true);
-    setKey(skRight, "", null, false, true);
+    setKey(skCenter, "", null, { hidden: true });
+    setKey(skRight, "菜单", openMenu);
   }
 }
 
@@ -300,9 +298,10 @@ function renderFlipCard() {
       <h3>正确答案</h3>
       <p>${ans.key}. ${ans.text}</p>
     </div>
-    <div class="flip-explain">
-      <div class="explain-pos"><span class="pos-label">定位</span><p>${card.position}</p></div>
-      <div class="explain-detail"><span class="detail-label">详解</span><p>${card.detail}</p></div>
+    <div class="explain-box">
+      <h3>解析</h3>
+      <p class="explain-source">${card.position}</p>
+      <p class="explain-detail-text">${card.detail}</p>
     </div>`;
   flipCounter.textContent = `${flipState.count} / 20`;
   flipCard.classList.remove("is-flipped", "is-leaving-left", "is-leaving-right", "is-entering");
@@ -349,11 +348,6 @@ const musicState = {
   ready: false,
 };
 
-function formatTime(value) {
-  const seconds = Number.isFinite(value) ? Math.max(0, Math.floor(value)) : 0;
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
-}
-
 function musicUrl(name) {
   return `/music/${encodeURIComponent(name)}`;
 }
@@ -366,7 +360,12 @@ function parseLrc(text) {
     const time = Number(m[1]) * 60 + Number(m[2]);
     const line = m[3].trim();
     if (!line) continue;
-    entries.push({ time, text: line });
+    const last = entries[entries.length - 1];
+    if (last && Math.abs(last.time - time) < 0.01) {
+      if (!last.translation) last.translation = line;
+    } else {
+      entries.push({ time, original: line, translation: "" });
+    }
   }
   return entries;
 }
@@ -400,15 +399,18 @@ function updateMusicUI() {
   if (total) total.textContent = formatTime(duration);
 
   const lines = musicState.lyrics;
+  const original = $("#lyricOriginal");
+  const translation = $("#lyricTranslation");
   if (lines.length) {
     let idx = 0;
     for (let i = 0; i < lines.length; i++) if (lines[i].time <= current + 0.15) idx = i;
-    const prev = $("#lyricPrev");
-    const now = $("#lyricCurrent");
-    const next = $("#lyricNext");
-    if (prev) prev.textContent = lines[idx - 1]?.text || "";
-    if (now) now.textContent = lines[idx]?.text || "";
-    if (next) next.textContent = lines[idx + 1]?.text || "";
+    const entry = lines[idx];
+    if (original) original.textContent = entry?.original || "";
+    if (translation) {
+      const hasTr = Boolean(entry?.translation);
+      translation.hidden = !hasTr;
+      translation.textContent = hasTr ? entry.translation : "";
+    }
   }
 }
 
@@ -431,7 +433,7 @@ async function loadTrack(index, autoplay = false) {
   const title = $("#musicTitle");
   const artist = $("#musicArtist");
   if (title) title.textContent = track.title;
-  if (artist) artist.textContent = `${track.artist}${track.album ? ` · ${track.album}` : ""}`;
+  if (artist) artist.textContent = track.artist;
   const prev = $("#musicPrev");
   const next = $("#musicNext");
   if (prev) prev.disabled = index <= 0;
@@ -501,8 +503,8 @@ $("#musicLyricToggle")?.addEventListener("click", () => {
   btn.setAttribute("aria-pressed", String(open));
   if (open) {
     if (!musicState.lyrics.length) {
-      const now = $("#lyricCurrent");
-      if (now) now.textContent = "歌词加载中，或点击播放后跟唱";
+      const original = $("#lyricOriginal");
+      if (original) original.textContent = "暂无歌词";
     }
     updateMusicUI();
   }

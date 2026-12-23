@@ -4,7 +4,7 @@ import path from "node:path";
 
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const BASE = "http://127.0.0.1:5173/mockup.html";
-const OUT = "C:\\Users\\Doldo\\AppData\\Local\\Temp\\opencode\\mockup-v3";
+const OUT = "C:\\Users\\Doldo\\AppData\\Local\\Temp\\opencode\\mockup-v4";
 fs.mkdirSync(OUT, { recursive: true });
 const errors = [];
 
@@ -62,17 +62,17 @@ try {
   await snap(page, "09-desktop-flip-lyrics");
   await page.locator("#musicPlay").click();
 
-  await page.locator('.hw-key[data-nav="stats"]').click();
+  await page.locator('.topnav .nav-item[data-nav="stats"]').click();
   await page.locator('[data-view="stats"].is-active').waitFor();
   await page.waitForTimeout(150);
   await snap(page, "10-desktop-stats");
 
-  await page.locator('.hw-key[data-nav="wrongbook"]').click();
+  await page.locator('.topnav .nav-item[data-nav="wrongbook"]').click();
   await page.locator('[data-view="wrongbook"].is-active').waitFor();
   await page.waitForTimeout(150);
   await snap(page, "11-desktop-wrongbook");
 
-  await page.locator('.hw-key[data-nav="settings"]').click();
+  await page.locator('.topnav .nav-item[data-nav="settings"]').click();
   await page.locator('[data-view="settings"].is-active').waitFor();
   await page.waitForTimeout(150);
   await snap(page, "12-desktop-settings");
@@ -120,6 +120,13 @@ try {
   await mp.locator('#mobileMenuBtn').click();
   await mp.waitForTimeout(150);
   await snap(mp, "28-mobile-menu");
+  await mp.locator('#mobileMenuClose').click();
+  await mp.locator('#musicLyricToggle').click();
+  await mp.locator('#musicPlay').click();
+  await mp.waitForTimeout(1600);
+  await snap(mp, "29-mobile-lyrics");
+  await mp.locator('#musicPlay').click();
+  await mp.locator('#musicLyricToggle').click();
 
   console.log(errors.length ? "ERRORS:\n" + errors.join("\n") : "OK");
   if (errors.length) process.exitCode = 1;
