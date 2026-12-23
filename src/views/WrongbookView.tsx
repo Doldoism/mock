@@ -12,11 +12,13 @@ function WrongQuestionDialog(props: { question: Question; status: string; onClos
     <Dialog title={`错题 · ${q.sourceNo ? `原题 ${q.sourceNo}` : "详情"}`} onClose={props.onClose}>
       <div class="review-dialog">
         <div class="q-tags">
-          <span class="chip chip-blue">{typeLabel(q.type)}</span>
           <span class="chip chip-coral">{q.chapterTitle}</span>
           <span class="chip chip-coral">{props.status}</span>
         </div>
-        <h3 class="review-stem">{q.stem}</h3>
+        <h3 class="review-stem">
+          <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
+          {q.stem}
+        </h3>
         <div class="options">
           {q.options.map((o, idx) => {
             const ok = q.answer.includes(o.id);

@@ -76,11 +76,13 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
     <Dialog title={`复盘 · 第 ${index + 1} 题`} onClose={props.onClose}>
       <div class="review-dialog">
         <div class="q-tags">
-          <span class="chip chip-blue">{typeLabel(question.type)}</span>
           <span class="chip chip-coral">{question.chapterTitle}</span>
           <span class={`chip ${info.wrong ? "chip-coral" : "chip-blue"}`}>{info.label}</span>
         </div>
-        <h3 class="review-stem">{question.stem}</h3>
+        <h3 class="review-stem">
+          <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
+          {question.stem}
+        </h3>
         <div class="options">
           {order.map((id, idx) => {
             const isSel = sel.has(id);

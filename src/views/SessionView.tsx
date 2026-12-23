@@ -309,11 +309,13 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
     feedbackBlock = (
       <article class="question-block">
         <div class="q-tags">
-          <span class="chip chip-blue">{typeLabel(q.type)}</span>
           <span class="chip chip-coral">{q.chapterTitle}</span>
           {record.isRetry ? <span class="chip chip-coral">复测</span> : null}
         </div>
-        <h2 class="q-stem">{q.stem}</h2>
+        <h2 class="q-stem">
+          <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
+          {q.stem}
+        </h2>
         <OptionRows question={q} order={record.optionOrder} selected={record.selected} correct={q.answer} />
         <div class="explain">
           <div class="explain-head">
@@ -331,12 +333,14 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
     feedbackBlock = (
       <article class="question-block">
         <div class="q-tags">
-          <span class="chip chip-blue">{typeLabel(question.type)}</span>
           <span class="chip chip-coral">{question.chapterTitle}</span>
           {entry.isRetry ? <span class="chip chip-coral">复测</span> : null}
         </div>
         {entry.isRetry ? <p class="notice-line">这道题刚才答错过，选项已重新打乱，再选一次。</p> : null}
-        <h2 class="q-stem">{question.stem}</h2>
+        <h2 class="q-stem">
+          <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
+          {question.stem}
+        </h2>
         <OptionRows
           question={question}
           order={entry.optionOrder}
@@ -506,12 +510,14 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
 
         <article class="question-block">
           <div class="q-tags">
-            <span class="chip chip-blue">{typeText}</span>
             <span class="chip chip-coral">{question.chapterTitle}</span>
             <span class="chip chip-blue">{elapsed}</span>
             <span class="chip chip-coral">未答 {unanswered}</span>
           </div>
-          <h2 class="q-stem">{question.stem}</h2>
+          <h2 class="q-stem">
+            <span class="chip chip-blue stem-type">{typeText}</span>
+            {question.stem}
+          </h2>
           <OptionRows question={question} order={entry.optionOrder} selected={selected} interactive onPick={pick} />
           <div class="exam-pager">
             <button
@@ -696,13 +702,15 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
         <div class="flip-wrap">
           <article class={cardClass.join(" ")} key={entry.entryId}>
             <div class="flip-top">
-              <span class="chip chip-blue">{typeText}</span>
               <span class="chip chip-coral">{question.chapterTitle}</span>
               {entry.isRetry ? <span class="chip chip-coral">回看</span> : null}
             </div>
             {phase === "ask" ? (
               <>
-                <h2 class="flip-stem">{question.stem}</h2>
+                <h2 class="flip-stem">
+                  <span class="chip chip-blue stem-type">{typeText}</span>
+                  {question.stem}
+                </h2>
                 <div class="flip-options">
                   {entry.optionOrder.map((id, idx) => (
                     <div class="flip-opt" key={id}>

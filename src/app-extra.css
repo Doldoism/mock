@@ -3790,3 +3790,18 @@ textarea.select-input {
     text-align: left;
   }
 }
+
+/* ---------- v6.5：题型标签与题干同行（放在题干最前面） ---------- */
+
+.stem-type {
+  position: relative;
+  top: -0.08em;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.q-stem .stem-type,
+.flip-stem .stem-type,
+.review-stem .stem-type {
+  vertical-align: middle;
+}
