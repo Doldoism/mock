@@ -1,7 +1,7 @@
 {
   "name": "mock",
   "private": true,
-  "version": "6.4.2",
+  "version": "6.4.3",
   "type": "module",
   "engines": {
     "node": ">=20.19"

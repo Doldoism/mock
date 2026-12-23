@@ -234,7 +234,7 @@ export function MusicPlayer(props: {
               aria-expanded={false}
               onClick={() => props.onToggleCollapse?.()}
             >
-              <Icon name="chevronDown" />
+              展开
             </button>
           </div>
           {showLyricGlobal ? (
@@ -293,7 +293,7 @@ export function MusicPlayer(props: {
               aria-expanded={!collapsed}
               onClick={() => props.onToggleCollapse?.()}
             >
-              <Icon name="chevronDown" />
+              收起
             </button>
           </div>
         </div>
