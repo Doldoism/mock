@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "paperId": "demo-chapter-1",
+  "subject": "测试学科（示例）",
+  "title": "测试卷一",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q001",
+      "sourceNo": "1",
+      "type": "single",
+      "chapter": "测试一",
+      "stem": "下列哪一项是太阳系中距离太阳最近的行星？",
+      "options": [
+        { "id": "o1", "text": "水星" },
+        { "id": "o2", "text": "金星" },
+        { "id": "o3", "text": "地球" },
+        { "id": "o4", "text": "火星" }
+      ],
+      "answer": ["o1"],
+      "explanation": "水星是距离太阳最近的行星。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q002",
+      "sourceNo": "2",
+      "type": "single",
+      "chapter": "测试一",
+      "stem": "1 千米等于多少米？",
+      "options": [
+        { "id": "o1", "text": "100 米" },
+        { "id": "o2", "text": "500 米" },
+        { "id": "o3", "text": "1000 米" },
+        { "id": "o4", "text": "10000 米" }
+      ],
+      "answer": ["o3"],
+      "explanation": "1 千米等于 1000 米。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q003",
+      "sourceNo": "3",
+      "type": "multiple",
+      "chapter": "测试一",
+      "stem": "下列哪些属于哺乳动物？",
+      "options": [
+        { "id": "o1", "text": "鲸" },
+        { "id": "o2", "text": "蝙蝠" },
+        { "id": "o3", "text": "企鹅" },
+        { "id": "o4", "text": "海豚" }
+      ],
+      "answer": ["o1", "o2", "o4"],
+      "explanation": "鲸、蝙蝠和海豚都是哺乳动物；企鹅是鸟类。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q004",
+      "sourceNo": "4",
+      "type": "single",
+      "chapter": "测试一",
+      "stem": "下列朝代按出现时间先后排列正确的是（）。",
+      "options": [
+        { "id": "o1", "text": "秦、汉、唐、宋" },
+        { "id": "o2", "text": "汉、秦、宋、唐" },
+        { "id": "o3", "text": "唐、秦、汉、宋" },
+        { "id": "o4", "text": "宋、唐、汉、秦" }
+      ],
+      "answer": ["o1"],
+      "explanation": "秦、汉、唐、宋的先后顺序正确。本题选项顺序固定，不打乱。",
+      "shuffle": false,
+      "tags": []
+    },
+    {
+      "id": "q005",
+      "sourceNo": "5",
+      "type": "single",
+      "chapter": "测试一",
+      "stem": "下列关于水的说法，正确的是（）。",
+      "options": [
+        { "id": "o1", "text": "标准大气压下，水的沸点约为 100℃" },
+        { "id": "o2", "text": "水在 4℃ 左右时密度最大" },
+        { "id": "o3", "text": "水由氢、氧两种元素组成" },
+        { "id": "o4", "text": "以上都对" }
+      ],
+      "answer": ["o4"],
+      "explanation": "三项说法都正确，因此选「以上都对」。本题选项顺序固定，不打乱。",
+      "shuffle": false,
+      "tags": []
+    },
+    {
+      "id": "q006",
+      "sourceNo": "6",
+      "type": "multiple",
+      "chapter": "测试一",
+      "stem": "下列属于可再生能源的有（）。",
+      "options": [
+        { "id": "o1", "text": "风能" },
+        { "id": "o2", "text": "太阳能" },
+        { "id": "o3", "text": "煤炭" },
+        { "id": "o4", "text": "水能" }
+      ],
+      "answer": ["o1", "o2", "o4"],
+      "explanation": "风能、太阳能和水能可以持续再生；煤炭属于不可再生能源。",
+      "shuffle": true,
+      "tags": []
+    }
+  ],
+  "issues": []
+}

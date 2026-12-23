@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1b2b55" />
+    <link rel="icon" href="data:," />
+    <title>Doldo科诨 · 小样</title>
+  </head>
+  <body>
+    <!-- 图标与材质定义 -->
+    <svg class="svg-sprite" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="gBlue" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b3c9f6" />
+          <stop offset=".42" stop-color="#7391d6" />
+          <stop offset=".5" stop-color="#4c6db9" />
+          <stop offset="1" stop-color="#243c78" />
+        </linearGradient>
+        <linearGradient id="gBlueDeep" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#6e8ed8" />
+          <stop offset=".48" stop-color="#3d5ba6" />
+          <stop offset=".52" stop-color="#2e4788" />
+          <stop offset="1" stop-color="#142a5b" />
+        </linearGradient>
+        <linearGradient id="gOrange" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffcfab" />
+          <stop offset=".4" stop-color="#f9976c" />
+          <stop offset=".5" stop-color="#e9663f" />
+          <stop offset="1" stop-color="#a53518" />
+        </linearGradient>
+        <linearGradient id="gRed" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffc0a3" />
+          <stop offset=".42" stop-color="#ee7b58" />
+          <stop offset=".5" stop-color="#d55336" />
+          <stop offset="1" stop-color="#8e2a18" />
+        </linearGradient>
+        <linearGradient id="gTeal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#c2f2ef" />
+          <stop offset=".42" stop-color="#69c3c8" />
+          <stop offset=".5" stop-color="#3b9aa6" />
+          <stop offset="1" stop-color="#1c5e73" />
+        </linearGradient>
+        <linearGradient id="gSilver" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".42" stop-color="#e7edf5" />
+          <stop offset=".5" stop-color="#aeb9ca" />
+          <stop offset=".58" stop-color="#dbe3ee" />
+          <stop offset="1" stop-color="#8c98ab" />
+        </linearGradient>
+        <linearGradient id="gPaper" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#fffef9" />
+          <stop offset="1" stop-color="#f3e7d2" />
+        </linearGradient>
+        <linearGradient id="gGear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".48" stop-color="#dfe6ef" />
+          <stop offset=".52" stop-color="#9eabbf" />
+          <stop offset="1" stop-color="#6f7d93" />
+        </linearGradient>
+        <radialGradient id="gGloss" cx="50%" cy="4%" r="82%">
+          <stop offset="0" stop-color="#ffffff" stop-opacity=".85" />
+          <stop offset=".48" stop-color="#ffffff" stop-opacity=".16" />
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0" />
+        </radialGradient>
+        <radialGradient id="gLens" cx="32%" cy="28%" r="70%">
+          <stop offset="0" stop-color="#ffffff" />
+          <stop offset=".35" stop-color="#bfe2ff" stop-opacity=".85" />
+          <stop offset="1" stop-color="#2d5aa6" stop-opacity=".1" />
+        </radialGradient>
+        <filter id="fShadow" x="-25%" y="-25%" width="150%" height="160%">
+          <feDropShadow dx="0" dy="2.2" stdDeviation="1.9" flood-color="#07122c" flood-opacity=".45" />
+        </filter>
+        <filter id="fGlyph" x="-25%" y="-25%" width="150%" height="160%">
+          <feDropShadow dx="0" dy="1.1" stdDeviation=".7" flood-color="#0a1a3a" flood-opacity=".45" />
+        </filter>
+        <filter id="fLift" x="-20%" y="-20%" width="140%" height="150%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#07122c" flood-opacity=".38" />
+        </filter>
+      </defs>
+
+      <symbol id="i-subjects" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gBlue)" stroke="#e3ecff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#1b2f63" stroke-opacity=".55" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <path d="M15 22c6-2.5 11-2 17 1 6-3 11-3.5 17-1v21c-6-2-11-1.5-17 1-6-2.5-11-3-17-1V22Z" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+          <path d="M32 23v21" stroke="#d4c2a3" stroke-width="1.5" />
+          <path d="M19 28.5h9M19 33.5h9M19 38.5h7M36 28.5h9M36 33.5h9M36 38.5h7" stroke="#5873b4" stroke-width="1.7" stroke-linecap="round" />
+          <path d="M44 21v11l-2.6-2-2.6 2V21" fill="#f07a53" />
+        </g>
+      </symbol>
+
+      <symbol id="i-flask" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gTeal)" stroke="#e2fffc" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#0d3a49" stroke-opacity=".5" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <path d="M27 14h10M29 14v11L19 41c-1.5 3 .5 6 3.8 6h18.4c3.3 0 5.3-3 3.8-6L35 25V14" fill="rgba(255,253,244,.82)" stroke="#f9f4e8" stroke-width="2.2" stroke-linejoin="round" />
+          <path d="M23.5 36h17l4.2 7.5c.8 1.7-.3 3.5-2.2 3.5H21.5c-1.9 0-3-1.8-2.2-3.5L23.5 36Z" fill="#f07a53" opacity=".92" />
+          <circle cx="28" cy="31" r="2.2" fill="#f07a53" />
+          <circle cx="35" cy="28" r="1.5" fill="#fff8ec" />
+        </g>
+      </symbol>
+
+      <symbol id="i-sequence" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gBlue)" stroke="#e3ecff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#1b2f63" stroke-opacity=".55" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <rect x="18" y="13" width="28" height="38" rx="3.5" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+          <rect x="18" y="13" width="6" height="38" rx="2" fill="#f07a53" />
+          <path d="M28 22h12M28 29h12M28 36h9" stroke="#5873b4" stroke-width="2" stroke-linecap="round" />
+          <circle cx="40" cy="42" r="6.5" fill="#4e65a4" stroke="#e3ecff" stroke-width="1" />
+          <path d="M38 38.8v6.4l5-3.2z" fill="#fff8ec" />
+        </g>
+      </symbol>
+
+      <symbol id="i-flip" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gOrange)" stroke="#fff0e4" stroke-width="1.2" />
+          <g fill="#fff8ec" opacity=".25">
+            <circle cx="13" cy="14" r="1.6" /><circle cx="22" cy="11" r="1.2" /><circle cx="50" cy="14" r="1.6" />
+            <circle cx="53" cy="24" r="1.2" /><circle cx="12" cy="49" r="1.3" /><circle cx="51" cy="50" r="1.4" />
+          </g>
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#7a2a14" stroke-opacity=".45" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <g transform="rotate(-9 32 32)">
+            <rect x="19" y="14" width="25" height="34" rx="3.5" fill="#e9dcc4" stroke="#c7b491" stroke-width="1" />
+          </g>
+          <g transform="rotate(6 32 32)">
+            <rect x="23" y="15" width="25" height="34" rx="3.5" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+            <path d="M28 23h14M28 29h14M28 35h9" stroke="#5873b4" stroke-width="1.8" stroke-linecap="round" />
+            <path d="M36 38.5c1.8-2.6 5-1.6 5 .9 0 2-2.7 3.6-5 5.6-2.3-2-5-3.6-5-5.6 0-2.5 3.2-3.5 5-.9Z" fill="#f07a53" />
+          </g>
+        </g>
+      </symbol>
+
+      <symbol id="i-random" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gBlueDeep)" stroke="#e3ecff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#0f1f47" stroke-opacity=".6" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <g transform="rotate(-8 24 26)">
+            <rect x="13" y="15" width="22" height="22" rx="5" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+            <circle cx="19" cy="21" r="2.1" fill="#e9663f" /><circle cx="29" cy="21" r="2.1" fill="#4e65a4" />
+            <circle cx="24" cy="26" r="2.1" fill="#4e65a4" /><circle cx="19" cy="31" r="2.1" fill="#4e65a4" /><circle cx="29" cy="31" r="2.1" fill="#e9663f" />
+          </g>
+          <g transform="rotate(10 42 40)">
+            <rect x="31" y="29" width="21" height="21" rx="5" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+            <circle cx="37" cy="35" r="2" fill="#4e65a4" /><circle cx="46" cy="44" r="2" fill="#e9663f" /><circle cx="41.5" cy="39.5" r="2" fill="#4e65a4" />
+          </g>
+        </g>
+      </symbol>
+
+      <symbol id="i-wrong" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gRed)" stroke="#fff0e8" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#742413" stroke-opacity=".5" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <path d="M21 13h22a2 2 0 0 1 2 2v36l-13-8.5L19 51V15a2 2 0 0 1 2-2Z" fill="url(#gPaper)" stroke="#e1d2b8" stroke-width="1" />
+          <circle cx="32" cy="27" r="8" fill="#f07a53" opacity=".2" stroke="#e9663f" stroke-width="1.4" />
+          <path d="M28.5 23.5l7 7M35.5 23.5l-7 7" stroke="#d55336" stroke-width="2.2" stroke-linecap="round" />
+        </g>
+      </symbol>
+
+      <symbol id="i-stats" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gBlue)" stroke="#e3ecff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#1b2f63" stroke-opacity=".55" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <rect x="13" y="15" width="38" height="31" rx="4" fill="#12264e" stroke="#cfe0ff" stroke-width="1.6" />
+          <rect x="16.5" y="18.5" width="31" height="24" rx="2" fill="#dfeaf8" opacity=".92" />
+          <rect x="20" y="32" width="4.5" height="8" fill="#4e65a4" />
+          <rect x="27" y="28" width="4.5" height="12" fill="#e9663f" />
+          <rect x="34" y="24" width="4.5" height="16" fill="#4e65a4" />
+          <rect x="41" y="21" width="4.5" height="19" fill="#f0a56b" />
+          <path d="M13 49h38" stroke="#e9dcc6" stroke-width="2" stroke-linecap="round" />
+        </g>
+      </symbol>
+
+      <symbol id="i-settings" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gSilver)" stroke="#ffffff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#5f6c82" stroke-opacity=".5" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <g fill="url(#gGear)" stroke="#65738b" stroke-width="1">
+            <circle cx="32" cy="32" r="13.5" />
+            <rect x="29" y="9" width="6" height="11" rx="2" />
+            <rect x="29" y="44" width="6" height="11" rx="2" />
+            <rect x="9" y="29" width="11" height="6" rx="2" />
+            <rect x="44" y="29" width="11" height="6" rx="2" />
+            <g transform="rotate(45 32 32)">
+              <rect x="29" y="9" width="6" height="11" rx="2" />
+              <rect x="29" y="44" width="6" height="11" rx="2" />
+              <rect x="9" y="29" width="11" height="6" rx="2" />
+              <rect x="44" y="29" width="11" height="6" rx="2" />
+            </g>
+          </g>
+          <circle cx="32" cy="32" r="8.5" fill="url(#gBlue)" stroke="#e3ecff" stroke-width="1.4" />
+          <circle cx="32" cy="32" r="3" fill="#f4f8ff" opacity=".9" />
+        </g>
+      </symbol>
+
+      <symbol id="i-music" viewBox="0 0 64 64">
+        <g filter="url(#fShadow)">
+          <rect x="5" y="5" width="54" height="54" rx="13" fill="url(#gBlueDeep)" stroke="#e3ecff" stroke-width="1.2" />
+          <rect x="6.4" y="6.4" width="51.2" height="51.2" rx="11.6" fill="none" stroke="#0f1f47" stroke-opacity=".6" stroke-width="1" />
+          <path d="M6 22C7 12 13 6.5 23 6.5h18c10 0 16 5.5 17 15.5-8-4-22-5.5-50 0Z" fill="url(#gGloss)" />
+        </g>
+        <g filter="url(#fGlyph)">
+          <path d="M27 19l20-4v25" fill="none" stroke="#fff8ec" stroke-width="3.2" stroke-linejoin="round" />
+          <path d="M27 25l20-4" fill="none" stroke="#fff8ec" stroke-width="3" />
+          <ellipse cx="23" cy="42" rx="7" ry="5.5" fill="#fff8ec" transform="rotate(-18 23 42)" />
+          <ellipse cx="43" cy="38" rx="7" ry="5.5" fill="#fff8ec" transform="rotate(-18 43 38)" />
+          <circle cx="46" cy="19" r="7.5" fill="url(#gOrange)" stroke="#ffe5d4" stroke-width="1.2" />
+          <circle cx="46" cy="19" r="2" fill="#fff8ec" />
+        </g>
+      </symbol>
+
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z" fill="currentColor" /></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="7" y="5" width="3.6" height="14" rx="1" fill="currentColor" /><rect x="13.4" y="5" width="3.6" height="14" rx="1" fill="currentColor" /></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><rect x="5.5" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M18.5 5.2v13.6L9 12z" fill="currentColor" /></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><rect x="15.9" y="5" width="2.6" height="14" rx="1" fill="currentColor" /><path d="M5.5 5.2v13.6L15 12z" fill="currentColor" /></symbol>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="M14 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4.5 6.5h15M4.5 12h15M4.5 17.5h15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+    </svg>
+
+    <main class="studio">
+      <div class="device" id="device">
+        <div class="device-top">
+          <div class="device-brand">Doldo mocks</div>
+          <div class="device-top-right">
+            <span class="speaker" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="led" aria-hidden="true"></span>
+          </div>
+        </div>
+
+        <div class="screen" id="screen">
+          <div class="screen-bg" aria-hidden="true">
+            <svg viewBox="0 0 1200 700" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="waveA" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#5c86d8" />
+                  <stop offset=".55" stop-color="#284789" />
+                  <stop offset="1" stop-color="#12234c" />
+                </linearGradient>
+                <linearGradient id="waveB" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#a6c9ff" stop-opacity=".55" />
+                  <stop offset=".45" stop-color="#4f7fd0" stop-opacity=".35" />
+                  <stop offset="1" stop-color="#0c1a3b" stop-opacity=".05" />
+                </linearGradient>
+                <linearGradient id="waveC" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#0e1e44" stop-opacity=".85" />
+                  <stop offset="1" stop-color="#365c9e" stop-opacity=".65" />
+                </linearGradient>
+              </defs>
+              <rect width="1200" height="700" fill="#132750" />
+              <path d="M0 330 C230 250 400 400 640 330 C860 265 1010 170 1200 225 L1200 700 L0 700 Z" fill="url(#waveA)" />
+              <path d="M0 440 C230 370 440 520 700 445 C900 388 1040 330 1200 365 L1200 700 L0 700 Z" fill="url(#waveC)" opacity=".72" />
+              <path d="M0 405 C235 330 435 485 695 410 C895 352 1040 280 1200 315" fill="none" stroke="url(#waveB)" stroke-width="46" opacity=".55" />
+              <path d="M0 405 C235 330 435 485 695 410 C895 352 1040 280 1200 315" fill="none" stroke="#e8f3ff" stroke-opacity=".32" stroke-width="2" />
+              <path d="M0 548 C270 480 480 620 760 548 C960 495 1080 450 1200 478" fill="none" stroke="#8fb5f4" stroke-opacity=".18" stroke-width="24" />
+            </svg>
+            <div class="screen-dots"></div>
+            <div class="screen-glow"></div>
+          </div>
+
+          <header class="status-bar">
+            <div class="status-left">
+              <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="打开菜单">
+                <svg><use href="#i-menu" /></svg>
+              </button>
+              <span class="status-brand">Doldo mocks</span>
+              <span class="status-sep">/</span>
+              <span class="status-page" id="statusPage">学科</span>
+            </div>
+            <div class="status-right">
+              <span class="status-icons" aria-hidden="true">
+                <svg viewBox="0 0 26 14" class="sig"><rect x="0" y="9" width="3" height="5" rx=".6" /><rect x="5" y="6.5" width="3" height="7.5" rx=".6" /><rect x="10" y="4" width="3" height="10" rx=".6" /><rect x="15" y="1.5" width="3" height="12.5" rx=".6" /></svg>
+                <svg viewBox="0 0 34 14" class="batt"><rect x="1" y="1.5" width="28" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6" /><rect x="3.5" y="4" width="19" height="6" rx=".8" /><rect x="30.5" y="4.5" width="2.6" height="5" rx=".8" /></svg>
+              </span>
+              <span class="status-clock" id="statusClock">20:45</span>
+            </div>
+          </header>
+
+          <div class="screen-stage">
+            <!-- 学科 -->
+            <section class="os-window view is-active" data-view="subjects">
+              <div class="win-bar">
+                <button type="button" class="win-back is-hidden" tabindex="-1" aria-hidden="true"><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">学科</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body home-body">
+                <div class="home-grid">
+                  <div class="home-main">
+                    <div class="list-head">
+                      <h2>学科</h2>
+                      <span>共 2 个学科</span>
+                    </div>
+                    <div class="subject-list">
+                      <button type="button" class="subject-row is-selected" data-goto="paper">
+                        <svg class="app-icon"><use href="#i-subjects" /></svg>
+                        <span class="subject-main">
+                          <strong>习近平新时代中国特色社会主义思想概论</strong>
+                          <span>1 套卷 · 233 题</span>
+                        </span>
+                        <span class="chev">›</span>
+                      </button>
+                      <button type="button" class="subject-row" data-goto="paper">
+                        <svg class="app-icon"><use href="#i-flask" /></svg>
+                        <span class="subject-main">
+                          <strong>测试学科（示例）</strong>
+                          <span>2 套卷 · 12 题</span>
+                        </span>
+                        <span class="chev">›</span>
+                      </button>
+                    </div>
+                    <button type="button" class="resume-row" data-goto="paper">
+                      <span class="resume-dot"></span>
+                      <span class="resume-text"><strong>继续上次</strong> 习思想练习题 · 刷题 3 / 15</span>
+                      <span class="chev">›</span>
+                    </button>
+                  </div>
+                  <aside class="home-side">
+                    <div class="side-card">
+                      <div class="side-card-top">
+                        <span class="side-kicker">继续上次</span>
+                        <span class="side-pct">3 / 15</span>
+                      </div>
+                      <h3>习思想练习题</h3>
+                      <p>顺序刷题 · 导论习题</p>
+                      <div class="gloss-bar"><i style="width: 20%"></i></div>
+                      <button type="button" class="gel gel-primary gel-small" data-goto="practice">继续做题</button>
+                    </div>
+                    <p class="side-note">记录只保存在这台设备上。换设备前请到设置里导出备份。</p>
+                  </aside>
+                </div>
+              </div>
+            </section>
+
+            <!-- 试卷练习台 -->
+            <section class="os-window view" data-view="paper">
+              <div class="win-bar">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">习思想练习题</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body paper-body">
+                <div class="paper-head">
+                  <div>
+                    <h2>习思想练习题</h2>
+                    <p>习近平新时代中国特色社会主义思想概论 · 18 章 · 233 题</p>
+                  </div>
+                  <div class="paper-progress">
+                    <span>已会 32 / 233</span>
+                    <div class="gloss-bar"><i style="width: 14%"></i></div>
+                  </div>
+                </div>
+                <div class="mode-row">
+                  <button type="button" class="mode-btn" data-goto="practice">
+                    <svg class="mode-icon"><use href="#i-sequence" /></svg>
+                    <strong>顺序练习</strong>
+                    <span>按章节顺序</span>
+                  </button>
+                  <button type="button" class="mode-btn is-feature" data-goto="flip">
+                    <span class="mode-halo" aria-hidden="true"></span>
+                    <svg class="mode-icon"><use href="#i-flip" /></svg>
+                    <strong>翻卡速刷</strong>
+                    <span>看题 · 翻面 · 自评</span>
+                  </button>
+                  <button type="button" class="mode-btn" data-goto="practice">
+                    <svg class="mode-icon"><use href="#i-random" /></svg>
+                    <strong>随机练习</strong>
+                    <span>抽题练习</span>
+                  </button>
+                </div>
+                <p class="paper-hint">顺序与随机可切换「模拟考」；翻卡自评单独记录。</p>
+                <div class="chapter-panel">
+                  <span class="chapter-panel-title">章节</span>
+                  <div class="chapter-chips">
+                    <span class="chapter-chip"><strong>导论习题</strong><em>15 题</em></span>
+                    <span class="chapter-chip"><strong>第一章</strong><em>18 题</em></span>
+                    <span class="chapter-chip"><strong>第二章</strong><em>15 题</em></span>
+                    <span class="chapter-chip"><strong>第三章</strong><em>11 题</em></span>
+                    <span class="chapter-chip"><strong>第四章</strong><em>14 题</em></span>
+                    <span class="chapter-chip"><strong>第五章</strong><em>10 题</em></span>
+                    <span class="chapter-chip"><strong>第六章</strong><em>13 题</em></span>
+                    <span class="chapter-chip"><strong>全部章节</strong><em>233 题</em></span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 做题 -->
+            <section class="os-window view" data-view="practice">
+              <div class="win-bar">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">顺序刷题</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body practice-body">
+                <div class="practice-grid">
+                  <div class="q-main">
+                    <div class="q-meta">
+                      <span>第 3 / 15 题</span>
+                      <span class="q-chip">导论习题</span>
+                      <span class="q-chip is-soft">刷题 · 即时判分</span>
+                    </div>
+                    <h2 class="q-stem"><span class="q-type">单选题</span>党的二十大提出的（），是习近平新时代中国特色社会主义思想的世界观、方法论和贯穿其中的立场观点方法的重要体现。</h2>
+                    <div class="options" id="practiceOptions">
+                      <button type="button" class="opt" data-opt="A"><span class="opt-key">A</span><span class="opt-text">“五个必由之路”</span><span class="opt-mark"></span></button>
+                      <button type="button" class="opt" data-opt="B" data-correct="true"><span class="opt-key">B</span><span class="opt-text">“六个必须坚持”</span><span class="opt-mark"></span></button>
+                      <button type="button" class="opt" data-opt="C"><span class="opt-key">C</span><span class="opt-text">中国式现代化</span><span class="opt-mark"></span></button>
+                      <button type="button" class="opt" data-opt="D"><span class="opt-key">D</span><span class="opt-text">“三个务必”</span><span class="opt-mark"></span></button>
+                    </div>
+                    <div class="q-actions">
+                      <button type="button" class="gel gel-primary" id="practiceConfirm" disabled>确认答案</button>
+                      <button type="button" class="gel gel-silver" id="openAnswerCard">答题卡</button>
+                    </div>
+                  </div>
+                  <aside class="q-side">
+                    <div class="side-empty" id="sideEmpty">
+                      <div class="side-emblem" aria-hidden="true">?</div>
+                      <strong>确认答案后显示解析</strong>
+                      <p>解析分为「定位」与「详解」两段。</p>
+                    </div>
+                    <div class="explain" id="practiceExplain" hidden>
+                      <div class="explain-head">
+                        <span class="verdict" id="verdict">回答正确</span>
+                        <span class="retest-tag" id="retestTag" hidden>已安排复测</span>
+                      </div>
+                      <div class="explain-pos">
+                        <span class="pos-label">定位</span>
+                        <p>定位：导论 &gt; 三、习近平新时代中国特色社会主义思想是完整的科学体系 &gt; 第2段。</p>
+                      </div>
+                      <div class="explain-detail">
+                        <span class="detail-label">详解</span>
+                        <p>原文指出：“党的二十大提出的‘六个必须坚持’，是习近平新时代中国特色社会主义思想的世界观、方法论和贯穿其中的立场观点方法的重要体现。”因此应选「“六个必须坚持”」。</p>
+                      </div>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </section>
+
+            <!-- 翻卡速刷 -->
+            <section class="flip-view view" data-view="flip">
+              <div class="flip-top">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="flip-title">翻卡速刷 · 习思想练习题</span>
+                <span class="flip-count" id="flipCounter">3 / 20</span>
+              </div>
+              <div class="flip-stage">
+                <div class="flip-card" id="flipCard">
+                  <div class="flip-card-inner">
+                    <div class="flip-face flip-front" id="flipFront"></div>
+                    <div class="flip-face flip-back" id="flipBack"></div>
+                  </div>
+                </div>
+              </div>
+              <div class="flip-actions" id="flipActions">
+                <button type="button" class="gel gel-primary gel-wide" id="flipShow">显示答案</button>
+                <div class="flip-rate" id="flipRate" hidden>
+                  <button type="button" class="gel gel-silver is-unknown" id="flipNo">不会</button>
+                  <button type="button" class="gel gel-primary is-known" id="flipYes">会</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 错题本 -->
+            <section class="os-window view" data-view="wrongbook">
+              <div class="win-bar">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">错题本</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body">
+                <div class="list-head">
+                  <h2>错题本</h2>
+                  <span>按学科与试卷整理</span>
+                </div>
+                <div class="subject-group">
+                  <p class="group-title">习近平新时代中国特色社会主义思想概论</p>
+                  <div class="paper-line">
+                    <svg class="app-icon is-small"><use href="#i-wrong" /></svg>
+                    <span class="paper-line-main"><strong>习思想练习题</strong><span>错题 7 题</span></span>
+                    <button type="button" class="gel gel-primary gel-small" data-goto="practice">重练错题</button>
+                  </div>
+                  <div class="chapter-lines">
+                    <div class="chapter-line"><span>导论习题</span><span>2 题</span></div>
+                    <div class="chapter-line"><span>第一章 新时代坚持和发展中国特色社会主义</span><span>3 题</span></div>
+                    <div class="chapter-line"><span>第二章 以中国式现代化全面推进中华民族伟大复兴</span><span>2 题</span></div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 统计 -->
+            <section class="os-window view" data-view="stats">
+              <div class="win-bar">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">统计</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body">
+                <div class="list-head">
+                  <h2>统计</h2>
+                  <span>习思想练习题</span>
+                </div>
+                <div class="stats-panel">
+                  <div class="gloss-bar is-tall"><i class="seg-known" style="width: 14%"></i><i class="seg-needs" style="width: 3%"></i></div>
+                  <div class="stats-legend">
+                    <span><i class="lg-dot is-known"></i>已会 <strong>32</strong></span>
+                    <span><i class="lg-dot is-needs"></i>待巩固 <strong>7</strong></span>
+                    <span><i class="lg-dot is-todo"></i>未做 <strong>194</strong></span>
+                  </div>
+                  <div class="accuracy"><span>刷题首答正确率</span><strong>82%</strong><small>41 / 50 次首答，复测不算首答</small></div>
+                </div>
+                <div class="chapter-stats">
+                  <div class="chapter-stat"><span>导论习题</span><div class="gloss-bar"><i style="width: 40%"></i></div><em>已会 6/15</em></div>
+                  <div class="chapter-stat"><span>第一章</span><div class="gloss-bar"><i style="width: 28%"></i></div><em>已会 5/18</em></div>
+                  <div class="chapter-stat"><span>第二章</span><div class="gloss-bar"><i style="width: 20%"></i></div><em>已会 3/15</em></div>
+                  <div class="chapter-stat"><span>第三章</span><div class="gloss-bar"><i style="width: 36%"></i></div><em>已会 4/11</em></div>
+                  <div class="chapter-stat"><span>第四章</span><div class="gloss-bar"><i style="width: 21%"></i></div><em>已会 3/14</em></div>
+                  <div class="chapter-stat"><span>第五章</span><div class="gloss-bar"><i style="width: 30%"></i></div><em>已会 3/10</em></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 设置 -->
+            <section class="os-window view" data-view="settings">
+              <div class="win-bar">
+                <button type="button" class="win-back" data-back><svg><use href="#i-back" /></svg><span>返回</span></button>
+                <span class="win-title">设置</span>
+                <span class="win-leds" aria-hidden="true"><i></i><i></i><i></i></span>
+              </div>
+              <div class="win-body">
+                <div class="list-head">
+                  <h2>设置</h2>
+                  <span>本机记录：21 题有进度 · 3 轮历史</span>
+                </div>
+                <div class="setting-block">
+                  <h3>数据备份</h3>
+                  <p>记录只存在当前浏览器里。换设备或清缓存前，先导出备份。</p>
+                  <div class="gel-row">
+                    <button type="button" class="gel gel-primary">导出备份</button>
+                    <button type="button" class="gel gel-silver">导入备份</button>
+                  </div>
+                </div>
+                <div class="setting-block">
+                  <h3>清空记录</h3>
+                  <p>清空只删除本站记录，不影响其他网站；操作不可恢复。</p>
+                  <div class="gel-row">
+                    <button type="button" class="gel gel-silver">重置某套试卷</button>
+                    <button type="button" class="gel gel-danger">清空全部记录</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- 音乐播放器 -->
+          <div class="music-dock" id="musicDock">
+            <div class="lyrics-panel" id="lyricsPanel" hidden>
+              <span class="lyrics-tag">词</span>
+              <div class="lyrics-lines" id="lyricsLines">
+                <p class="lyric-line is-prev" id="lyricPrev"></p>
+                <p class="lyric-line is-current" id="lyricCurrent">点击播放，歌词会跟着走</p>
+                <p class="lyric-line is-next" id="lyricNext"></p>
+              </div>
+            </div>
+            <div class="music-deck">
+              <img class="music-cover" id="musicCover" alt="专辑封面" />
+              <div class="music-meta">
+                <div class="music-title" id="musicTitle">两个人的下雪天</div>
+                <div class="music-artist" id="musicArtist">许慧欣 · 快乐为主</div>
+              </div>
+              <div class="music-controls">
+                <button type="button" class="mctl" id="musicPrev" aria-label="上一曲" disabled><svg><use href="#i-prev" /></svg></button>
+                <button type="button" class="mctl is-play" id="musicPlay" aria-label="播放"><svg><use href="#i-play" /></svg></button>
+                <button type="button" class="mctl" id="musicNext" aria-label="下一曲" disabled><svg><use href="#i-next" /></svg></button>
+                <button type="button" class="mlyric" id="musicLyricToggle" aria-pressed="false">词</button>
+              </div>
+              <div class="music-progress">
+                <span id="musicCurrent">0:00</span>
+                <input id="musicRange" type="range" min="0" max="240" step="0.1" value="0" aria-label="播放进度" />
+                <span id="musicTotal">4:00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 手机软键栏 -->
+          <div class="mobile-softkeys" id="mobileSoftkeys">
+            <button type="button" class="mkey is-left" id="skLeft">返回</button>
+            <button type="button" class="mkey is-center" id="skCenter">答题卡</button>
+            <button type="button" class="mkey is-right" id="skRight">确认答案</button>
+          </div>
+
+          <!-- 手机菜单 -->
+          <div class="mobile-menu" id="mobileMenu" hidden>
+            <div class="mobile-menu-head">
+              <span class="status-brand">Doldo mocks</span>
+              <button type="button" class="menu-close" id="mobileMenuClose" aria-label="关闭菜单"><svg><use href="#i-close" /></svg></button>
+            </div>
+            <div class="mobile-menu-grid">
+              <button type="button" data-nav="subjects"><svg class="app-icon"><use href="#i-subjects" /></svg><span>学科</span></button>
+              <button type="button" data-nav="wrongbook"><svg class="app-icon"><use href="#i-wrong" /></svg><span>错题本</span></button>
+              <button type="button" data-nav="stats"><svg class="app-icon"><use href="#i-stats" /></svg><span>统计</span></button>
+              <button type="button" data-nav="settings"><svg class="app-icon"><use href="#i-settings" /></svg><span>设置</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hardware-strip" role="navigation" aria-label="设备导航">
+          <button type="button" class="hw-key is-active" data-nav="subjects"><svg><use href="#i-subjects" /></svg><span>学科</span></button>
+          <button type="button" class="hw-key" data-nav="wrongbook"><svg><use href="#i-wrong" /></svg><span>错题本</span></button>
+          <button type="button" class="hw-key" data-nav="stats"><svg><use href="#i-stats" /></svg><span>统计</span></button>
+          <button type="button" class="hw-key" data-nav="settings"><svg><use href="#i-settings" /></svg><span>设置</span></button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 弹窗 -->
+    <div class="dialog-overlay" id="dialogOverlay" hidden>
+      <div class="os-dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+        <div class="dialog-bar">
+          <span id="dialogTitle">答题卡</span>
+          <button type="button" class="dialog-close" id="dialogClose" aria-label="关闭"><svg><use href="#i-close" /></svg></button>
+        </div>
+        <div class="dialog-body" id="dialogBody"></div>
+        <div class="dialog-foot" id="dialogFoot">
+          <button type="button" class="gel gel-primary gel-small" id="dialogOk">关闭</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/mockup/mockup.js"></script>
+  </body>
+</html>

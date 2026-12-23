@@ -1,0 +1,29 @@
+[
+  {
+    "id": "xixi-sixiang",
+    "name": "习近平新时代中国特色社会主义思想概论",
+    "papers": [
+      {
+        "id": "xixi-sixiang-exercises",
+        "title": "习思想练习题",
+        "sources": ["Xi Thought mocks/*.json"]
+      }
+    ]
+  },
+  {
+    "id": "demo",
+    "name": "测试学科（示例）",
+    "papers": [
+      {
+        "id": "demo-paper-1",
+        "title": "测试卷一",
+        "sources": ["test-banks/demo-1.json"]
+      },
+      {
+        "id": "demo-paper-2",
+        "title": "测试卷二",
+        "sources": ["test-banks/demo-2.json"]
+      }
+    ]
+  }
+]

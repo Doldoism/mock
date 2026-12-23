@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "paperId": "demo-chapter-2",
+  "subject": "测试学科（示例）",
+  "title": "测试卷二",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q001",
+      "sourceNo": "1",
+      "type": "single",
+      "chapter": "测试二",
+      "stem": "一年有多少个月？",
+      "options": [
+        { "id": "o1", "text": "10 个月" },
+        { "id": "o2", "text": "11 个月" },
+        { "id": "o3", "text": "12 个月" },
+        { "id": "o4", "text": "13 个月" }
+      ],
+      "answer": ["o3"],
+      "explanation": "一年有 12 个月。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q002",
+      "sourceNo": "2",
+      "type": "single",
+      "chapter": "测试二",
+      "stem": "二进制数 1010 等于十进制数（）。",
+      "options": [
+        { "id": "o1", "text": "8" },
+        { "id": "o2", "text": "10" },
+        { "id": "o3", "text": "12" },
+        { "id": "o4", "text": "16" }
+      ],
+      "answer": ["o2"],
+      "explanation": "1010₂ = 8 + 2 = 10。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q003",
+      "sourceNo": "3",
+      "type": "multiple",
+      "chapter": "测试二",
+      "stem": "下列属于中国古代四大发明的有（）。",
+      "options": [
+        { "id": "o1", "text": "造纸术" },
+        { "id": "o2", "text": "指南针" },
+        { "id": "o3", "text": "火药" },
+        { "id": "o4", "text": "印刷术" }
+      ],
+      "answer": ["o1", "o2", "o3", "o4"],
+      "explanation": "造纸术、指南针、火药和印刷术并称中国古代四大发明。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q004",
+      "sourceNo": "4",
+      "type": "single",
+      "chapter": "测试二",
+      "stem": "光在真空中的传播速度约为（）。",
+      "options": [
+        { "id": "o1", "text": "3×10⁸ m/s" },
+        { "id": "o2", "text": "3×10⁵ m/s" },
+        { "id": "o3", "text": "340 m/s" },
+        { "id": "o4", "text": "1.5×10⁸ m/s" }
+      ],
+      "answer": ["o1"],
+      "explanation": "光在真空中的速度约为 3×10⁸ m/s；340 m/s 是声音在空气中的常见速度。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q005",
+      "sourceNo": "5",
+      "type": "multiple",
+      "chapter": "测试二",
+      "stem": "下列哪些是质数？",
+      "options": [
+        { "id": "o1", "text": "2" },
+        { "id": "o2", "text": "3" },
+        { "id": "o3", "text": "4" },
+        { "id": "o4", "text": "5" }
+      ],
+      "answer": ["o1", "o2", "o4"],
+      "explanation": "2、3、5 是质数；4 能被 2 整除，不是质数。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q006",
+      "sourceNo": "6",
+      "type": "single",
+      "chapter": "测试二",
+      "stem": "下列运算结果等于 6 的是（）。",
+      "options": [
+        { "id": "o1", "text": "2 + 3" },
+        { "id": "o2", "text": "2 × 4" },
+        { "id": "o3", "text": "3 × 3" },
+        { "id": "o4", "text": "以上都不对" }
+      ],
+      "answer": ["o4"],
+      "explanation": "2+3=5，2×4=8，3×3=9，都不等于 6，因此选「以上都不对」。本题选项顺序固定，不打乱。",
+      "shuffle": false,
+      "tags": []
+    }
+  ],
+  "issues": []
+}
