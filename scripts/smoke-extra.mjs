@@ -1,4 +1,4 @@
-// 追加边界测试：随机刷题 vs 模拟考、随机刷题“下一轮”、微信导出引导。
+// 追加边界测试：随机刷题 vs 模拟考、随机刷题“下一轮”、微信导出引导。v6.0 正式界面。
 import { chromium } from "playwright-core";
 import fs from "node:fs";
 
@@ -12,14 +12,14 @@ const errors = [];
 const check = (cond, msg) => !cond && errors.push(msg);
 
 async function currentQuestion(page) {
-  const stem = (await page.locator(".question-stem").first().innerText()).trim();
+  const stem = (await page.locator(".q-stem").first().innerText()).trim();
   const q = byStem.get(stem);
   if (!q) throw new Error("找不到题干: " + stem.slice(0, 30));
   return q;
 }
 async function answerPractice(page, correct = true) {
   const q = await currentQuestion(page);
-  const buttons = page.locator(".option-row.is-interactive");
+  const buttons = page.locator(".options .opt");
   const texts = await buttons.allInnerTexts();
   const wrong = q.options.find((o) => !q.answer.includes(o.id));
   const ids = correct ? q.answer : q.type === "multiple" && q.answer.length > 1 ? [q.answer[0]] : [wrong?.id ?? q.answer[0]];
@@ -27,8 +27,8 @@ async function answerPractice(page, correct = true) {
     const idx = texts.findIndex((t) => norm(t).includes(norm(q.options.find((o) => o.id === id).text)));
     await buttons.nth(idx).click();
   }
-  await page.locator(".softkey.is-right").click();
-  await page.locator(".feedback-hint").waitFor();
+  await page.locator(".q-actions .btn-primary").click();
+  await page.locator(".explain").waitFor();
 }
 
 const browser = await chromium.launch({ executablePath: EDGE, headless: true });
@@ -40,40 +40,43 @@ try {
   page.on("console", (m) => m.type() === "error" && errors.push("console.error: " + m.text()));
   page.on("dialog", (d) => d.accept());
   await page.goto(BASE, { waitUntil: "networkidle" });
-  await page.locator(".menu-row").nth(1).click();
-  await page.locator(".menu-row").first().click();
-  await page.locator(".mode-tile").filter({ hasText: "随机练习" }).click();
-  await page.locator(".setting-list").waitFor();
+  await page.locator(".view-subjects").waitFor();
+  await page.locator(".subject-card").nth(1).click();
+  await page.locator(".view-subject").waitFor();
+  await page.locator(".subject-card").first().click();
+  await page.locator(".view-paper").waitFor();
+  await page.locator(".mode-card").filter({ hasText: "随机练习" }).click();
+  await page.locator(".view-setup").waitFor();
   // 选“全部”题量（6 题）
   await page.locator(".seg-control").filter({ hasText: "全部" }).getByRole("button", { name: "全部", exact: true }).click();
-  await page.locator(".softkey.is-right").click();
-  await page.locator(".view.is-session").waitFor();
-  check((await page.locator(".status-crumb").innerText()).includes("随机刷题"), "随机刷题标题不对");
+  await page.locator(".q-actions .btn-primary").click();
+  await page.locator(".view-practice").waitFor();
+  check((await page.locator(".crumb").innerText()).includes("随机刷题"), "随机刷题面包屑不对");
 
   // 第 1 题故意答错，确认已安排复测；之后全答对
-  const first = await currentQuestion(page);
   await answerPractice(page, false);
   const fb = await page.locator(".question-block").innerText();
   check(fb.includes("已安排复测") || fb.includes("不安排复测"), "答错后反馈缺少复测说明");
-  await page.locator(".softkey.is-right").click();
+  await page.locator(".q-actions .btn-primary").click();
   let guard = 0;
   let retried = false;
-  while ((await page.locator(".result-summary").count()) === 0 && guard++ < 40) {
-    if (await page.locator(".feedback-hint").count()) {
-      await page.locator(".softkey.is-right").click();
+  while ((await page.locator(".view-result").count()) === 0 && guard++ < 40) {
+    if (await page.locator(".explain").count()) {
+      await page.locator(".q-actions .btn-primary").click();
+      await page.waitForTimeout(100);
       continue;
     }
-    if ((await page.locator(".question-stem").count()) === 0) break;
-    if ((await page.locator(".tag.is-accent").count()) > 0) retried = true;
+    if ((await page.locator(".q-stem").count()) === 0) break;
+    if ((await page.locator(".q-tags .chip-coral").allInnerTexts()).some((t) => t.trim() === "复测")) retried = true;
     await answerPractice(page, true);
   }
-  await page.locator(".result-summary").waitFor();
+  await page.locator(".view-result").waitFor();
   check(retried, "随机刷题 6 题全做时第 1 题答错后没有出现复测");
-  const resultText = await page.locator(".view-body").innerText();
+  const resultText = await page.locator(".view-result").innerText();
   check(resultText.includes("下一轮（未做 + 错题优先）"), "随机刷题结算页缺少下一轮入口");
-  await page.getByRole("button", { name: /下一轮/ }).click();
-  await page.locator(".view.is-session").waitFor();
-  check((await page.locator(".question-stem").count()) === 1, "点击下一轮后没有进入新的一轮");
+  await page.locator(".result-action").filter({ hasText: "下一轮" }).click();
+  await page.locator(".view-practice").waitFor();
+  check((await page.locator(".q-stem").count()) === 1, "点击下一轮后没有进入新的一轮");
   console.log("• 随机刷题、复测、下一轮正常");
   await ctx.close();
 
@@ -85,10 +88,13 @@ try {
   });
   const wp = await wx.newPage();
   wp.on("pageerror", (e) => errors.push("wx pageerror: " + e.message));
+  wp.on("console", (m) => m.type() === "error" && errors.push("wx console.error: " + m.text()));
   await wp.goto(BASE, { waitUntil: "networkidle" });
-  await wp.locator(".status-icon-btn.mobile-only").click();
-  await wp.locator(".launcher-sheet .rail-item").filter({ hasText: "设置" }).click();
-  await wp.locator(".setting-block").first().waitFor();
+  await wp.locator(".view-subjects").waitFor();
+  await wp.locator(".softbar .soft-key.is-left").click();
+  await wp.locator(".modal .menu-sheet").waitFor();
+  await wp.locator(".menu-sheet .menu-row").filter({ hasText: "设置" }).click();
+  await wp.locator(".view-settings").waitFor();
   await wp.getByRole("button", { name: "导出备份", exact: true }).click();
   await wp.getByRole("dialog").waitFor();
   const dialog = await wp.getByRole("dialog").innerText();

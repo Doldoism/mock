@@ -1,5 +1,6 @@
 import type { AppData, CatalogView, SessionRecord } from "../types";
 import { SoftkeyBar } from "../components/ui";
+import { Icon } from "../components/icons";
 import { formatDuration, percent } from "../lib/logic";
 
 function modeLabel(r: SessionRecord): string {
@@ -15,7 +16,13 @@ function resultLine(r: SessionRecord): string {
   return `首答 ${percent(r.firstCorrect, r.answered)}% · 复测纠正 ${r.corrected} · 待巩固 ${r.stillWrong}`;
 }
 
-export function HistoryView(props: { data: AppData; catalog: CatalogView; paperId?: string; onBack: () => void }) {
+export function HistoryView(props: {
+  data: AppData;
+  catalog: CatalogView;
+  paperId?: string;
+  onBack: () => void;
+  onMenu: () => void;
+}) {
   const paper = props.paperId ? props.catalog.papersById.get(props.paperId) : undefined;
   const records = props.data.history
     .filter((r) => !props.paperId || r.paperId === props.paperId)
@@ -25,39 +32,47 @@ export function HistoryView(props: { data: AppData; catalog: CatalogView; paperI
     new Date(ts).toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head">
-          <p class="page-context">统计</p>
-          <h1>练习记录</h1>
-          <p class="page-meta">
-            {paper ? paper.title : "全部试卷"} · 共 {records.length} 轮
-          </p>
-        </header>
-
-        {records.length === 0 ? (
-          <p class="empty-line">还没有完成的练习。做完一轮后会记在这里。</p>
-        ) : (
-          <div class="history-list">
-            {records.map((r) => (
-              <article class="history-row" key={r.id}>
-                <div class="history-when">
-                  <strong>{fmtDate(r.finishedAt)}</strong>
-                  <span>{formatDuration(r.durationMs)}</span>
-                </div>
-                <div class="history-main">
-                  <p class="history-title">
-                    {modeLabel(r)}
-                    <span>{paper ? r.scopeLabel : `${r.paperTitle} · ${r.scopeLabel}`}</span>
-                  </p>
-                  <p class="history-result">{resultLine(r)}</p>
-                </div>
-              </article>
-            ))}
+    <section class="view view-history view-anim">
+      <header class="view-head">
+        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
+          <Icon name="back" />
+        </button>
+        <div class="grow">
+          <p class="kicker">统计 · 练习记录</p>
+          <h1 class="title">练习记录</h1>
+          <div class="chips">
+            <span class="chip chip-blue">{paper ? paper.title : "全部试卷"}</span>
+            <span class="chip chip-coral">共 {records.length} 轮</span>
           </div>
-        )}
-      </div>
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} />
-    </div>
+        </div>
+      </header>
+      <div class="dot-rule" />
+
+      {records.length === 0 ? (
+        <div class="empty-block">
+          <p class="empty-line">还没有完成的练习。做完一轮后会记在这里。</p>
+        </div>
+      ) : (
+        <div class="history-list">
+          {records.map((r) => (
+            <article class="history-row" key={r.id}>
+              <div class="history-when">
+                <strong>{fmtDate(r.finishedAt)}</strong>
+                <span>{formatDuration(r.durationMs)}</span>
+              </div>
+              <div class="history-main">
+                <p class="history-title">
+                  {modeLabel(r)}
+                  <span>{paper ? r.scopeLabel : `${r.paperTitle} · ${r.scopeLabel}`}</span>
+                </p>
+                <p class="history-result">{resultLine(r)}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
+    </section>
   );
 }

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ActiveSession, CatalogView, DoneRecord, Question, Rating } from "../types";
-import { formatDuration, sessionModeLabel } from "../lib/logic";
-import { Dialog, SoftkeyBar, optionLetter } from "../components/ui";
+import { formatDuration } from "../lib/logic";
+import { Dialog, SoftkeyBar, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
+import { Icon } from "../components/icons";
 
 export interface SessionActions {
   answerPractice: (selected: string[]) => { record: DoneRecord; question: Question; session: ActiveSession } | null;
@@ -15,7 +16,7 @@ export interface SessionActions {
 }
 
 function scrollTop() {
-  document.querySelector(".view-body")?.scrollTo({ top: 0 });
+  document.querySelector(".stage")?.scrollTo({ top: 0 });
 }
 
 function typedIndex(e: KeyboardEvent, count: number): number | null {
@@ -49,25 +50,43 @@ function OptionRows(props: {
   const showCorrect = Boolean(props.correct);
   const correct = new Set(props.correct ?? []);
   return (
-    <div class="option-list" role={props.interactive ? "group" : undefined}>
+    <div class="options" role={props.interactive ? "group" : undefined} aria-label={props.interactive ? "选项" : undefined}>
       {props.order.map((id, idx) => {
         const isSel = selected.has(id);
         const isCorrect = showCorrect && correct.has(id);
-        const cls = ["option-row"];
-        if (props.interactive) cls.push("is-interactive");
-        if (isSel) cls.push("is-selected");
-        if (isCorrect) cls.push("is-correct");
-        if (showCorrect && isSel && !isCorrect) cls.push("is-wrong");
+        const isWrongPick = showCorrect && isSel && !isCorrect;
+        const cls = ["opt"];
+        if (showCorrect) {
+          if (isCorrect) cls.push("is-correct");
+          else if (isWrongPick) cls.push("is-wrong");
+          else cls.push("is-dim");
+        } else if (isSel) {
+          cls.push("is-selected");
+        }
         const inner = (
           <>
-            <span class="option-letter">{optionLetter(idx)}</span>
-            <span class="option-text">{map.get(id) ?? id}</span>
-            {showCorrect && isCorrect ? <span class="option-mark">✓</span> : null}
-            {showCorrect && isSel && !isCorrect ? <span class="option-mark is-wrong">×</span> : null}
+            <span class="opt-badge">{optionLetter(idx)}</span>
+            <span class="opt-text">{map.get(id) ?? id}</span>
+            {isCorrect ? (
+              <span class="opt-mark is-ok">
+                <Icon name="tick" />
+              </span>
+            ) : null}
+            {isWrongPick ? (
+              <span class="opt-mark is-bad">
+                <Icon name="cross" />
+              </span>
+            ) : null}
           </>
         );
         return props.interactive ? (
-          <button key={id} type="button" class={cls.join(" ")} onClick={() => props.onPick?.(id)}>
+          <button
+            key={id}
+            type="button"
+            class={cls.join(" ")}
+            aria-pressed={isSel}
+            onClick={() => props.onPick?.(id)}
+          >
             {inner}
           </button>
         ) : (
@@ -90,54 +109,70 @@ function GridOverlay(props: {
   title: string;
   cells: GridCell[];
   note: string;
+  mode?: "practice" | "exam";
   interactive?: boolean;
   onSelect?: (index: number) => void;
   onClose: () => void;
 }) {
   return (
     <Dialog title={props.title} onClose={props.onClose}>
-      <div class={`test-grid ${props.interactive ? "is-interactive" : ""}`}>
+      <div class={`grid-sheet ${props.interactive ? "is-interactive" : ""}`}>
         {props.cells.map((c) => {
-          const content = String(c.index + 1).padStart(2, "0");
+          const content = pad2(c.index + 1);
           return props.interactive ? (
             <button
               key={c.index}
               type="button"
-              class={`test-cell is-${c.state}`}
+              class={`grid-cell is-${c.state}`}
               title={c.title}
               onClick={() => props.onSelect?.(c.index)}
             >
               {content}
             </button>
           ) : (
-            <span key={c.index} class={`test-cell is-${c.state}`} title={c.title}>
+            <span key={c.index} class={`grid-cell is-${c.state}`} title={c.title}>
               {content}
             </span>
           );
         })}
       </div>
-      <p class="dialog-note">{props.note}</p>
+      <p class="grid-note">{props.note}</p>
       <div class="grid-legend">
-        <span>
-          <i class="lg is-todo" />
-          未做
-        </span>
-        <span>
-          <i class="lg is-current" />
-          当前
-        </span>
-        <span>
-          <i class="lg is-correct" />
-          首次答对
-        </span>
-        <span>
-          <i class="lg is-corrected" />
-          复测纠正
-        </span>
-        <span>
-          <i class="lg is-wrong" />
-          待巩固
-        </span>
+        {props.mode === "exam" ? (
+          <>
+            <span>
+              <i class="lg is-correct" />
+              已作答
+            </span>
+            <span>
+              <i class="lg is-todo" />
+              未作答
+            </span>
+          </>
+        ) : (
+          <>
+            <span>
+              <i class="lg is-todo" />
+              未做
+            </span>
+            <span>
+              <i class="lg is-current" />
+              当前
+            </span>
+            <span>
+              <i class="lg is-correct" />
+              首次答对
+            </span>
+            <span>
+              <i class="lg is-corrected" />
+              复测纠正
+            </span>
+            <span>
+              <i class="lg is-wrong" />
+              待巩固
+            </span>
+          </>
+        )}
       </div>
     </Dialog>
   );
@@ -177,7 +212,6 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
   const entry = session.pending[0];
   const question = entry ? catalog.questions.get(entry.questionKey) : undefined;
   const plannedDone = session.done.filter((r) => !r.isRetry).length;
-  const retryDone = session.done.filter((r) => r.isRetry).length;
 
   useEffect(() => {
     scrollTop();
@@ -235,55 +269,148 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
   });
 
   const cells = practiceCells(session, feedback ? null : entry?.entryId ?? null);
+  const typeText = question ? typeLabel(question.type) : "练习题";
+  const modeKicker =
+    session.source === "wrong" ? "错题重练" : session.ordering === "sequential" ? "顺序练习" : "随机练习";
+  const progressCurrent = feedback ? plannedDone : entry ? Math.min(plannedDone + 1, session.plannedTotal) : session.plannedTotal;
+
+  let feedbackBlock = null;
+  if (feedback) {
+    const { record, question: q } = feedback;
+    const retryScheduled =
+      !record.correct && !record.isRetry && session.pending.some((e) => e.isRetry && e.retryOf === record.entryId);
+    let status = "回答正确";
+    let tone: "ok" | "no" = "ok";
+    if (record.correct && record.isRetry) status = "复测答对 · 已纠正";
+    else if (!record.correct && record.isRetry) {
+      status = "复测又错 · 待巩固";
+      tone = "no";
+    } else if (!record.correct) {
+      status = "回答错误";
+      tone = "no";
+    }
+    const correctLetters = q.answer
+      .map((id) => {
+        const pos = record.optionOrder.indexOf(id);
+        return pos >= 0 ? optionLetter(pos) : "";
+      })
+      .filter(Boolean)
+      .join("、");
+    const verdict = tone === "ok" ? status : `${status} · 正确答案 ${correctLetters}`;
+    const hint = record.correct
+      ? record.isRetry
+        ? "下一轮它仍会优先出现；在之后的一轮里独立答对，就转为已会。"
+        : "继续保持。"
+      : retryScheduled
+        ? "已安排复测：隔 3 道其他题后，这道题会换顺序再出现一次。"
+        : "本轮剩余题目不足 3 道，不安排复测；已记为待巩固，下一轮优先。";
+    const { lead, detail } = splitExplain(q.explanation);
+
+    feedbackBlock = (
+      <article class="question-block">
+        <div class="q-tags">
+          <span class="chip chip-blue">{typeLabel(q.type)}</span>
+          <span class="chip chip-coral">{q.chapterTitle}</span>
+          {record.isRetry ? <span class="chip chip-coral">复测</span> : null}
+        </div>
+        <h2 class="q-stem">{q.stem}</h2>
+        <OptionRows question={q} order={record.optionOrder} selected={record.selected} correct={q.answer} />
+        <div class="explain">
+          <div class="explain-head">
+            <h4>解析</h4>
+            <span class={`verdict ${tone === "ok" ? "is-ok" : "is-bad"}`}>{verdict}</span>
+          </div>
+          {lead ? <div class="explain-lead">{lead}</div> : null}
+          {detail ? <div class="explain-detail">{detail}</div> : null}
+          {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
+          <p class="feedback-hint">{hint}</p>
+        </div>
+      </article>
+    );
+  } else if (question && entry) {
+    feedbackBlock = (
+      <article class="question-block">
+        <div class="q-tags">
+          <span class="chip chip-blue">{typeLabel(question.type)}</span>
+          <span class="chip chip-coral">{question.chapterTitle}</span>
+          {entry.isRetry ? <span class="chip chip-coral">复测</span> : null}
+        </div>
+        {entry.isRetry ? <p class="notice-line">这道题刚才答错过，选项已重新打乱，再选一次。</p> : null}
+        <h2 class="q-stem">{question.stem}</h2>
+        <OptionRows
+          question={question}
+          order={entry.optionOrder}
+          selected={draft}
+          interactive
+          onPick={pick}
+        />
+      </article>
+    );
+  } else {
+    feedbackBlock = (
+      <div class="empty-block">
+        <h2>本轮已经做完</h2>
+        <button type="button" class="btn btn-primary" onClick={actions.finishPractice}>
+          查看结算
+        </button>
+      </div>
+    );
+  }
 
   return (
-    <div class="view is-session">
-      <div class="view-body session-body">
-        <div class="session-meta">
-          <span>
-            {session.scopeLabel} · 刷题
-            {retryDone > 0 ? ` · 复测 ${retryDone}` : ""}
-          </span>
-          <span>
-            {feedback ? `第 ${plannedDone} 题已作答` : entry ? (entry.isRetry ? "复测" : `第 ${plannedDone + 1} 题`) : "本轮结束"} / {session.plannedTotal}
-          </span>
-        </div>
+    <section class="view view-practice view-anim">
+      <div class="view-inner">
+        <header class="quiz-head">
+          <div class="quiz-left">
+            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={() => actions.exitSession()}>
+              <Icon name="back" />
+            </button>
+            <span class="kicker kicker-coral">
+              {entry?.isRetry ? "复测" : modeKicker} · {typeText}
+            </span>
+          </div>
+          <div class="quiz-progress">
+            <b>{pad2(progressCurrent)}</b>
+            <span>/ {pad2(session.plannedTotal)}</span>
+          </div>
+        </header>
+        <div class="dot-rule" />
+
+        {feedbackBlock}
 
         {feedback ? (
-          <FeedbackPanel
-            feedback={feedback}
-            session={session}
-            plannedDone={plannedDone}
-            onNext={handleNext}
-          />
-        ) : question && entry ? (
-          <article class="question-block">
-            <div class="question-tags">
-              <span class="tag is-type">{question.type === "single" ? "单选题" : "多选题"}</span>
-              <span class="tag">{question.chapterTitle}</span>
-              {entry.isRetry ? <span class="tag is-accent">复测</span> : null}
-            </div>
-            {entry.isRetry ? <p class="notice-line">这道题刚才答错过，选项已重新打乱，再选一次。</p> : null}
-            <h1 class="question-stem">{question.stem}</h1>
-            <OptionRows
-              question={question}
-              order={entry.optionOrder}
-              selected={draft}
-              interactive
-              onPick={pick}
-            />
-            <p class="input-hint">
-              {question.type === "single" ? "点选一个选项，然后按右下角「确认答案」。" : "选出全部正确选项，然后按右下角「确认答案」。"}
-            </p>
-          </article>
-        ) : (
-          <div class="empty-block">
-            <h2>本轮已经做完</h2>
-            <button type="button" class="btn btn-primary" onClick={actions.finishPractice}>
-              查看结算
+          <div class="q-actions">
+            <button type="button" class="btn btn-ghost" onClick={() => setGridOpen(true)}>
+              <Icon name="grid" />
+              <span>答题卡</span>
             </button>
+            <div class="q-actions-right">
+              <span class="key-hint">Enter</span>
+              <button type="button" class="btn btn-primary is-next" onClick={handleNext}>
+                <span>{session.pending.length === 0 ? "查看结算" : "下一题"}</span>
+                <Icon name="go" />
+              </button>
+            </div>
           </div>
-        )}
+        ) : question && entry ? (
+          <div class="q-actions">
+            <button type="button" class="btn btn-ghost" onClick={() => setGridOpen(true)}>
+              <Icon name="grid" />
+              <span>答题卡</span>
+            </button>
+            <div class="q-actions-right">
+              <span class="key-hint">Enter</span>
+              <button
+                type="button"
+                class="btn btn-primary"
+                disabled={draft.length === 0 || !question}
+                onClick={() => submit(draft)}
+              >
+                确认答案
+              </button>
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <SoftkeyBar
@@ -291,8 +418,20 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
         center={{ label: "答题卡", onClick: () => setGridOpen(true) }}
         right={
           feedback
-            ? { label: session.pending.length === 0 ? "查看结算" : "下一题", onClick: handleNext, title: "Enter" }
-            : { label: "确认答案", onClick: () => submit(draft), disabled: draft.length === 0 || !question, title: "Enter" }
+            ? {
+                label: session.pending.length === 0 ? "查看结算" : "下一题",
+                onClick: handleNext,
+                title: "Enter",
+                primary: true,
+                next: session.pending.length > 0,
+              }
+            : {
+                label: "确认答案",
+                onClick: () => submit(draft),
+                disabled: draft.length === 0 || !question,
+                title: "Enter",
+                primary: true,
+              }
         }
       />
 
@@ -304,73 +443,7 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
           onClose={() => setGridOpen(false)}
         />
       ) : null}
-    </div>
-  );
-}
-
-function FeedbackPanel(props: {
-  feedback: { record: DoneRecord; question: Question };
-  session: ActiveSession;
-  plannedDone: number;
-  onNext: () => void;
-}) {
-  const { record, question } = props.feedback;
-  const retryScheduled = !record.correct && !record.isRetry && props.session.pending.some((e) => e.isRetry && e.retryOf === record.entryId);
-
-  let status = "回答正确";
-  let tone = "ok";
-  if (record.correct && record.isRetry) status = "复测答对 · 已纠正";
-  else if (!record.correct && record.isRetry) {
-    status = "复测又错 · 待巩固";
-    tone = "no";
-  } else if (!record.correct) {
-    status = "回答错误";
-    tone = "no";
-  }
-
-  const hint = record.correct
-    ? record.isRetry
-      ? "下一轮它仍会优先出现；在之后的一轮里独立答对，就转为已会。"
-      : "继续保持。"
-    : retryScheduled
-      ? "已安排复测：隔 3 道其他题后，这道题会换顺序再出现一次。"
-      : "本轮剩余题目不足 3 道，不安排复测；已记为待巩固，下一轮优先。";
-
-  const answerText = (ids: readonly string[]) =>
-    ids.length === 0
-      ? "未作答"
-      : ids.map((id) => `${optionLetter(record.optionOrder.indexOf(id))}. ${question.options.find((o) => o.id === id)?.text ?? id}`).join("；");
-
-  return (
-    <article class="question-block">
-      <div class="feedback-head">
-        <span class={`result-badge is-${tone}`}>{status}</span>
-        <span class="tag">{question.chapterTitle}</span>
-        {record.isRetry ? <span class="tag is-accent">复测</span> : null}
-      </div>
-      <h1 class="question-stem">{question.stem}</h1>
-      <OptionRows
-        question={question}
-        order={record.optionOrder}
-        selected={record.selected}
-        correct={question.answer}
-      />
-      <div class={`answer-panel is-${tone}`}>
-        <p>
-          <span>你的答案</span>
-          <strong>{answerText(record.selected)}</strong>
-        </p>
-        <p>
-          <span>正确答案</span>
-          <strong>{answerText(question.answer)}</strong>
-        </p>
-      </div>
-      <p class="feedback-hint">{hint}</p>
-      <section class="explain-box">
-        <h2>解析</h2>
-        <p>{question.explanation || "这道题暂时没有解析。"}</p>
-      </section>
-    </article>
+    </section>
   );
 }
 
@@ -436,35 +509,38 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
   });
 
   if (!entry || !question) return null;
+  const typeText = typeLabel(question.type);
+  const elapsed = formatDuration(now - session.createdAt);
+  const examKicker = session.ordering === "sequential" ? "顺序模拟考" : "随机模拟考";
 
   return (
-    <div class="view is-session">
-      <div class="view-body session-body">
-        <div class="session-meta">
-          <span>
-            {session.scopeLabel} · 模拟考
-          </span>
-          <span>
-            {formatDuration(now - session.createdAt)} · 未答 {unanswered}
-          </span>
-        </div>
-
-        <article class="question-block">
-          <div class="question-tags">
-            <span class="tag is-type">{question.type === "single" ? "单选题" : "多选题"}</span>
-            <span class="tag">{question.chapterTitle}</span>
-            <span class="tag is-count">
-              第 {currentIndex + 1} / {session.plannedTotal} 题
+    <section class="view view-practice view-exam view-anim">
+      <div class="view-inner">
+        <header class="quiz-head">
+          <div class="quiz-left">
+            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={() => actions.exitSession()}>
+              <Icon name="back" />
+            </button>
+            <span class="kicker kicker-coral">
+              {examKicker} · {typeText}
             </span>
           </div>
-          <h1 class="question-stem">{question.stem}</h1>
-          <OptionRows
-            question={question}
-            order={entry.optionOrder}
-            selected={selected}
-            interactive
-            onPick={pick}
-          />
+          <div class="quiz-progress">
+            <b>{pad2(currentIndex + 1)}</b>
+            <span>/ {pad2(session.plannedTotal)}</span>
+          </div>
+        </header>
+        <div class="dot-rule" />
+
+        <article class="question-block">
+          <div class="q-tags">
+            <span class="chip chip-blue">{typeText}</span>
+            <span class="chip chip-coral">{question.chapterTitle}</span>
+            <span class="chip chip-blue">{elapsed}</span>
+            <span class="chip chip-coral">未答 {unanswered}</span>
+          </div>
+          <h2 class="q-stem">{question.stem}</h2>
+          <OptionRows question={question} order={entry.optionOrder} selected={selected} interactive onPick={pick} />
           <div class="exam-pager">
             <button
               type="button"
@@ -472,16 +548,29 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
               disabled={currentIndex <= 0}
               onClick={() => actions.setExamIndex(currentIndex - 1)}
             >
-              ‹ 上一题
+              <Icon name="chevronLeft" size={18} />
+              <span>上一题</span>
             </button>
-            <span class="pager-hint">{question.type === "single" ? "选中即记录，交卷前可改。" : "选出全部答案，交卷前可改。"}</span>
+            <span class="pager-hint">
+              {question.type === "single" ? "选中即记录，交卷前可改。" : "选出全部答案，交卷前可改。"}
+            </span>
             <button
               type="button"
               class="btn btn-ghost"
               disabled={currentIndex >= session.planned.length - 1}
               onClick={() => actions.setExamIndex(currentIndex + 1)}
             >
-              下一题 ›
+              <span>下一题</span>
+              <Icon name="chevronRight" size={18} />
+            </button>
+          </div>
+          <div class="q-actions">
+            <button type="button" class="btn btn-ghost" onClick={() => setGridOpen(true)}>
+              <Icon name="grid" />
+              <span>答题卡</span>
+            </button>
+            <button type="button" class="btn btn-primary" onClick={() => setConfirmOpen(true)}>
+              交卷
             </button>
           </div>
         </article>
@@ -490,13 +579,14 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
       <SoftkeyBar
         left={{ label: "退出", onClick: () => actions.exitSession(), title: "退出并保留本轮" }}
         center={{ label: "答题卡", onClick: () => setGridOpen(true) }}
-        right={{ label: "交卷", onClick: () => setConfirmOpen(true) }}
+        right={{ label: "交卷", onClick: () => setConfirmOpen(true), primary: true }}
       />
 
       {gridOpen ? (
         <GridOverlay
           title="答题卡"
           cells={examCells(session)}
+          mode="exam"
           interactive
           note="点题号可以跳题；交卷前答案都能改。"
           onSelect={(idx) => {
@@ -535,7 +625,7 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
           </p>
         </Dialog>
       ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -590,8 +680,8 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
 
   if (!entry || !question) {
     return (
-      <div class="view is-session">
-        <div class="view-body session-body">
+      <section class="view view-flip view-anim">
+        <div class="view-inner">
           <div class="empty-block">
             <h2>本轮翻卡已经结束</h2>
             <button type="button" class="btn btn-primary" onClick={actions.finishPractice}>
@@ -600,81 +690,125 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
           </div>
         </div>
         <SoftkeyBar left={{ label: "退出", onClick: actions.exitSession }} />
-      </div>
+      </section>
     );
   }
 
   const map = new Map(question.options.map((o) => [o.id, o.text]));
   const correct = new Set(question.answer);
-  const cardClass = ["flip-card", phase === "answer" ? "is-back" : "is-front"];
+  const typeText = typeLabel(question.type);
+  const progressCurrent = Math.min(doneCount + 1, session.plannedTotal);
+  const cardClass = ["flip-card", phase === "answer" ? "is-back reveal" : "is-front"];
   if (leaving === "left") cardClass.push("is-leaving-left");
   if (leaving === "right") cardClass.push("is-leaving-right");
+  const { lead, detail } = splitExplain(question.explanation);
 
   return (
-    <div class="view is-session flip-view">
-      <div class="view-body flip-body">
-        <div class="session-meta">
-          <span>
-            {session.paperTitle} · 翻卡速刷
-          </span>
-          <span>{entry.isRetry ? "回看卡" : " "}</span>
-        </div>
+    <section class="view view-flip view-anim">
+      <div class="view-inner">
+        <header class="quiz-head">
+          <div class="quiz-left">
+            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={actions.exitSession}>
+              <Icon name="back" />
+            </button>
+            <span class="kicker kicker-coral">翻卡速刷</span>
+          </div>
+          <div class="quiz-progress">
+            <b>{pad2(progressCurrent)}</b>
+            <span>/ {pad2(session.plannedTotal)}</span>
+          </div>
+        </header>
+        <div class="dot-rule" />
 
-        <div class="flip-stage">
+        <div class="flip-wrap">
           <article class={cardClass.join(" ")} key={entry.entryId}>
-            <div class="flip-card-top">
-              <span>{question.type === "single" ? "单选题" : "多选题"}</span>
-              <span>
-                {doneCount + 1} / {session.plannedTotal}
-              </span>
+            <div class="flip-top">
+              <span class="chip chip-blue">{typeText}</span>
+              <span class="chip chip-coral">{question.chapterTitle}</span>
+              {entry.isRetry ? <span class="chip chip-coral">回看</span> : null}
             </div>
-            <div class="flip-card-content">
-              <h1 class="flip-stem">{question.stem}</h1>
-              {phase === "ask" ? (
-                <ol class="flip-options">
+            {phase === "ask" ? (
+              <>
+                <h2 class="flip-stem">{question.stem}</h2>
+                <div class="flip-options">
                   {entry.optionOrder.map((id, idx) => (
-                    <li key={id}>
-                      <span class="option-letter">{optionLetter(idx)}</span>
-                      <span>{map.get(id)}</span>
-                    </li>
+                    <div class="flip-opt" key={id}>
+                      <span class="opt-badge sm">{optionLetter(idx)}</span>
+                      <span class="opt-text">{map.get(id) ?? id}</span>
+                    </div>
                   ))}
-                </ol>
-              ) : (
-                <>
-                  <div class="flip-answer">
-                    <span class="flip-answer-label">正确答案</span>
-                    {entry.optionOrder
-                      .filter((id) => correct.has(id))
-                      .map((id) => (
-                        <p key={id}>
-                          <strong>{optionLetter(entry.optionOrder.indexOf(id))}.</strong> {map.get(id)}
-                        </p>
-                      ))}
+                </div>
+              </>
+            ) : (
+              <>
+                <div class="flip-answer">
+                  <h4>正确答案</h4>
+                  {entry.optionOrder
+                    .filter((id) => correct.has(id))
+                    .map((id) => (
+                      <div class="ans-row" key={id}>
+                        <span class="opt-badge">{optionLetter(entry.optionOrder.indexOf(id))}</span>
+                        <span class="ans-text">{map.get(id) ?? id}</span>
+                        <Icon name="tick" />
+                      </div>
+                    ))}
+                </div>
+                <div class="explain in-card">
+                  <div class="explain-head">
+                    <h4>解析</h4>
                   </div>
-                  <section class="explain-box">
-                    <h2>解析</h2>
-                    <p>{question.explanation || "这道题暂时没有解析。"}</p>
-                  </section>
-                </>
-              )}
-            </div>
-            {entry.isRetry ? <div class="flip-retry-flag">回看</div> : null}
+                  {lead ? <div class="explain-lead">{lead}</div> : null}
+                  {detail ? <div class="explain-detail">{detail}</div> : null}
+                  {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
+                </div>
+              </>
+            )}
           </article>
+
+          <div class="flip-under">
+            {phase === "ask" ? (
+              <button type="button" class="btn btn-reveal" onClick={actions.revealFlip}>
+                <Icon name="eye" />
+                <span>显示答案</span>
+              </button>
+            ) : (
+              <div class="flip-rate">
+                <button
+                  type="button"
+                  class="btn btn-no"
+                  disabled={leaving !== null}
+                  onClick={() => rate("left")}
+                >
+                  <Icon name="cross" />
+                  <span>不会</span>
+                </button>
+                <button
+                  type="button"
+                  class="btn btn-yes"
+                  disabled={leaving !== null}
+                  onClick={() => rate("right")}
+                >
+                  <Icon name="check" />
+                  <span>会</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {phase === "ask" ? (
         <SoftkeyBar
           left={{ label: "退出", onClick: actions.exitSession, title: "退出并保留本轮" }}
-          center={{ label: "显示答案", onClick: actions.revealFlip, title: "空格 / Enter" }}
+          right={{ label: "显示答案", onClick: actions.revealFlip, title: "空格 / Enter", primary: true }}
         />
       ) : (
         <SoftkeyBar
           left={{ label: "不会", onClick: () => rate("left"), title: "1 / ←", disabled: leaving !== null }}
-          right={{ label: "会", onClick: () => rate("right"), title: "2 / →", disabled: leaving !== null }}
+          right={{ label: "会", onClick: () => rate("right"), title: "2 / →", disabled: leaving !== null, primary: true }}
         />
       )}
-    </div>
+    </section>
   );
 }
 

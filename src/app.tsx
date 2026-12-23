@@ -1,3 +1,4 @@
+import { Fragment } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import type { AppData, CatalogView, RoundResult, SessionSetup } from "./types";
 import { catalog, questionsInScopes } from "./lib/catalog";
@@ -16,8 +17,9 @@ import {
   summarizeSession,
 } from "./lib/logic";
 import { emptyData, loadData, normalizeData, saveData } from "./lib/storage";
-import { Icon, type IconName } from "./components/icons";
-import { Clock } from "./components/ui";
+import { Icon, IconSprite, type IconName } from "./components/icons";
+import { Dialog } from "./components/ui";
+import { MusicPlayer } from "./components/MusicPlayer";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
 import { PaperView } from "./views/PaperView";
@@ -55,10 +57,6 @@ function countWrong(data: AppData, scopeKeys: string[]): number {
   return n;
 }
 
-function isTopLevel(view: View): boolean {
-  return ["subjects", "wrongbook", "stats", "settings"].includes(view.name);
-}
-
 function modeTitle(mode: Mode): string {
   return mode === "sequence" ? "顺序练习" : mode === "random" ? "随机练习" : "翻卡速刷";
 }
@@ -84,6 +82,10 @@ export function App() {
       setToast("本机存储写入失败，请导出备份。");
     }
   }, [data]);
+
+  useEffect(() => {
+    document.querySelector(".stage")?.scrollTo({ top: 0 });
+  }, [view]);
 
   function notify(msg: string) {
     setToast(msg);
@@ -132,15 +134,6 @@ export function App() {
       scopeLabel: "错题重练",
       countSetting: "all",
     });
-  }
-
-  function abandonActive() {
-    if (!data.activeSession) return;
-    if (!window.confirm("放弃这一轮未完成的练习？已经作答的题目记录会保留。")) return;
-    const next = cloneData(data);
-    delete next.activeSession;
-    setData(next);
-    setView({ name: "subjects" });
   }
 
   const sessionActions: SessionActions = {
@@ -286,7 +279,7 @@ export function App() {
           });
         }
         buttons.push({
-          label: nextCh || ch ? "重刷本轮" : "重刷本轮",
+          label: "重刷本轮",
           onClick: () =>
             startSession({
               kind: "practice",
@@ -376,42 +369,85 @@ export function App() {
         go({ name: "stats", subjectId: paper?.subjectId, paperId: view.paperId });
         break;
       }
+      case "wrongbook":
+      case "stats":
+      case "settings":
+        goHome();
+        break;
       default:
         break;
     }
   }
 
-  function statusTitle(): { crumb: string; back: boolean } {
-    const back = !isTopLevel(view);
+  function crumbItems(): Array<{ label: string; bold?: boolean }> {
     switch (view.name) {
       case "subjects":
-        return { crumb: "", back: false };
+        return [{ label: "学科", bold: true }];
       case "subject":
-        return { crumb: catalog.subjectsById.get(view.subjectId)?.name ?? "学科", back };
-      case "paper":
-        return { crumb: catalog.papersById.get(view.paperId)?.title ?? "试卷", back };
+        return [{ label: "学科" }, { label: catalog.subjectsById.get(view.subjectId)?.name ?? "学科", bold: true }];
+      case "paper": {
+        const paper = catalog.papersById.get(view.paperId);
+        return [{ label: "学科" }, { label: paper?.subjectName ?? "学科" }, { label: "练习台", bold: true }];
+      }
       case "setup": {
         const paper = catalog.papersById.get(view.paperId);
-        return { crumb: `${paper?.title ?? "试卷"} · ${modeTitle(view.mode)}`, back };
+        return [{ label: "练习台" }, { label: paper?.title ?? "试卷" }, { label: modeTitle(view.mode), bold: true }];
       }
       case "session": {
         const s = data.activeSession;
-        return { crumb: s ? `${s.paperTitle} · ${sessionModeLabel(s)}` : "练习", back };
+        if (s?.kind === "flip") return [{ label: "练习台" }, { label: "翻卡速刷", bold: true }];
+        return [
+          { label: "练习台" },
+          { label: s ? sessionModeLabel(s) : "练习" },
+          { label: s?.kind === "exam" ? "模拟考" : "做题", bold: true },
+        ];
       }
       case "result":
-        return { crumb: result ? `${result.session.paperTitle} · 结算` : "结算", back };
+        return [{ label: result?.session.paperTitle ?? "练习" }, { label: "结算", bold: true }];
       case "wrongbook":
-        return { crumb: "错题本", back: false };
+        return [{ label: "错题本", bold: true }];
       case "wrongPaper":
-        return { crumb: `${catalog.papersById.get(view.paperId)?.title ?? "试卷"} · 错题本`, back };
+        return [{ label: "错题本" }, { label: catalog.papersById.get(view.paperId)?.title ?? "试卷", bold: true }];
       case "stats":
-        return { crumb: "统计", back: false };
+        return [{ label: "统计", bold: true }];
       case "history":
-        return { crumb: "练习记录", back };
+        return [{ label: "统计" }, { label: "练习记录", bold: true }];
       case "settings":
-        return { crumb: "设置", back: false };
+        return [{ label: "设置", bold: true }];
       default:
-        return { crumb: "", back: false };
+        return [];
+    }
+  }
+
+  function ribbonText(): string {
+    switch (view.name) {
+      case "subjects":
+      case "subject":
+        return "学科";
+      case "paper":
+        return "练习台";
+      case "setup":
+        return modeTitle(view.mode);
+      case "session": {
+        const s = data.activeSession;
+        if (!s) return "练习";
+        if (s.kind === "flip") return "翻卡速刷";
+        if (s.kind === "exam") return "模拟考";
+        return s.pending[0]?.isRetry ? "复测" : "做题";
+      }
+      case "result":
+        return "结算";
+      case "wrongbook":
+      case "wrongPaper":
+        return "错题本";
+      case "stats":
+        return "统计";
+      case "history":
+        return "练习记录";
+      case "settings":
+        return "设置";
+      default:
+        return "";
     }
   }
 
@@ -447,32 +483,39 @@ export function App() {
     return true;
   }
 
-  const wrongCount = catalog.questions.size
-    ? [...catalog.questions.values()].filter((q) => ["pending", "corrected"].includes(getQuestionState(data, q.key))).length
-    : 0;
+  function continueStudy() {
+    if (data.activeSession) {
+      setView({ name: "session" });
+      return;
+    }
+    const firstPaper = catalog.subjects[0]?.papers[0];
+    if (firstPaper) go({ name: "paper", paperId: firstPaper.id });
+  }
 
   const navItems: Array<{ key: NavKey; label: string; icon: IconName; view: View }> = [
     { key: "subjects", label: "学科", icon: "subjects", view: { name: "subjects" } },
-    { key: "wrongbook", label: "错题本", icon: "wrong", view: { name: "wrongbook" } },
+    { key: "wrongbook", label: "错题本", icon: "wrongbook", view: { name: "wrongbook" } },
     { key: "stats", label: "统计", icon: "stats", view: { name: "stats" } },
     { key: "settings", label: "设置", icon: "settings", view: { name: "settings" } },
   ];
 
   const activeNav = navKeyFor(view);
-  const status = statusTitle();
-  const isSession = view.name === "session" && Boolean(data.activeSession);
+  const openMenu = () => setMenuOpen(true);
+
+  const subjectsProps = {
+    data,
+    catalog,
+    onOpenSubject: (subjectId: string) => go({ name: "subject", subjectId }),
+    onResume: () => setView({ name: "session" }),
+    onContinue: continueStudy,
+    onMenu: openMenu,
+    onWrongbook: () => go({ name: "wrongbook" }),
+  };
 
   function renderView() {
     switch (view.name) {
       case "subjects":
-        return (
-          <SubjectsView
-            data={data}
-            catalog={catalog}
-            onOpenSubject={(subjectId) => go({ name: "subject", subjectId })}
-            onResume={() => setView({ name: "session" })}
-          />
-        );
+        return <SubjectsView {...subjectsProps} />;
       case "subject": {
         const subject = catalog.subjectsById.get(view.subjectId);
         if (!subject) return null;
@@ -482,6 +525,8 @@ export function App() {
             data={data}
             onOpenPaper={(paperId) => go({ name: "paper", paperId })}
             onResume={() => setView({ name: "session" })}
+            onBack={() => go({ name: "subjects" })}
+            onMenu={openMenu}
           />
         );
       }
@@ -513,26 +558,30 @@ export function App() {
         );
       }
       case "session":
-        if (!data.activeSession) {
-          return <SubjectsView data={data} catalog={catalog} onOpenSubject={(subjectId) => go({ name: "subject", subjectId })} onResume={() => setView({ name: "session" })} />;
-        }
+        if (!data.activeSession) return <SubjectsView {...subjectsProps} />;
         return <SessionView session={data.activeSession} catalog={catalog} actions={sessionActions} />;
       case "result":
         if (!result) {
           return (
-            <div class="view">
-              <div class="view-body">
-                <header class="page-head">
-                  <h1>结算</h1>
+            <section class="view view-result view-anim">
+              <div class="view-inner">
+                <header class="view-head">
+                  <div class="grow">
+                    <p class="kicker">结算</p>
+                    <h1 class="title">结算</h1>
+                  </div>
                 </header>
-                <p class="empty-line">结算数据只在刚做完时显示；成绩已经记入练习记录。</p>
-                <div class="btn-row">
-                  <button type="button" class="btn btn-primary" onClick={goHome}>
-                    返回学科
-                  </button>
+                <div class="dot-rule" />
+                <div class="empty-block">
+                  <p class="empty-line">结算数据只在刚做完时显示；成绩已经记入练习记录。</p>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-primary" onClick={goHome}>
+                      返回学科
+                    </button>
+                  </div>
                 </div>
               </div>
-            </div>
+            </section>
           );
         }
         return (
@@ -544,7 +593,15 @@ export function App() {
           />
         );
       case "wrongbook":
-        return <WrongbookView data={data} catalog={catalog} onOpenPaper={(paperId) => go({ name: "wrongPaper", paperId })} />;
+        return (
+          <WrongbookView
+            data={data}
+            catalog={catalog}
+            onOpenPaper={(paperId) => go({ name: "wrongPaper", paperId })}
+            onBack={() => go({ name: "subjects" })}
+            onMenu={openMenu}
+          />
+        );
       case "wrongPaper": {
         const paper = catalog.papersById.get(view.paperId);
         if (!paper) return null;
@@ -567,10 +624,19 @@ export function App() {
             initialPaperId={view.paperId}
             onOpenHistory={(paperId) => go({ name: "history", paperId })}
             onBack={goHome}
+            onMenu={openMenu}
           />
         );
       case "history":
-        return <HistoryView data={data} catalog={catalog} paperId={view.paperId} onBack={goBack} />;
+        return (
+          <HistoryView
+            data={data}
+            catalog={catalog}
+            paperId={view.paperId}
+            onBack={goBack}
+            onMenu={openMenu}
+          />
+        );
       case "settings":
         return (
           <SettingsView
@@ -580,6 +646,7 @@ export function App() {
             onResetPaper={resetPaper}
             onImport={importData}
             onBack={goHome}
+            onMenu={openMenu}
           />
         );
       default:
@@ -587,91 +654,102 @@ export function App() {
     }
   }
 
-  function renderLauncher(extra?: string) {
-    return (
-      <nav class={`launcher ${extra ?? ""}`} aria-label="主导航">
-        {navItems.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            class={`rail-item ${activeNav === item.key ? "is-active" : ""}`}
-            onClick={() => go(item.view)}
-          >
-            <Icon name={item.icon} size={20} />
-            <span class="rail-label">{item.label}</span>
-            {item.key === "wrongbook" && wrongCount > 0 ? <span class="rail-badge">{wrongCount}</span> : null}
-          </button>
-        ))}
-        <p class="rail-note">记录只保存在这台设备上。</p>
-      </nav>
-    );
-  }
-
   return (
-    <div class="device-shell">
-      <div class="device-screen">
-        <header class="status-bar">
-          <div class="status-left">
-            <button
-              type="button"
-              class="status-icon-btn mobile-only"
-              aria-label="打开菜单"
-              onClick={() => setMenuOpen(true)}
-            >
-              <Icon name="menu" size={20} />
-            </button>
-            {status.back ? (
-              <button type="button" class="status-icon-btn" aria-label="返回" onClick={goBack}>
-                <Icon name="back" size={18} />
-              </button>
-            ) : null}
-            <span class="status-mark" aria-hidden="true">
-              D
-            </span>
-            <span class="status-name">Doldo科诨</span>
-            {status.crumb ? (
-              <>
-                <span class="status-slash" aria-hidden="true">
-                  /
-                </span>
-                <span class="status-crumb">{status.crumb}</span>
-              </>
-            ) : null}
-          </div>
-          <div class="status-right">
-            <span class="status-local">本机</span>
-            <Clock />
-          </div>
-        </header>
+    <div class={`app app-${view.name}`} data-view={view.name}>
+      <IconSprite />
+      <aside class="spine">
+        <button type="button" class="brand" onClick={goHome} aria-label="回到学科首页">
+          <span class="mark" aria-hidden="true">
+            <span class="mark-d">D</span>
+          </span>
+          <span class="brand-name">Doldo mocks</span>
+        </button>
 
-        <div class={`screen-body ${isSession ? "is-focus" : ""}`}>
-          {!isSession ? <aside class="rail desktop-only">{renderLauncher()}</aside> : null}
-          <main class="content">{renderView()}</main>
+        <nav class="spine-nav" aria-label="主导航">
+          {navItems.map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              class={`nav-item${activeNav === item.key ? " is-active" : ""}`}
+              title={item.label}
+              onClick={() => go(item.view)}
+            >
+              <span class="tile tile-nav">
+                <Icon name={item.icon} />
+              </span>
+              <span class="nav-label">{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div class="spine-foot">
+          <p>记录只保存在这台设备上</p>
+        </div>
+      </aside>
+
+      <div class="stage" id="stage">
+        <div class="tab-ribbon" aria-hidden="true">
+          <span>{ribbonText()}</span>
         </div>
 
-        {menuOpen ? (
-          <div
-            class="launcher-overlay"
-            role="dialog"
-            aria-modal="true"
-            aria-label="菜单"
-            onClick={(e) => e.target === e.currentTarget && setMenuOpen(false)}
-          >
-            <div class="launcher-sheet">
-              <div class="launcher-sheet-head">
-                <span class="status-mark" aria-hidden="true">
-                  D
-                </span>
-                <strong>Doldo科诨</strong>
-                <button type="button" class="status-icon-btn" aria-label="关闭菜单" onClick={() => setMenuOpen(false)}>
-                  <Icon name="close" size={20} />
-                </button>
-              </div>
-              {renderLauncher("is-overlay")}
+        <header class="topbar">
+          <div class="top-left">
+            <button
+              type="button"
+              class={`tile tile-back desk-back${view.name === "subjects" ? " is-hidden" : ""}`}
+              id="backBtn"
+              aria-label="返回"
+              onClick={goBack}
+            >
+              <Icon name="back" />
+            </button>
+            <div class="crumb">
+              {crumbItems().map((it, i) => (
+                <Fragment key={`${it.label}-${i}`}>
+                  {i > 0 ? <i /> : null}
+                  {it.bold ? <b>{it.label}</b> : <span>{it.label}</span>}
+                </Fragment>
+              ))}
+            </div>
+            <div class="m-brand">
+              <span class="mark mark-sm" aria-hidden="true">
+                <span class="mark-d">D</span>
+              </span>
+              <span class="brand-name">Doldo mocks</span>
             </div>
           </div>
-        ) : null}
+          <MusicPlayer />
+        </header>
+
+        <main class="content" id="viewRoot">
+          {renderView()}
+        </main>
       </div>
+
+      {menuOpen ? (
+        <Dialog title="菜单" onClose={() => setMenuOpen(false)}>
+          <div class="menu-sheet">
+            {navItems.map((item) => (
+              <button
+                key={item.key}
+                type="button"
+                class="menu-row"
+                onClick={() => {
+                  setMenuOpen(false);
+                  go(item.view);
+                }}
+              >
+                <span class="tile">
+                  <Icon name={item.icon} />
+                </span>
+                <span class="menu-label">{item.label}</span>
+                <Icon name="go" size={20} />
+              </button>
+            ))}
+          </div>
+        </Dialog>
+      ) : null}
+
       {toast ? (
         <div class="toast" role="status">
           {toast}

@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type { CatalogView, DoneRecord, RoundResult } from "../types";
 import { formatDuration, percent, sessionModeLabel } from "../lib/logic";
-import { Dialog, SoftkeyBar, optionLetter } from "../components/ui";
+import { Dialog, SoftkeyBar, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 
 export interface ResultButton {
@@ -70,40 +70,45 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
   } else {
     note = "首次答错；本轮末尾不足 3 题，未安排复测，记为待巩固。";
   }
+  const { lead, detail } = splitExplain(question.explanation);
 
   return (
     <Dialog title={`复盘 · 第 ${index + 1} 题`} onClose={props.onClose}>
       <div class="review-dialog">
-        <div class="question-tags">
-          <span class="tag is-type">{question.type === "single" ? "单选题" : "多选题"}</span>
-          <span class="tag">{question.chapterTitle}</span>
-          <span class={`tag ${info.wrong ? "is-accent" : ""}`}>{info.label}</span>
+        <div class="q-tags">
+          <span class="chip chip-blue">{typeLabel(question.type)}</span>
+          <span class="chip chip-coral">{question.chapterTitle}</span>
+          <span class={`chip ${info.wrong ? "chip-coral" : "chip-blue"}`}>{info.label}</span>
         </div>
         <h3 class="review-stem">{question.stem}</h3>
-        <div class="option-list">
+        <div class="options">
           {order.map((id, idx) => {
             const isSel = sel.has(id);
             const isCorrect = correct.has(id);
-            const cls = ["option-row"];
-            if (session.kind === "flip") {
-              if (isCorrect) cls.push("is-correct");
-            } else {
-              if (isCorrect) cls.push("is-correct");
-              if (isSel && !isCorrect) cls.push("is-wrong");
-              if (isSel && isCorrect) cls.push("is-selected");
-            }
+            const cls = ["opt"];
+            if (isCorrect) cls.push("is-correct");
+            else if (session.kind !== "flip" && isSel) cls.push("is-wrong");
+            else cls.push("is-dim");
             return (
               <div key={id} class={cls.join(" ")}>
-                <span class="option-letter">{optionLetter(idx)}</span>
-                <span class="option-text">{map.get(id) ?? id}</span>
-                {isCorrect ? <span class="option-mark">✓</span> : null}
-                {session.kind !== "flip" && isSel && !isCorrect ? <span class="option-mark is-wrong">×</span> : null}
+                <span class="opt-badge">{optionLetter(idx)}</span>
+                <span class="opt-text">{map.get(id) ?? id}</span>
+                {isCorrect ? (
+                  <span class="opt-mark is-ok">
+                    <Icon name="tick" />
+                  </span>
+                ) : null}
+                {session.kind !== "flip" && isSel && !isCorrect ? (
+                  <span class="opt-mark is-bad">
+                    <Icon name="cross" />
+                  </span>
+                ) : null}
               </div>
             );
           })}
         </div>
         {session.kind !== "flip" ? (
-          <div class={`answer-panel is-${info.wrong ? "no" : "ok"}`}>
+          <div class="answer-panel">
             <p>
               <span>你的答案</span>
               <strong>{answerText(selected)}</strong>
@@ -115,10 +120,14 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
           </div>
         ) : null}
         <p class="feedback-hint">{note}</p>
-        <section class="explain-box">
-          <h2>解析</h2>
-          <p>{question.explanation || "这道题暂时没有解析。"}</p>
-        </section>
+        <div class="explain">
+          <div class="explain-head">
+            <h4>解析</h4>
+          </div>
+          {lead ? <div class="explain-lead">{lead}</div> : null}
+          {detail ? <div class="explain-detail">{detail}</div> : null}
+          {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
+        </div>
       </div>
     </Dialog>
   );
@@ -136,36 +145,34 @@ export function ResultView(props: {
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
 
   const allCells = session.planned.map((entry, idx) => ({ idx, info: reviewInfo(result, entry.entryId) }));
-  // 本轮错题包含首次答错但已被复测纠正的题（仍值得复盘）；只看仍待巩固的题会让人误以为没有错题。
   const wrongCells = allCells.filter((c) => ["wrong", "blank", "unknown", "corrected"].includes(c.info.state));
   const mode = sessionModeLabel(session);
-
   const gridCellState = (s: string) => s;
-  const answerText = (questionId: string, ids: readonly string[], order: readonly string[]) => {
-    const q = catalog.questions.get(questionId);
-    if (!q) return ids.join("、");
-    const map = new Map(q.options.map((o) => [o.id, o.text]));
-    if (ids.length === 0) return "未作答";
-    return ids.map((id) => `${optionLetter(order.indexOf(id))}. ${map.get(id) ?? id}`).join("；");
-  };
-  void answerText;
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head result-head">
-          <p class="page-context">
-            {session.paperTitle} · {session.scopeLabel} · {mode}
-          </p>
-          <h1>{summary.kind === "exam" ? "模拟考已批改" : summary.kind === "flip" ? "翻卡结束" : "刷题结束"}</h1>
+    <section class="view view-result view-anim">
+      <div class="view-inner">
+        <header class="view-head">
+          <div class="grow">
+            <p class="kicker">
+              {session.paperTitle} · {session.scopeLabel} · {mode}
+            </p>
+            <h1 class="title">{summary.kind === "exam" ? "模拟考已批改" : summary.kind === "flip" ? "翻卡结束" : "刷题结束"}</h1>
+          </div>
         </header>
+        <div class="dot-rule" />
 
-        <div class="result-summary">
+        <section class="result-card">
           {summary.kind === "practice" ? (
             <>
-              <div class="result-main-number">
-                <strong>{percent(summary.firstCorrect, summary.answered)}%</strong>
-                <span>首答正确率（{summary.firstCorrect} / {summary.answered}）</span>
+              <div class="result-hero">
+                <strong class="result-score slab-dots">{percent(summary.firstCorrect, summary.answered)}%</strong>
+                <div class="result-hero-meta">
+                  <span class="kicker">首答正确率</span>
+                  <p>
+                    答对 {summary.firstCorrect} / {summary.answered}
+                  </p>
+                </div>
               </div>
               <dl class="result-facts">
                 <div>
@@ -185,9 +192,14 @@ export function ResultView(props: {
           ) : null}
           {summary.kind === "exam" ? (
             <>
-              <div class="result-main-number">
-                <strong>{percent(summary.firstCorrect, summary.planned)}</strong>
-                <span>分（答对 {summary.firstCorrect} / {summary.planned}）</span>
+              <div class="result-hero">
+                <strong class="result-score slab-dots">{percent(summary.firstCorrect, summary.planned)}</strong>
+                <div class="result-hero-meta">
+                  <span class="kicker">模拟考得分（百分制）</span>
+                  <p>
+                    答对 {summary.firstCorrect} / {summary.planned}
+                  </p>
+                </div>
               </div>
               <dl class="result-facts">
                 <div>
@@ -206,13 +218,34 @@ export function ResultView(props: {
             </>
           ) : null}
           {summary.kind === "flip" ? (
-            <p class="flip-summary-line">
-              本轮翻完 {summary.answered} 张，首次自评不会 {summary.unknown} 张
-              {summary.corrected > 0 ? `，回看后标记会 ${summary.corrected} 张` : ""}。
-              <span class="muted-inline">用时 {formatDuration(summary.durationMs)}</span>
-            </p>
+            <>
+              <div class="result-hero">
+                <strong class="result-score slab-dots">{pad2(summary.answered)}</strong>
+                <div class="result-hero-meta">
+                  <span class="kicker">本轮翻完</span>
+                  <p>
+                    首次自评不会 {summary.unknown} 张
+                    {summary.corrected > 0 ? ` · 回看后标记会 ${summary.corrected} 张` : ""}
+                  </p>
+                </div>
+              </div>
+              <dl class="result-facts">
+                <div>
+                  <dt>翻完</dt>
+                  <dd>{summary.answered}</dd>
+                </div>
+                <div>
+                  <dt>不会</dt>
+                  <dd class={summary.unknown > 0 ? "is-warn" : ""}>{summary.unknown}</dd>
+                </div>
+                <div>
+                  <dt>用时</dt>
+                  <dd>{formatDuration(summary.durationMs)}</dd>
+                </div>
+              </dl>
+            </>
           ) : null}
-        </div>
+        </section>
 
         {summary.kind === "practice" ? (
           <p class="result-note">首答正确率只算每轮第一次作答；复测答对会记为「已纠正」，不算首答。</p>
@@ -222,18 +255,16 @@ export function ResultView(props: {
 
         {buttons.length > 0 ? (
           <div class="result-actions">
-            {buttons.map((b, idx) => (
+            {buttons.map((b) => (
               <button
                 key={b.label}
                 type="button"
-                class={`action-row ${b.primary ? "is-primary" : ""}`}
+                class={`btn ${b.primary ? "btn-primary" : "btn-ghost"} result-action`}
                 disabled={b.disabled}
                 onClick={b.onClick}
               >
                 <span>{b.label}</span>
-                {b.primary ? <span class="action-key">下一步</span> : null}
-                <Icon name="chevronRight" size={18} />
-                {idx === 0 && b.primary ? null : null}
+                <Icon name="go" size={18} />
               </button>
             ))}
           </div>
@@ -242,7 +273,7 @@ export function ResultView(props: {
         <section class="result-wrong">
           <div class="section-head">
             <h2>{summary.kind === "flip" ? "本次不会的卡" : "本轮错题"}</h2>
-            <span class="section-count">{wrongCells.length} 题</span>
+            <span class="chip chip-blue">{wrongCells.length} 题</span>
           </div>
           {wrongCells.length === 0 ? (
             <p class="empty-line">{summary.kind === "flip" ? "本轮没有自评不会的卡片。" : "本轮没有错题。"}</p>
@@ -255,12 +286,16 @@ export function ResultView(props: {
                 const first = done.find((d) => d.entryId === entry.entryId && !d.isRetry);
                 return (
                   <button key={entry.entryId} type="button" class="compact-row" onClick={() => setReviewIndex(idx)}>
-                    <span class="compact-no">{String(idx + 1).padStart(2, "0")}</span>
+                    <span class="compact-no slab-dots" aria-hidden="true">
+                      {pad2(idx + 1)}
+                    </span>
                     <span class="compact-main">
                       <strong>{q.stem}</strong>
                       <span>
                         {info.label}
-                        {summary.kind === "practice" && first && !first.correct ? ` · ${first.selected.length === 0 ? "未作答" : "首次答错"}` : ""}
+                        {summary.kind === "practice" && first && !first.correct
+                          ? ` · ${first.selected.length === 0 ? "未作答" : "首次答错"}`
+                          : ""}
                       </span>
                     </span>
                     <Icon name="chevronRight" size={18} />
@@ -279,23 +314,23 @@ export function ResultView(props: {
 
       {gridOpen ? (
         <Dialog title="答题卡 · 点击复盘" onClose={() => setGridOpen(false)}>
-          <div class="test-grid is-interactive">
+          <div class="grid-sheet is-interactive">
             {allCells.map(({ idx, info }) => (
               <button
                 key={idx}
                 type="button"
-                class={`test-cell is-${gridCellState(info.state)}`}
+                class={`grid-cell is-${gridCellState(info.state)}`}
                 title={`第 ${idx + 1} 题：${info.label}`}
                 onClick={() => {
                   setGridOpen(false);
                   setReviewIndex(idx);
                 }}
               >
-                {String(idx + 1).padStart(2, "0")}
+                {pad2(idx + 1)}
               </button>
             ))}
           </div>
-          <p class="dialog-note">点任意题号查看该题的答案与解析。</p>
+          <p class="grid-note">点任意题号查看该题的答案与解析。</p>
           <div class="grid-legend">
             {summary.kind === "flip" ? (
               <>
@@ -339,6 +374,6 @@ export function ResultView(props: {
       {reviewIndex !== null ? (
         <ReviewDialog result={result} catalog={catalog} index={reviewIndex} onClose={() => setReviewIndex(null)} />
       ) : null}
-    </div>
+    </section>
   );
 }

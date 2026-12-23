@@ -76,77 +76,91 @@ export function SetupView(props: {
   const startLabel = mode === "flip" ? "开始翻卡" : exam ? "开始模拟考" : "开始刷题";
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head">
-          <p class="page-context">{paper.title}</p>
-          <h1>{title}</h1>
-        </header>
-
-        <div class="setting-list">
-          {mode !== "flip" ? (
-            <div class="setting-block">
-              <h2>方式</h2>
-              <div class="seg-control" role="group" aria-label="判分方式">
-                <button type="button" class={!exam ? "is-active" : ""} onClick={() => setExam(false)}>
-                  刷题
-                </button>
-                <button type="button" class={exam ? "is-active" : ""} onClick={() => setExam(true)}>
-                  模拟考
-                </button>
-              </div>
-              <p class="setting-hint">
-                {exam
-                  ? "不提前显示对错；可以跳题、改答案，交卷后统一判分。"
-                  : "每答一题立刻判分；答错会在隔几题后复测一次。"}
-              </p>
-            </div>
-          ) : null}
-
-          <button type="button" class="setting-link" onClick={openPicker}>
-            <span class="setting-link-label">范围</span>
-            <span class="setting-link-value">
-              {scopeLabel}
-              <Icon name="chevronRight" size={18} />
-            </span>
-          </button>
-
-          {mode !== "sequence" ? (
-            <div class="setting-block">
-              <h2>题量</h2>
-              <div class="seg-control" role="group" aria-label="题量">
-                {COUNT_OPTIONS.map((opt) => (
-                  <button
-                    key={String(opt.value)}
-                    type="button"
-                    class={count === opt.value ? "is-active" : ""}
-                    onClick={() => setCount(opt.value)}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              {count !== "all" && count > available ? (
-                <p class="setting-hint">所选范围只有 {available} 题，本轮会使用全部。</p>
-              ) : null}
-            </div>
-          ) : null}
+    <section class="view view-setup view-anim">
+      <header class="view-head">
+        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
+          <Icon name="back" />
+        </button>
+        <div class="grow">
+          <p class="kicker">{paper.title} · 练习设置</p>
+          <h1 class="title">{title}</h1>
         </div>
+      </header>
+      <div class="dot-rule" />
 
-        <div class="summary-line">
-          <span>{scopeLabel}</span>
-          <span>{effective} 题</span>
-          <span>{mode === "flip" ? "翻卡自评" : exam ? "交卷判分" : "即时判分"}</span>
-        </div>
-
-        {mode === "flip" ? (
-          <p class="setting-hint">正面只显示题目，翻面后看答案；自评不会的卡片会隔 3 张再出现一次。</p>
+      <div class="setting-list">
+        {mode !== "flip" ? (
+          <div class="setting-block">
+            <h2>方式</h2>
+            <div class="seg-control" role="group" aria-label="判分方式">
+              <button type="button" class={!exam ? "is-active" : ""} onClick={() => setExam(false)}>
+                刷题
+              </button>
+              <button type="button" class={exam ? "is-active" : ""} onClick={() => setExam(true)}>
+                模拟考
+              </button>
+            </div>
+            <p class="setting-hint">
+              {exam
+                ? "不提前显示对错；可以跳题、改答案，交卷后统一判分。"
+                : "每答一题立刻判分；答错会在隔几题后复测一次。"}
+            </p>
+          </div>
         ) : null}
+
+        <button type="button" class="setting-link" onClick={openPicker}>
+          <span class="setting-link-label">范围</span>
+          <span class="setting-link-value">
+            {scopeLabel}
+            <Icon name="chevronRight" size={18} />
+          </span>
+        </button>
+
+        {mode !== "sequence" ? (
+          <div class="setting-block">
+            <h2>题量</h2>
+            <div class="seg-control" role="group" aria-label="题量">
+              {COUNT_OPTIONS.map((opt) => (
+                <button
+                  key={String(opt.value)}
+                  type="button"
+                  class={count === opt.value ? "is-active" : ""}
+                  onClick={() => setCount(opt.value)}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+            {count !== "all" && count > available ? (
+              <p class="setting-hint">所选范围只有 {available} 题，本轮会使用全部。</p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div class="summary-line">
+        <span>{scopeLabel}</span>
+        <strong>{effective} 题</strong>
+        <span>{mode === "flip" ? "翻卡自评" : exam ? "交卷判分" : "即时判分"}</span>
+      </div>
+      {mode === "flip" ? (
+        <p class="setting-hint is-standalone">正面只显示题目，翻面后看答案；自评不会的卡片会隔 3 张再出现一次。</p>
+      ) : null}
+
+      <div class="q-actions">
+        <button type="button" class="btn btn-ghost" onClick={props.onBack}>
+          <Icon name="back" size={18} />
+          <span>返回</span>
+        </button>
+        <button type="button" class="btn btn-primary" disabled={scopeKeys.length === 0} onClick={start}>
+          <span>{startLabel}</span>
+          <Icon name="go" size={18} />
+        </button>
       </div>
 
       <SoftkeyBar
         left={{ label: "返回", onClick: props.onBack }}
-        right={{ label: startLabel, onClick: start, disabled: scopeKeys.length === 0 }}
+        right={{ label: startLabel, onClick: start, disabled: scopeKeys.length === 0, primary: true }}
       />
 
       {pickerOpen ? (
@@ -173,7 +187,9 @@ export function SetupView(props: {
               <span class="picker-box" aria-hidden="true" />
               <span class="picker-text">
                 <strong>全部章节</strong>
-                <small>{chapters.length} 章 · {chapters.reduce((n, c) => n + c.questions.length, 0)} 题</small>
+                <small>
+                  {chapters.length} 章 · {chapters.reduce((n, c) => n + c.questions.length, 0)} 题
+                </small>
               </span>
             </button>
             <div class="picker-divider" />
@@ -197,6 +213,6 @@ export function SetupView(props: {
           </div>
         </Dialog>
       ) : null}
-    </div>
+    </section>
   );
 }

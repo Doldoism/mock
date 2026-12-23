@@ -1,6 +1,8 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView } from "../types";
 import { Dialog, SoftkeyBar } from "../components/ui";
+import { Icon } from "../components/icons";
+import { FeedbackDialog } from "../components/FeedbackDialog";
 import { downloadBackup, isWeChatBrowser } from "../lib/storage";
 
 export function SettingsView(props: {
@@ -10,6 +12,7 @@ export function SettingsView(props: {
   onResetPaper: (paperId: string) => void;
   onImport: (raw: unknown) => boolean;
   onBack: () => void;
+  onMenu: () => void;
 }) {
   const { data, catalog } = props;
   const [message, setMessage] = useState("");
@@ -17,6 +20,7 @@ export function SettingsView(props: {
   const [guideOpen, setGuideOpen] = useState(false);
   const [clearAllOpen, setClearAllOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [checked, setChecked] = useState(false);
   const firstPaper = catalog.papers[0];
   const [resetSubjectId, setResetSubjectId] = useState(firstPaper?.subjectId ?? "");
@@ -55,18 +59,26 @@ export function SettingsView(props: {
   }
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head">
-          <h1>设置</h1>
-          <p class="page-meta">
-            本机记录：{progressCount} 题有进度 · {historyCount} 轮历史
-          </p>
-        </header>
+    <section class="view view-settings view-anim">
+      <header class="view-head">
+        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
+          <Icon name="back" />
+        </button>
+        <div class="grow">
+          <p class="kicker">本机 · 设置</p>
+          <h1 class="title">设置</h1>
+          <div class="chips">
+            <span class="chip chip-blue">{progressCount} 题有进度</span>
+            <span class="chip chip-coral">{historyCount} 轮历史</span>
+          </div>
+        </div>
+      </header>
+      <div class="dot-rule" />
 
-        {message ? <p class="notice-line is-ok">{message}</p> : null}
-        {error ? <p class="notice-line is-error">{error}</p> : null}
+      {message ? <p class="notice-line is-ok">{message}</p> : null}
+      {error ? <p class="notice-line is-error">{error}</p> : null}
 
+      <div class="setting-list">
         <section class="setting-block">
           <h2>数据备份</h2>
           <p class="setting-hint">记录只存在当前浏览器里。换设备或清缓存前，先导出备份。</p>
@@ -74,7 +86,7 @@ export function SettingsView(props: {
             <button type="button" class="btn btn-primary" onClick={clickExport}>
               导出备份
             </button>
-            <label class="btn btn-soft file-btn">
+            <label class="btn btn-ghost file-btn">
               导入备份
               <input type="file" accept="application/json,.json" onChange={handleFile} />
             </label>
@@ -87,7 +99,7 @@ export function SettingsView(props: {
           <div class="btn-row">
             <button
               type="button"
-              class="btn btn-soft"
+              class="btn btn-ghost"
               disabled={catalog.subjects.length === 0}
               onClick={() => {
                 setChecked(false);
@@ -108,9 +120,20 @@ export function SettingsView(props: {
             </button>
           </div>
         </section>
+
+        <section class="setting-block">
+          <h2>其他</h2>
+          <p class="setting-hint">遇到问题或有建议，可以直接发给作者。</p>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" onClick={() => setFeedbackOpen(true)}>
+              <Icon name="feedback" size={18} />
+              <span>意见反馈</span>
+            </button>
+          </div>
+        </section>
       </div>
 
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} />
+      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
 
       {guideOpen ? (
         <Dialog
@@ -123,7 +146,7 @@ export function SettingsView(props: {
               </button>
               <button
                 type="button"
-                class="btn btn-soft"
+                class="btn btn-primary"
                 onClick={() => {
                   setGuideOpen(false);
                   doExport();
@@ -168,7 +191,11 @@ export function SettingsView(props: {
             将删除这台设备上本站的全部做题进度、错题本、翻卡记录、统计、练习历史，以及未完成的一轮。此操作不可恢复。
           </p>
           <label class="check-row">
-            <input type="checkbox" checked={checked} onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)} />
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)}
+            />
             <span>我确认清空，并知道无法恢复。</span>
           </label>
         </Dialog>
@@ -220,7 +247,11 @@ export function SettingsView(props: {
           </label>
           <label class="field-label">
             试卷
-            <select class="select-input" value={resetPaper.id} onChange={(e) => setResetPaperId((e.currentTarget as HTMLSelectElement).value)}>
+            <select
+              class="select-input"
+              value={resetPaper.id}
+              onChange={(e) => setResetPaperId((e.currentTarget as HTMLSelectElement).value)}
+            >
               {resetSubject.papers.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.title}
@@ -229,11 +260,17 @@ export function SettingsView(props: {
             </select>
           </label>
           <label class="check-row">
-            <input type="checkbox" checked={checked} onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)} />
+            <input
+              type="checkbox"
+              checked={checked}
+              onChange={(e) => setChecked((e.currentTarget as HTMLInputElement).checked)}
+            />
             <span>我确认重置这套试卷，并知道无法恢复。</span>
           </label>
         </Dialog>
       ) : null}
-    </div>
+
+      <FeedbackDialog open={feedbackOpen} context="设置" onClose={() => setFeedbackOpen(false)} />
+    </section>
   );
 }

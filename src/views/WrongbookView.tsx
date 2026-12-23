@@ -1,45 +1,56 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView, Paper, Question } from "../types";
-import { Dialog, SoftkeyBar, optionLetter } from "../components/ui";
+import { Dialog, SoftkeyBar, optionLetter, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 import { getQuestionState } from "../lib/logic";
 
 function WrongQuestionDialog(props: { question: Question; status: string; onClose: () => void }) {
   const q = props.question;
   const map = new Map(q.options.map((o) => [o.id, o.text]));
+  const { lead, detail } = splitExplain(q.explanation);
   return (
     <Dialog title={`错题 · ${q.sourceNo ? `原题 ${q.sourceNo}` : "详情"}`} onClose={props.onClose}>
       <div class="review-dialog">
-        <div class="question-tags">
-          <span class="tag is-type">{q.type === "single" ? "单选题" : "多选题"}</span>
-          <span class="tag">{q.chapterTitle}</span>
-          <span class="tag is-accent">{props.status}</span>
+        <div class="q-tags">
+          <span class="chip chip-blue">{typeLabel(q.type)}</span>
+          <span class="chip chip-coral">{q.chapterTitle}</span>
+          <span class="chip chip-coral">{props.status}</span>
         </div>
         <h3 class="review-stem">{q.stem}</h3>
-        <div class="option-list">
+        <div class="options">
           {q.options.map((o, idx) => {
             const ok = q.answer.includes(o.id);
             return (
-              <div key={o.id} class={`option-row ${ok ? "is-correct" : ""}`}>
-                <span class="option-letter">{optionLetter(idx)}</span>
-                <span class="option-text">{map.get(o.id)}</span>
-                {ok ? <span class="option-mark">✓</span> : null}
+              <div key={o.id} class={`opt ${ok ? "is-correct" : "is-dim"}`}>
+                <span class="opt-badge">{optionLetter(idx)}</span>
+                <span class="opt-text">{map.get(o.id)}</span>
+                {ok ? (
+                  <span class="opt-mark is-ok">
+                    <Icon name="tick" />
+                  </span>
+                ) : null}
               </div>
             );
           })}
         </div>
-        <div class="answer-panel is-no">
+        <div class="answer-panel">
           <p>
             <span>正确答案</span>
             <strong>
-              {q.answer.map((id) => `${optionLetter(q.options.findIndex((o) => o.id === id))}. ${map.get(id) ?? id}`).join("；")}
+              {q.answer
+                .map((id) => `${optionLetter(q.options.findIndex((o) => o.id === id))}. ${map.get(id) ?? id}`)
+                .join("；")}
             </strong>
           </p>
         </div>
-        <section class="explain-box">
-          <h2>解析</h2>
-          <p>{q.explanation || "这道题暂时没有解析。"}</p>
-        </section>
+        <div class="explain">
+          <div class="explain-head">
+            <h4>解析</h4>
+          </div>
+          {lead ? <div class="explain-lead">{lead}</div> : null}
+          {detail ? <div class="explain-detail">{detail}</div> : null}
+          {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
+        </div>
       </div>
     </Dialog>
   );
@@ -49,6 +60,8 @@ export function WrongbookView(props: {
   data: AppData;
   catalog: CatalogView;
   onOpenPaper: (paperId: string) => void;
+  onBack: () => void;
+  onMenu: () => void;
 }) {
   const { data, catalog } = props;
   const subjects = catalog.subjects
@@ -64,37 +77,51 @@ export function WrongbookView(props: {
     .filter((s) => s.papers.length > 0);
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head">
-          <h1>错题本</h1>
-          <p class="page-meta">按学科和试卷整理</p>
-        </header>
-
-        {subjects.length === 0 ? (
-          <p class="empty-line">还没有错题。刷题或模拟考中答错的题会自动收进来。</p>
-        ) : (
-          <div class="wrong-subjects">
-            {subjects.map(({ subject, papers }) => (
-              <section class="wrong-subject" key={subject.id}>
-                <h2 class="group-title">{subject.name}</h2>
-                <div class="menu-list">
-                  {papers.map(({ paper, wrong }) => (
-                    <button key={paper.id} type="button" class="menu-row" onClick={() => props.onOpenPaper(paper.id)}>
-                      <span class="menu-row-main">
-                        <strong class="menu-row-title">{paper.title}</strong>
-                        <span class="menu-row-meta">错题 {wrong} 题</span>
-                      </span>
-                      <Icon name="chevronRight" size={20} />
-                    </button>
-                  ))}
-                </div>
-              </section>
-            ))}
+    <section class="view view-wrongbook view-anim">
+      <header class="view-head">
+        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
+          <Icon name="back" />
+        </button>
+        <div class="grow">
+          <p class="kicker">复习 · 错题整理</p>
+          <h1 class="title">错题本</h1>
+          <div class="chips">
+            <span class="chip chip-blue">按学科和试卷整理</span>
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </header>
+      <div class="dot-rule" />
+
+      {subjects.length === 0 ? (
+        <div class="empty-block">
+          <p class="empty-line">还没有错题。刷题或模拟考中答错的题会自动收进来。</p>
+        </div>
+      ) : (
+        <div class="wrong-subjects">
+          {subjects.map(({ subject, papers }) => (
+            <section class="wrong-subject" key={subject.id}>
+              <h2 class="group-title">{subject.name}</h2>
+              <div class="menu-list">
+                {papers.map(({ paper, wrong }) => (
+                  <button key={paper.id} type="button" class="menu-row" onClick={() => props.onOpenPaper(paper.id)}>
+                    <span class="tile tile-row">
+                      <Icon name="wrongbook" />
+                    </span>
+                    <span class="menu-row-main">
+                      <strong class="menu-row-title">{paper.title}</strong>
+                      <span class="menu-row-meta">错题 {wrong} 题</span>
+                    </span>
+                    <Icon name="chevronRight" size={20} />
+                  </button>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+
+      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
+    </section>
   );
 }
 
@@ -121,52 +148,70 @@ export function WrongPaperView(props: {
   }
 
   return (
-    <div class="view">
-      <div class="view-body">
-        <header class="page-head">
-          <p class="page-context">{paper.subjectName}</p>
-          <h1>{paper.title}</h1>
-          <p class="page-meta">错题 {totalWrong} 题 · {groups.length} 个章节有错题</p>
-        </header>
-
-        {groups.length === 0 ? (
-          <p class="empty-line">这套试卷目前没有错题。</p>
-        ) : (
-          <div class="wrong-groups">
-            {groups.map(({ chapter, questions }) => {
-              const open = openKeys.includes(chapter.key);
-              return (
-                <section class={`wrong-group ${open ? "is-open" : ""}`} key={chapter.key}>
-                  <button type="button" class="wrong-group-head" aria-expanded={open} onClick={() => toggle(chapter.key)}>
-                    <span class="wrong-group-title">{chapter.title}</span>
-                    <span class="wrong-group-count">{questions.length} 题</span>
-                    <Icon name={open ? "chevronLeft" : "chevronRight"} size={18} />
-                  </button>
-                  {open ? (
-                    <div class="compact-list">
-                      {questions.map((q) => {
-                        const status = getQuestionState(data, q.key) === "corrected" ? "已纠正" : "待巩固";
-                        return (
-                          <button key={q.key} type="button" class="compact-row" onClick={() => setViewing(q)}>
-                            <span class="compact-no">{q.sourceNo ? String(q.sourceNo).padStart(2, "0") : "·"}</span>
-                            <span class="compact-main">
-                              <strong>{q.stem}</strong>
-                              <span>
-                                {q.type === "single" ? "单选" : "多选"} · {status}
-                              </span>
-                            </span>
-                            <Icon name="chevronRight" size={18} />
-                          </button>
-                        );
-                      })}
-                    </div>
-                  ) : null}
-                </section>
-              );
-            })}
+    <section class="view view-wrongpaper view-anim">
+      <header class="view-head">
+        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
+          <Icon name="back" />
+        </button>
+        <div class="grow">
+          <p class="kicker">{paper.subjectName} · 错题本</p>
+          <h1 class="title">{paper.title}</h1>
+          <div class="chips">
+            <span class="chip chip-coral">错题 {totalWrong} 题</span>
+            <span class="chip chip-blue">{groups.length} 个章节有错题</span>
           </div>
-        )}
-      </div>
+        </div>
+      </header>
+      <div class="dot-rule" />
+
+      {groups.length === 0 ? (
+        <div class="empty-block">
+          <p class="empty-line">这套试卷目前没有错题。</p>
+        </div>
+      ) : (
+        <div class="wrong-groups">
+          {groups.map(({ chapter, questions }) => {
+            const open = openKeys.includes(chapter.key);
+            return (
+              <section class={`wrong-group ${open ? "is-open" : ""}`} key={chapter.key}>
+                <button
+                  type="button"
+                  class="wrong-group-head"
+                  aria-expanded={open}
+                  onClick={() => toggle(chapter.key)}
+                >
+                  <span class="wrong-group-title">{chapter.title}</span>
+                  <span class="chip chip-coral">{questions.length} 题</span>
+                  <span class="wrong-group-chev">
+                    <Icon name={open ? "chevronDown" : "chevronRight"} size={18} />
+                  </span>
+                </button>
+                {open ? (
+                  <div class="compact-list">
+                    {questions.map((q) => {
+                      const status = getQuestionState(data, q.key) === "corrected" ? "已纠正" : "待巩固";
+                      return (
+                        <button key={q.key} type="button" class="compact-row" onClick={() => setViewing(q)}>
+                          <span class="compact-no slab-dots" aria-hidden="true">
+                            {q.sourceNo ? String(q.sourceNo).padStart(2, "0") : "·"}
+                          </span>
+                          <span class="compact-main">
+                            <strong>{q.stem}</strong>
+                            <span>
+                              {typeLabel(q.type)} · {status}
+                            </span>
+                          </span>
+                          <Icon name="chevronRight" size={18} />
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </section>
+            );
+          })}
+        </div>
+      )}
 
       <SoftkeyBar
         left={{ label: "返回", onClick: props.onBack }}
@@ -174,9 +219,9 @@ export function WrongPaperView(props: {
           label: "重练本卷错题",
           disabled: totalWrong === 0,
           onClick: () => props.onPracticeWrong(paper.chapters.map((c) => c.key)),
+          primary: true,
         }}
       />
-
       {viewing ? (
         <WrongQuestionDialog
           question={viewing}
@@ -184,6 +229,6 @@ export function WrongPaperView(props: {
           onClose={() => setViewing(null)}
         />
       ) : null}
-    </div>
+    </section>
   );
 }
