@@ -20,7 +20,7 @@
   - **桌面舞台加轻微内阴影**，纸面更像陷进波点书封；右上角页签保留半椭圆形。
   - 详细审查记录见 `docs/设计审查清单.md` 的 v6.3 表。
 - **（历史）v6.2**：波点回归为书封布料（桌面 app 背景 + 左栏留白、手机品牌行；文字/图标/按钮全在实色卡片）；反馈入口位于「统计」与「设置」之间；学科试卷列表不自动跳进未完成的一轮；翻卡吸底/软键橙键/更明显动画；手机歌词与进度同行；页签半椭圆。
-- **v6 小样源文件**仍在 `mockup.html` + `src/mockup/`（`/mockup.html` 为 v6 视觉参考）；v6 原始截图在 `Temp\opencode\mockup-v6`，v6.1 检查截图在 `Temp\opencode\v6.1-shots`，v6.2 检查截图在 `Temp\opencode\v6.2-shots`，冒烟截图在 `Temp\opencode\v6-smoke`。
+- **v6 小样源文件**仍在 `mockup.html` + `src/mockup/`；生产构建不再打包 `mockup.html`（仅本地 `npm run dev` 时可访问 `/mockup.html` 作为 v6 视觉参考）。站点图标为 `public/favicon.svg`（蓝底米白波点 + 珊瑚点）。v6 原始截图在 `Temp\opencode\mockup-v6`，v6.1 检查截图在 `Temp\opencode\v6.1-shots`，v6.2 检查截图在 `Temp\opencode\v6.2-shots`，冒烟截图在 `Temp\opencode\v6-smoke`。
 - **v3 / v4 / v5 均已被用户否决**，不要恢复；v5 未提交改动收在 `git stash`（`rejected v5 desktop-aero mockup (do not use)`）。V7 / V7.2 / “v6-restored” 尝试均已作废，不要沿用。
 
 ## 代码结构（v6.2）
