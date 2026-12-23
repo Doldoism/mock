@@ -87,13 +87,13 @@ export function MocksWord(props: { enabled: boolean; idSuffix?: string }) {
             <em>mocks</em>
           </span>
           <span class="dict-row">
-            <b>v.</b> 嘲笑；模仿；使…落空
+            <b>v.</b> 嘲笑，（模仿）嘲弄；使显得可笑；模仿，仿制
           </span>
           <span class="dict-row">
-            <b>adj.</b> 模拟的，仿制的（mock exam）
+            <b>adj.</b> 假装的，假的；仿真的；模拟的，演习的
           </span>
           <span class="dict-row">
-            <b>n.</b> 模拟考试（英式，常作 mocks）
+            <b>n.</b> {'<英>'}模拟考试(mocks)；笑柄；嘲笑；模仿，仿品
           </span>
         </span>
       ) : null}

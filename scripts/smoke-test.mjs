@@ -333,11 +333,13 @@ async function runMobile(browser) {
   await shot(page, "21-mobile-home");
   await noOverflow(page, "mobile-home");
 
-  // 手机播放条手动收起/展开
+  // 手机播放器手动收起/展开（收起态嵌入品牌行右侧）
   await page.locator(".mm-toggle").click();
-  check((await page.locator(".music-mobile").getAttribute("class")).includes("is-collapsed"), "手机播放条未收起");
-  await page.locator(".mm-toggle").click();
+  check((await page.locator(".mm-collapsed").count()) === 1, "手机播放器未收起");
+  check(await page.locator(".music-mobile").isHidden(), "展开态播放条未隐藏");
+  await page.locator(".mm-collapsed .mm-toggle").click();
   await page.waitForTimeout(120);
+  check((await page.locator(".mm-collapsed").count()) === 0, "手机播放器未展开");
 
   // 菜单弹窗
   await page.locator(".softbar .soft-key.is-left").click();

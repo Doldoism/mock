@@ -78,6 +78,7 @@ export function App() {
   const [toast, setToast] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [playerCollapsed, setPlayerCollapsed] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -650,9 +651,6 @@ export function App() {
       <aside class="rail" aria-label="侧栏">
         <div class="brand-card">
           <button type="button" class="brand-home" onClick={goHome} aria-label="回到学科首页">
-            <span class="mark" aria-hidden="true">
-              <span class="mark-d">D</span>
-            </span>
             <span class="brand-name">Doldo</span>
           </button>{" "}
           <MocksWord enabled={dictEnabled} idSuffix="rail" />
@@ -684,7 +682,7 @@ export function App() {
           <span>{ribbonText()}</span>
         </div>
 
-        <header class="topbar">
+        <header class={`topbar${playerCollapsed ? " is-player-collapsed" : ""}`}>
           <div class="top-left">
             <button
               type="button"
@@ -707,16 +705,17 @@ export function App() {
 
           <div class="m-head">
             <div class="m-brand">
-              <span class="mark mark-sm" aria-hidden="true">
-                <span class="mark-d">D</span>
-              </span>
               <span class="brand-name">Doldo</span>{" "}
               <MocksWord enabled={dictEnabled} idSuffix="mobile" />
             </div>
-            <span class="m-page">{ribbonText()}</span>
+            {playerCollapsed ? null : <span class="m-page">{ribbonText()}</span>}
           </div>
 
-          <MusicPlayer variant="mobile" />
+          <MusicPlayer
+            variant="mobile"
+            collapsed={playerCollapsed}
+            onToggleCollapse={() => setPlayerCollapsed((v) => !v)}
+          />
         </header>
 
         <main class="content" id="viewRoot">

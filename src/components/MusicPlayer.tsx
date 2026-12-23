@@ -23,7 +23,6 @@ let lyrics: Lyric[] = [];
 let lyricKey = "";
 let booted = false;
 let showLyricGlobal = true;
-let mobileCollapsedGlobal = false;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 const url = (name: string) => `/music/${encodeURIComponent(name)}`;
@@ -111,11 +110,16 @@ function snap() {
 }
 
 /**
- * v6.1 音乐播放器：
+ * v6.4 音乐播放器：
  * - rail：桌面左栏底部小卡（封面/歌名/歌手/上下一曲/播放/进度/词/歌词单行）
- * - mobile：手机顶栏下方独立播放条（歌名/歌手/进度/歌词左对齐，不再与站名同行）
+ * - mobile 展开态：品牌行下方独立深蓝播放条（不变）
+ * - mobile 收起态：整体嵌入品牌行右侧（封面/歌名/播放/展开 + 一行歌词），由 App 控制
  */
-export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
+export function MusicPlayer(props: {
+  variant: "rail" | "mobile";
+  collapsed?: boolean;
+  onToggleCollapse?: () => void;
+}) {
   const [, force] = useState(0);
   useEffect(() => {
     void boot();
@@ -133,10 +137,6 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
     showLyricGlobal = !showLyricGlobal;
     emit();
   };
-  const toggleCollapse = () => {
-    mobileCollapsedGlobal = !mobileCollapsedGlobal;
-    emit();
-  };
   const seek = (v: number) => {
     if (Number.isFinite(v)) audio.currentTime = v;
   };
@@ -150,14 +150,34 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
             <div class="pr-title">{s.track.title}</div>
             <div class="pr-artist">{s.track.artist}</div>
           </div>
-          <button
-            type="button"
-            class="pr-btn pr-play"
-            aria-label={s.playing ? "暂停" : "播放"}
-            onClick={togglePlay}
-          >
-            <Icon name={s.playing ? "pause" : "play"} />
-          </button>
+          <div class="pr-ctl">
+            <button
+              type="button"
+              class="pr-btn"
+              aria-label="上一曲"
+              disabled={s.index <= 0}
+              onClick={() => loadTrack(s.index - 1, true)}
+            >
+              <Icon name="prev" />
+            </button>
+            <button
+              type="button"
+              class="pr-btn pr-play"
+              aria-label={s.playing ? "暂停" : "播放"}
+              onClick={togglePlay}
+            >
+              <Icon name={s.playing ? "pause" : "play"} />
+            </button>
+            <button
+              type="button"
+              class="pr-btn"
+              aria-label="下一曲"
+              disabled={s.index >= s.total - 1}
+              onClick={() => loadTrack(s.index + 1, true)}
+            >
+              <Icon name="next" />
+            </button>
+          </div>
         </div>
         <div class="pr-mid">
           <button
@@ -209,82 +229,114 @@ export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
     );
   }
 
+  const collapsed = !!props.collapsed;
   return (
-    <div class={`music-mobile${mobileCollapsedGlobal ? " is-collapsed" : ""}`} aria-label="音乐播放器">
-      <div class="mm-top">
-        <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
-        <div class="mm-meta">
-          <div class="mm-title">{s.track.title}</div>
-          <div class="mm-artist">{s.track.artist}</div>
-        </div>
-        <div class="mm-ctl">
-          <button
-            type="button"
-            class="mm-btn mm-step"
-            aria-label="上一曲"
-            disabled={s.index <= 0}
-            onClick={() => loadTrack(s.index - 1, true)}
-          >
-            <Icon name="prev" />
-          </button>
-          <button
-            type="button"
-            class="mm-btn mm-play"
-            aria-label={s.playing ? "暂停" : "播放"}
-            onClick={togglePlay}
-          >
-            <Icon name={s.playing ? "pause" : "play"} />
-          </button>
-          <button
-            type="button"
-            class="mm-btn mm-step"
-            aria-label="下一曲"
-            disabled={s.index >= s.total - 1}
-            onClick={() => loadTrack(s.index + 1, true)}
-          >
-            <Icon name="next" />
-          </button>
-          <button
-            type="button"
-            class={`mm-lyr${showLyricGlobal ? "" : " is-off"}`}
-            aria-label="歌词"
-            aria-pressed={showLyricGlobal}
-            onClick={toggleLyric}
-          >
-            词
-          </button>
-          <button
-            type="button"
-            class="mm-btn mm-toggle"
-            aria-label={mobileCollapsedGlobal ? "展开播放器" : "收起播放器"}
-            aria-expanded={!mobileCollapsedGlobal}
-            onClick={toggleCollapse}
-          >
-            <Icon name="chevronDown" />
-          </button>
-        </div>
-      </div>
-      <div class={`mm-row2${showLyricGlobal ? "" : " is-off"}`}>
-        <div class="mm-progress">
-          <input
-            class="mm-range"
-            type="range"
-            min="0"
-            max={s.duration || 0}
-            step="0.1"
-            value={Math.min(s.current, s.duration || 0)}
-            style={{ "--p": `${pct}%` }}
-            aria-label="播放进度"
-            onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
-          />
-        </div>
-        {showLyricGlobal ? (
-          <div class="mm-lyrics">
-            <span class="mm-orig">{s.original || s.track.title}</span>
-            {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
+    <>
+      {collapsed ? (
+        <div class="mm-collapsed" aria-label="音乐播放器（收起）">
+          <div class="mmc-row">
+            <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
+            <span class="mmc-title">{s.track.title}</span>
+            <button
+              type="button"
+              class="mm-btn mm-play"
+              aria-label={s.playing ? "暂停" : "播放"}
+              onClick={togglePlay}
+            >
+              <Icon name={s.playing ? "pause" : "play"} />
+            </button>
+            <button
+              type="button"
+              class="mm-btn mm-toggle"
+              aria-label="展开播放器"
+              aria-expanded={false}
+              onClick={() => props.onToggleCollapse?.()}
+            >
+              <Icon name="chevronDown" />
+            </button>
           </div>
-        ) : null}
+          {showLyricGlobal ? (
+            <div class="mmc-lyric">{s.original || s.track.title}</div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div class={`music-mobile${collapsed ? " is-hidden" : ""}`} aria-label="音乐播放器" hidden={collapsed}>
+        <div class="mm-top">
+          <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
+          <div class="mm-meta">
+            <div class="mm-title">{s.track.title}</div>
+            <div class="mm-artist">{s.track.artist}</div>
+          </div>
+          <div class="mm-ctl">
+            <button
+              type="button"
+              class="mm-btn mm-step"
+              aria-label="上一曲"
+              disabled={s.index <= 0}
+              onClick={() => loadTrack(s.index - 1, true)}
+            >
+              <Icon name="prev" />
+            </button>
+            <button
+              type="button"
+              class="mm-btn mm-play"
+              aria-label={s.playing ? "暂停" : "播放"}
+              onClick={togglePlay}
+            >
+              <Icon name={s.playing ? "pause" : "play"} />
+            </button>
+            <button
+              type="button"
+              class="mm-btn mm-step"
+              aria-label="下一曲"
+              disabled={s.index >= s.total - 1}
+              onClick={() => loadTrack(s.index + 1, true)}
+            >
+              <Icon name="next" />
+            </button>
+            <button
+              type="button"
+              class={`mm-lyr${showLyricGlobal ? "" : " is-off"}`}
+              aria-label="歌词"
+              aria-pressed={showLyricGlobal}
+              onClick={toggleLyric}
+            >
+              词
+            </button>
+            <button
+              type="button"
+              class="mm-btn mm-toggle"
+              aria-label="收起播放器"
+              aria-expanded={!collapsed}
+              onClick={() => props.onToggleCollapse?.()}
+            >
+              <Icon name="chevronDown" />
+            </button>
+          </div>
+        </div>
+        <div class={`mm-row2${showLyricGlobal ? "" : " is-off"}`}>
+          <div class="mm-progress">
+            <input
+              class="mm-range"
+              type="range"
+              min="0"
+              max={s.duration || 0}
+              step="0.1"
+              value={Math.min(s.current, s.duration || 0)}
+              style={{ "--p": `${pct}%` }}
+              aria-label="播放进度"
+              onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+            />
+          </div>
+          {showLyricGlobal ? (
+            <div class="mm-lyrics">
+              <span class="mm-orig">{s.original || s.track.title}</span>
+              {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
+            </div>
+          ) : null}
+        </div>
       </div>
-    </div>
+    </>
   );
 }
