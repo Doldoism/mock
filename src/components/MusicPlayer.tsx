@@ -153,29 +153,11 @@ export function MusicPlayer(props: {
           <div class="pr-ctl">
             <button
               type="button"
-              class="pr-btn"
-              aria-label="上一曲"
-              disabled={s.index <= 0}
-              onClick={() => loadTrack(s.index - 1, true)}
-            >
-              <Icon name="prev" />
-            </button>
-            <button
-              type="button"
               class="pr-btn pr-play"
               aria-label={s.playing ? "暂停" : "播放"}
               onClick={togglePlay}
             >
               <Icon name={s.playing ? "pause" : "play"} />
-            </button>
-            <button
-              type="button"
-              class="pr-btn"
-              aria-label="下一曲"
-              disabled={s.index >= s.total - 1}
-              onClick={() => loadTrack(s.index + 1, true)}
-            >
-              <Icon name="next" />
             </button>
           </div>
         </div>

@@ -49,6 +49,8 @@ node scripts/mockup-shot.mjs   # 截取 v6 风格小样（输出到临时目录 
 node scripts/split-explanations.mjs  # 幂等拆分解析的定位与详解
 ```
 
+发布：双击仓库根目录的 `发布.cmd`（等价于运行 `publish.ps1`）——会显示改动列表、提示输入本次更新说明（可留空），自动 `git add -A` + `git commit` + `git push origin main --tags`；工作区干净但本地有未推送提交时会直接推送；推送后 Cloudflare 会自动构建部署。
+
 冒烟脚本：`scripts/smoke-test.mjs`（桌面 1440 + 手机 390 全流程，v6.2 选择器，含导航顺序与翻卡软键校验）与 `scripts/smoke-extra.mjs`（随机刷题下一轮、复测、微信导出引导）。
 
 ## 信息层级
