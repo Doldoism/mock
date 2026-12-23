@@ -23,6 +23,7 @@ let lyrics: Lyric[] = [];
 let lyricKey = "";
 let booted = false;
 let showLyricGlobal = true;
+let pendingSeek: number | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 const url = (name: string) => `/music/${encodeURIComponent(name)}`;
@@ -49,6 +50,7 @@ function loadTrack(index: number, autoplay = false) {
   const t = tracks[index];
   if (!t) return;
   audio.src = url(t.audio);
+  pendingSeek = null;
   lyrics = [];
   lyricKey = t.lrc || "";
   if (t.lrc) {
@@ -70,8 +72,21 @@ async function boot() {
   if (booted) return;
   booted = true;
   audio.addEventListener("timeupdate", emit);
-  audio.addEventListener("loadedmetadata", emit);
+  audio.addEventListener("loadedmetadata", () => {
+    if (pendingSeek != null) {
+      const max = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : pendingSeek;
+      const t = Math.max(0, Math.min(max, pendingSeek));
+      pendingSeek = null;
+      try {
+        audio.currentTime = t;
+      } catch {
+        /* ignore */
+      }
+    }
+    emit();
+  });
   audio.addEventListener("durationchange", emit);
+  audio.addEventListener("seeked", emit);
   audio.addEventListener("play", emit);
   audio.addEventListener("pause", emit);
   audio.addEventListener("ended", emit);
@@ -91,7 +106,7 @@ function snap() {
   const index = Math.max(0, tracks.findIndex((t) => audio.src.endsWith(encodeURIComponent(t.audio))));
   const track = tracks[index] ?? null;
   const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : track?.duration ?? 0;
-  const current = Number.isFinite(audio.currentTime) ? audio.currentTime : 0;
+  const current = pendingSeek ?? (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
   let entry: Lyric | undefined = lyrics[0];
   for (const l of lyrics) {
     if (l.time <= current + 0.15) entry = l;
@@ -138,7 +153,24 @@ export function MusicPlayer(props: {
     emit();
   };
   const seek = (v: number) => {
-    if (Number.isFinite(v)) audio.currentTime = v;
+    if (!Number.isFinite(v)) return;
+    const max =
+      Number.isFinite(audio.duration) && audio.duration > 0
+        ? audio.duration
+        : Number(s.track.duration) || 0;
+    const target = Math.max(0, Math.min(max, v));
+    if (audio.readyState < 1) {
+      pendingSeek = target;
+      emit();
+      return;
+    }
+    try {
+      audio.currentTime = target;
+    } catch {
+      pendingSeek = target;
+    }
+    // 立即刷新 UI，避免暂停状态 / 拖动过程中被旧 currentTime 拉回
+    emit();
   };
 
   if (props.variant === "rail") {
@@ -181,6 +213,7 @@ export function MusicPlayer(props: {
             style={{ "--p": `${pct}%` }}
             aria-label="播放进度"
             onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+            onChange={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
           />
           <button
             type="button"
@@ -309,6 +342,7 @@ export function MusicPlayer(props: {
               style={{ "--p": `${pct}%` }}
               aria-label="播放进度"
               onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+            onChange={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
             />
           </div>
           {showLyricGlobal ? (
