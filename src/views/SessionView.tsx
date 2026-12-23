@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ActiveSession, CatalogView, DoneRecord, Question, Rating } from "../types";
 import { formatDuration } from "../lib/logic";
-import { Dialog, SoftkeyBar, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
+import { Dialog, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 
 export interface SessionActions {
@@ -116,26 +116,6 @@ function GridOverlay(props: {
 }) {
   return (
     <Dialog title={props.title} onClose={props.onClose}>
-      <div class={`grid-sheet ${props.interactive ? "is-interactive" : ""}`}>
-        {props.cells.map((c) => {
-          const content = pad2(c.index + 1);
-          return props.interactive ? (
-            <button
-              key={c.index}
-              type="button"
-              class={`grid-cell is-${c.state}`}
-              title={c.title}
-              onClick={() => props.onSelect?.(c.index)}
-            >
-              {content}
-            </button>
-          ) : (
-            <span key={c.index} class={`grid-cell is-${c.state}`} title={c.title}>
-              {content}
-            </span>
-          );
-        })}
-      </div>
       <p class="grid-note">{props.note}</p>
       <div class="grid-legend">
         {props.mode === "exam" ? (
@@ -173,6 +153,26 @@ function GridOverlay(props: {
             </span>
           </>
         )}
+      </div>
+      <div class={`grid-sheet ${props.interactive ? "is-interactive" : ""}`}>
+        {props.cells.map((c) => {
+          const content = pad2(c.index + 1);
+          return props.interactive ? (
+            <button
+              key={c.index}
+              type="button"
+              class={`grid-cell is-${c.state}`}
+              title={c.title}
+              onClick={() => props.onSelect?.(c.index)}
+            >
+              {content}
+            </button>
+          ) : (
+            <span key={c.index} class={`grid-cell is-${c.state}`} title={c.title}>
+              {content}
+            </span>
+          );
+        })}
       </div>
     </Dialog>
   );
@@ -362,9 +362,6 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
       <div class="view-inner">
         <header class="quiz-head">
           <div class="quiz-left">
-            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={() => actions.exitSession()}>
-              <Icon name="back" />
-            </button>
             <span class="kicker kicker-coral">
               {entry?.isRetry ? "复测" : modeKicker} · {typeText}
             </span>
@@ -412,28 +409,6 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
           </div>
         ) : null}
       </div>
-
-      <SoftkeyBar
-        left={{ label: "退出", onClick: () => actions.exitSession(), title: "退出并保留本轮（Esc）" }}
-        center={{ label: "答题卡", onClick: () => setGridOpen(true) }}
-        right={
-          feedback
-            ? {
-                label: session.pending.length === 0 ? "查看结算" : "下一题",
-                onClick: handleNext,
-                title: "Enter",
-                primary: true,
-                next: session.pending.length > 0,
-              }
-            : {
-                label: "确认答案",
-                onClick: () => submit(draft),
-                disabled: draft.length === 0 || !question,
-                title: "Enter",
-                primary: true,
-              }
-        }
-      />
 
       {gridOpen ? (
         <GridOverlay
@@ -518,9 +493,6 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
       <div class="view-inner">
         <header class="quiz-head">
           <div class="quiz-left">
-            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={() => actions.exitSession()}>
-              <Icon name="back" />
-            </button>
             <span class="kicker kicker-coral">
               {examKicker} · {typeText}
             </span>
@@ -576,12 +548,6 @@ function ExamView(props: { session: ActiveSession; catalog: CatalogView; actions
         </article>
       </div>
 
-      <SoftkeyBar
-        left={{ label: "退出", onClick: () => actions.exitSession(), title: "退出并保留本轮" }}
-        center={{ label: "答题卡", onClick: () => setGridOpen(true) }}
-        right={{ label: "交卷", onClick: () => setConfirmOpen(true), primary: true }}
-      />
-
       {gridOpen ? (
         <GridOverlay
           title="答题卡"
@@ -636,10 +602,14 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
   const phase = session.phase ?? "ask";
   const doneCount = session.done.filter((r) => !r.isRetry).length;
   const [leaving, setLeaving] = useState<null | "left" | "right">(null);
+  const [enterFrom, setEnterFrom] = useState<null | "left" | "right">(null);
 
   useEffect(() => {
     setLeaving(null);
     scrollTop();
+    if (!enterFrom) return;
+    const t = window.setTimeout(() => setEnterFrom(null), 300);
+    return () => window.clearTimeout(t);
   }, [entry?.entryId]);
 
   function rate(direction: "left" | "right") {
@@ -651,8 +621,9 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
     }
     setLeaving(direction);
     window.setTimeout(() => {
+      setEnterFrom(direction === "right" ? "left" : "right");
       actions.rateFlip(direction === "left" ? "unknown" : "known");
-    }, 200);
+    }, 240);
   }
 
   useEffect(() => {
@@ -689,7 +660,6 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
             </button>
           </div>
         </div>
-        <SoftkeyBar left={{ label: "退出", onClick: actions.exitSession }} />
       </section>
     );
   }
@@ -698,9 +668,11 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
   const correct = new Set(question.answer);
   const typeText = typeLabel(question.type);
   const progressCurrent = Math.min(doneCount + 1, session.plannedTotal);
-  const cardClass = ["flip-card", phase === "answer" ? "is-back reveal" : "is-front"];
+  const cardClass = ["flip-card", phase === "answer" ? (leaving ? "is-back" : "is-back reveal") : "is-front"];
   if (leaving === "left") cardClass.push("is-leaving-left");
   if (leaving === "right") cardClass.push("is-leaving-right");
+  if (enterFrom === "left") cardClass.push("is-entering-left");
+  if (enterFrom === "right") cardClass.push("is-entering-right");
   const { lead, detail } = splitExplain(question.explanation);
 
   return (
@@ -708,9 +680,6 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
       <div class="view-inner">
         <header class="quiz-head">
           <div class="quiz-left">
-            <button type="button" class="tile tile-back m-only" aria-label="退出" onClick={actions.exitSession}>
-              <Icon name="back" />
-            </button>
             <span class="kicker kicker-coral">翻卡速刷</span>
           </div>
           <div class="quiz-progress">
@@ -796,18 +765,6 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
           </div>
         </div>
       </div>
-
-      {phase === "ask" ? (
-        <SoftkeyBar
-          left={{ label: "退出", onClick: actions.exitSession, title: "退出并保留本轮" }}
-          right={{ label: "显示答案", onClick: actions.revealFlip, title: "空格 / Enter", primary: true }}
-        />
-      ) : (
-        <SoftkeyBar
-          left={{ label: "不会", onClick: () => rate("left"), title: "1 / ←", disabled: leaving !== null }}
-          right={{ label: "会", onClick: () => rate("right"), title: "2 / →", disabled: leaving !== null, primary: true }}
-        />
-      )}
     </section>
   );
 }

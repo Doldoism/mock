@@ -1,6 +1,6 @@
 import type { AppData, Paper } from "../types";
 import { Icon } from "../components/icons";
-import { SoftkeyBar } from "../components/ui";
+import { tapActivate } from "../components/ui";
 import { countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
 import { sessionModeLabel } from "../lib/logic";
 
@@ -21,7 +21,6 @@ export function PaperView(props: {
   data: AppData;
   onOpenSetup: (mode: Mode) => void;
   onResume: () => void;
-  onBack: () => void;
 }) {
   const { paper, data } = props;
   const c = countsForPaper(paper, data);
@@ -35,9 +34,6 @@ export function PaperView(props: {
   return (
     <section class="view view-paper view-anim">
       <div class="paper-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">{paper.subjectName} · 练习台</p>
           <h1 class="title">{paper.title}</h1>
@@ -101,10 +97,10 @@ export function PaperView(props: {
             key={m.mode}
             type="button"
             class="mode-card"
-            onClick={() => props.onOpenSetup(m.mode)}
+            onClick={(e) => tapActivate(e.currentTarget as HTMLElement, () => props.onOpenSetup(m.mode))}
           >
             <span class="mode-top">
-              <span class="tile">
+              <span class="mode-ic">
                 <Icon name={m.icon} />
               </span>
               <span class="mode-arrow">
@@ -121,12 +117,6 @@ export function PaperView(props: {
           </button>
         ))}
       </div>
-
-      <SoftkeyBar
-        left={{ label: "返回", onClick: props.onBack }}
-        center={{ label: "翻卡速刷", onClick: () => props.onOpenSetup("flip") }}
-        right={{ label: "开始练习", onClick: () => props.onOpenSetup("sequence"), primary: true }}
-      />
     </section>
   );
 }

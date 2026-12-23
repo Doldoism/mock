@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { Paper, SessionSetup } from "../types";
-import { SoftkeyBar, Dialog } from "../components/ui";
+import { Dialog } from "../components/ui";
 import { Icon } from "../components/icons";
 
 type Mode = "sequence" | "random" | "flip";
@@ -16,7 +16,6 @@ export function SetupView(props: {
   mode: Mode;
   paper: Paper;
   initialChapterKey?: string;
-  onBack: () => void;
   onStart: (setup: SessionSetup) => void;
 }) {
   const { mode, paper } = props;
@@ -78,9 +77,6 @@ export function SetupView(props: {
   return (
     <section class="view view-setup view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">{paper.title} · 练习设置</p>
           <h1 class="title">{title}</h1>
@@ -147,21 +143,12 @@ export function SetupView(props: {
         <p class="setting-hint is-standalone">正面只显示题目，翻面后看答案；自评不会的卡片会隔 3 张再出现一次。</p>
       ) : null}
 
-      <div class="q-actions">
-        <button type="button" class="btn btn-ghost" onClick={props.onBack}>
-          <Icon name="back" size={18} />
-          <span>返回</span>
-        </button>
+      <div class="q-actions is-end">
         <button type="button" class="btn btn-primary" disabled={scopeKeys.length === 0} onClick={start}>
           <span>{startLabel}</span>
           <Icon name="go" size={18} />
         </button>
       </div>
-
-      <SoftkeyBar
-        left={{ label: "返回", onClick: props.onBack }}
-        right={{ label: startLabel, onClick: start, disabled: scopeKeys.length === 0, primary: true }}
-      />
 
       {pickerOpen ? (
         <Dialog

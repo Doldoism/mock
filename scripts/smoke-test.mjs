@@ -80,7 +80,7 @@ async function nextAfterFeedback(page) {
 }
 
 async function openPaperDesktop(page, subjectIndex, paperIndex) {
-  await page.locator(".nav-item").filter({ hasText: "学科" }).click();
+  await page.locator(".rail-item").filter({ hasText: "学科" }).click();
   await page.locator(".view-subjects").waitFor();
   await page.locator(".subject-card").nth(subjectIndex).click();
   await page.locator(".view-subject").waitFor();
@@ -180,7 +180,7 @@ async function runDesktop(browser) {
 
   // ---- 统计 / 练习记录 ----
   log("统计与练习记录");
-  await page.locator(".nav-item").filter({ hasText: "统计" }).click();
+  await page.locator(".rail-item").filter({ hasText: "统计" }).click();
   await page.locator(".view-stats").waitFor();
   await shot(page, "09-stats");
   const statsText = await page.locator(".view-stats").innerText();
@@ -195,7 +195,7 @@ async function runDesktop(browser) {
 
   // ---- 错题本：学科→试卷→章节→详情 ----
   log("错题本层级");
-  await page.locator(".nav-item").filter({ hasText: "错题本" }).click();
+  await page.locator(".rail-item").filter({ hasText: "错题本" }).click();
   await page.locator(".view-wrongbook").waitFor();
   await page.locator(".menu-row").first().click();
   await page.locator(".view-wrongpaper").waitFor();
@@ -261,7 +261,7 @@ async function runDesktop(browser) {
     const btn = firstCard ? page.locator(".flip-under .btn-no") : page.locator(".flip-under .btn-yes");
     firstCard = false;
     await btn.click();
-    await page.waitForTimeout(320);
+    await page.waitForTimeout(420);
   }
   await page.locator(".view-result").waitFor();
   await shot(page, "18-result-flip");
@@ -271,7 +271,7 @@ async function runDesktop(browser) {
 
   // ---- 设置：导出 / 重置 / 清空 / 导入 ----
   log("设置：导出 / 清空 / 导入 / 重置试卷");
-  await page.locator(".nav-item").filter({ hasText: "设置" }).click();
+  await page.locator(".rail-item").filter({ hasText: "设置" }).click();
   await page.locator(".view-settings").waitFor();
   await shot(page, "19-settings");
   const dlPromise = page.waitForEvent("download");
@@ -299,11 +299,11 @@ async function runDesktop(browser) {
   const clearedHome = await page.locator("body").innerText();
   check(clearedHome.includes("学科") && !clearedHome.includes("继续上次"), "清空后应回到干净的学科页");
 
-  await page.locator(".nav-item").filter({ hasText: "设置" }).click();
+  await page.locator(".rail-item").filter({ hasText: "设置" }).click();
   await page.locator(".view-settings").waitFor();
   await page.locator(".file-btn input[type=file]").setInputFiles(backupPath);
   await page.getByText("备份已导入，记录已恢复。").first().waitFor();
-  await page.locator(".nav-item").filter({ hasText: "统计" }).click();
+  await page.locator(".rail-item").filter({ hasText: "统计" }).click();
   await page.locator(".view-stats").waitFor();
   const restored = await page.locator(".view-stats").innerText();
   check(restored.includes("已会"), "导入后统计页异常");
@@ -335,10 +335,6 @@ async function runMobile(browser) {
   await page.locator(".view-subject").waitFor();
   await shot(page, "23-mobile-subject");
   await noOverflow(page, "mobile-subject");
-  await page.locator(".softbar .soft-key.is-left").click();
-  await page.locator(".view-subjects").waitFor();
-  await page.locator(".subject-card").nth(1).click();
-  await page.locator(".view-subject").waitFor();
   await page.locator(".subject-card").first().click();
   await page.locator(".view-paper").waitFor();
   await shot(page, "24-mobile-paper");
@@ -348,27 +344,27 @@ async function runMobile(browser) {
   await page.locator(".view-setup").waitFor();
   await shot(page, "25-mobile-setup");
   await noOverflow(page, "mobile-setup");
-  await page.locator(".softbar .soft-key.is-right").click();
+  await page.locator(".q-actions .btn-primary").click();
   await page.locator(".view-practice").waitFor();
   await shot(page, "26-mobile-practice");
   await noOverflow(page, "mobile-practice");
 
-  // 答一题：确认机制
+  // 答一题：确认机制（内容区按钮，软键只负责菜单/退出）
   const q = await currentQuestion(page);
   await pickOptions(page, q.answer.slice(), q);
-  await page.locator(".softbar .soft-key.is-right").click();
+  await page.locator(".q-actions .btn-primary").click();
   await page.locator(".explain").waitFor();
   await shot(page, "27-mobile-feedback");
   await noOverflow(page, "mobile-feedback");
 
   // 答题卡弹窗
-  await page.locator(".softbar .soft-key.is-center").click();
+  await page.locator(".q-actions .btn-ghost").click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "28-mobile-grid");
   await page.locator(".tile-close").click();
-  await page.locator(".softbar .soft-key.is-right").click(); // 下一题
+  await page.locator(".q-actions .btn-primary").click(); // 下一题
   await page.waitForTimeout(150);
-  await page.locator(".softbar .soft-key.is-left").click(); // 退出
+  await page.locator(".softbar .soft-key.is-right").click(); // 退出
   await page.locator(".view-paper").waitFor();
 
   // 翻卡移动端
@@ -376,12 +372,12 @@ async function runMobile(browser) {
   await page.locator(".view-setup").waitFor();
   await shot(page, "29-mobile-flip-setup");
   await noOverflow(page, "mobile-flip-setup");
-  await page.locator(".softbar .soft-key.is-right").click();
+  await page.locator(".q-actions .btn-primary").click();
   await page.locator(".flip-card").waitFor();
   await page.waitForTimeout(260);
   await shot(page, "30-mobile-flip-front");
   await noOverflow(page, "mobile-flip-front");
-  await page.locator(".softbar .soft-key.is-right").click(); // 显示答案
+  await page.locator(".flip-under .btn-reveal").click(); // 显示答案
   await page.locator(".flip-card.is-back").waitFor();
   await page.waitForTimeout(260);
   await shot(page, "31-mobile-flip-back");

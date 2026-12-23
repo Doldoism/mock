@@ -7,63 +7,62 @@ export interface SoftkeyAction {
   onClick: () => void;
   disabled?: boolean;
   title?: string;
-  primary?: boolean;
-  /** 主按钮用蓝色（下一题 / 会 等推进操作） */
-  next?: boolean;
+  chevron?: "left" | "right";
 }
 
-/** v6 手机软键栏：固定底部，桌面隐藏（随 @media max-width 900px 显示）。 */
+/** v6.1 手机软键栏：只放最基础的全局操作（菜单 / 返回·退出），统一在 App 根节点渲染。 */
 export function SoftkeyBar(props: { left?: SoftkeyAction; center?: SoftkeyAction; right?: SoftkeyAction }) {
   const { left, center, right } = props;
   if (!left && !center && !right) return null;
-  const cls = (base: string, action: SoftkeyAction) =>
-    `soft-key ${base}${action.primary ? " is-primary" : ""}${action.next ? " is-next" : ""}`;
+  const render = (pos: "left" | "center" | "right", action?: SoftkeyAction) =>
+    action ? (
+      <button
+        type="button"
+        class={`soft-key is-${pos}`}
+        disabled={action.disabled}
+        title={action.title ?? action.label}
+        onClick={action.onClick}
+      >
+        {action.chevron === "left" ? (
+          <span class="chev" aria-hidden="true">
+            ‹
+          </span>
+        ) : null}
+        <span>{action.label}</span>
+        {action.chevron === "right" ? (
+          <span class="chev" aria-hidden="true">
+            ›
+          </span>
+        ) : null}
+      </button>
+    ) : null;
   return (
     <div class="softbar" role="group" aria-label="软键">
-      <div class="soft-slot is-left">
-        {left ? (
-          <button
-            type="button"
-            class={cls("is-left", left)}
-            disabled={left.disabled}
-            title={left.title ?? left.label}
-            onClick={left.onClick}
-          >
-            <span class="chev" aria-hidden="true">
-              ‹
-            </span>
-            <span>{left.label}</span>
-          </button>
-        ) : null}
-      </div>
-      <div class="soft-slot is-center">
-        {center ? (
-          <button
-            type="button"
-            class={cls("is-center", center)}
-            disabled={center.disabled}
-            title={center.title ?? center.label}
-            onClick={center.onClick}
-          >
-            {center.label}
-          </button>
-        ) : null}
-      </div>
-      <div class="soft-slot is-right">
-        {right ? (
-          <button
-            type="button"
-            class={cls("is-right", right)}
-            disabled={right.disabled}
-            title={right.title ?? right.label}
-            onClick={right.onClick}
-          >
-            {right.label}
-          </button>
-        ) : null}
-      </div>
+      <div class="soft-slot is-left">{render("left", left)}</div>
+      <div class="soft-slot is-center">{render("center", center)}</div>
+      <div class="soft-slot is-right">{render("right", right)}</div>
     </div>
   );
+}
+
+/** 触屏设备上先播完卡片/图标的悬停位移，再执行跳转（桌面立即执行）。 */
+export function tapActivate(el: HTMLElement | null, action: () => void, delay = 220) {
+  const coarse =
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: none)").matches;
+  if (!el || !coarse) {
+    action();
+    return;
+  }
+  if (el.dataset.tapBusy === "1") return;
+  el.dataset.tapBusy = "1";
+  el.classList.add("is-tapped");
+  window.setTimeout(() => {
+    el.classList.remove("is-tapped");
+    delete el.dataset.tapBusy;
+    action();
+  }, delay);
 }
 
 /** v6 弹窗：珊瑚描边纸色卡片，手机/桌面通用。 */

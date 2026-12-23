@@ -1,6 +1,6 @@
 import type { AppData, Subject } from "../types";
 import { Icon } from "../components/icons";
-import { SoftkeyBar, pad2 } from "../components/ui";
+import { pad2, tapActivate } from "../components/ui";
 import { countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
 import { sessionModeLabel } from "../lib/logic";
 
@@ -9,16 +9,11 @@ export function SubjectView(props: {
   data: AppData;
   onOpenPaper: (paperId: string) => void;
   onResume: () => void;
-  onBack: () => void;
-  onMenu: () => void;
 }) {
   const { subject, data } = props;
   return (
     <section class="view view-subject view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">学科 · 试卷列表</p>
           <h1 class="title">{subject.name}</h1>
@@ -41,7 +36,11 @@ export function SubjectView(props: {
               key={paper.id}
               type="button"
               class="subject-card paper-card"
-              onClick={() => (active ? props.onResume() : props.onOpenPaper(paper.id))}
+              onClick={(e) =>
+                tapActivate(e.currentTarget as HTMLElement, () =>
+                  active ? props.onResume() : props.onOpenPaper(paper.id),
+                )
+              }
             >
               <span class="subject-num slab-dots" aria-hidden="true">
                 {pad2(i + 1)}
@@ -61,8 +60,6 @@ export function SubjectView(props: {
           );
         })}
       </div>
-
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
     </section>
   );
 }

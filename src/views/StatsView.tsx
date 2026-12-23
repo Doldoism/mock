@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView } from "../types";
-import { Bar, SoftkeyBar } from "../components/ui";
+import { Bar } from "../components/ui";
 import { Icon } from "../components/icons";
 import { accuracyText, countsForChapter, countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
 
@@ -10,8 +10,6 @@ export function StatsView(props: {
   initialSubjectId?: string;
   initialPaperId?: string;
   onOpenHistory: (paperId: string) => void;
-  onBack: () => void;
-  onMenu: () => void;
 }) {
   const { data, catalog } = props;
   const firstSubject = catalog.subjects.find((s) => s.id === props.initialSubjectId) ?? catalog.subjects[0];
@@ -36,9 +34,6 @@ export function StatsView(props: {
   return (
     <section class="view view-stats view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">学习情况 · 统计</p>
           <h1 class="title">统计</h1>
@@ -130,17 +125,13 @@ export function StatsView(props: {
       </section>
 
       <button type="button" class="menu-row history-entry" onClick={() => props.onOpenHistory(paper.id)}>
-        <span class="tile tile-row">
-          <Icon name="order" />
-        </span>
+        <Icon name="order" class="row-ic" />
         <span class="menu-row-main">
           <strong class="menu-row-title">练习记录</strong>
           <span class="menu-row-meta">{data.history.filter((h) => h.paperId === paper.id).length} 轮</span>
         </span>
         <Icon name="chevronRight" size={20} />
       </button>
-
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
     </section>
   );
 }

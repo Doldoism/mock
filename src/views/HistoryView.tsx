@@ -1,5 +1,4 @@
 import type { AppData, CatalogView, SessionRecord } from "../types";
-import { SoftkeyBar } from "../components/ui";
 import { Icon } from "../components/icons";
 import { formatDuration, percent } from "../lib/logic";
 
@@ -20,8 +19,6 @@ export function HistoryView(props: {
   data: AppData;
   catalog: CatalogView;
   paperId?: string;
-  onBack: () => void;
-  onMenu: () => void;
 }) {
   const paper = props.paperId ? props.catalog.papersById.get(props.paperId) : undefined;
   const records = props.data.history
@@ -34,9 +31,6 @@ export function HistoryView(props: {
   return (
     <section class="view view-history view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">统计 · 练习记录</p>
           <h1 class="title">练习记录</h1>
@@ -71,8 +65,6 @@ export function HistoryView(props: {
           ))}
         </div>
       )}
-
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
     </section>
   );
 }

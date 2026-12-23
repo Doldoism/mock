@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import type { CatalogView, DoneRecord, RoundResult } from "../types";
 import { formatDuration, percent, sessionModeLabel } from "../lib/logic";
-import { Dialog, SoftkeyBar, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
+import { Dialog, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 
 export interface ResultButton {
@@ -253,22 +253,24 @@ export function ResultView(props: {
         {summary.kind === "exam" ? <p class="result-note">未作答按答错处理，错题已收进错题本。</p> : null}
         {summary.kind === "flip" ? <p class="result-note">翻卡自评单独记录，不计入刷题或模拟考的正确率。</p> : null}
 
-        {buttons.length > 0 ? (
-          <div class="result-actions">
-            {buttons.map((b) => (
-              <button
-                key={b.label}
-                type="button"
-                class={`btn ${b.primary ? "btn-primary" : "btn-ghost"} result-action`}
-                disabled={b.disabled}
-                onClick={b.onClick}
-              >
-                <span>{b.label}</span>
-                <Icon name="go" size={18} />
-              </button>
-            ))}
-          </div>
-        ) : null}
+        <div class="result-actions">
+          {buttons.map((b) => (
+            <button
+              key={b.label}
+              type="button"
+              class={`btn ${b.primary ? "btn-primary" : "btn-ghost"} result-action`}
+              disabled={b.disabled}
+              onClick={b.onClick}
+            >
+              <span>{b.label}</span>
+              <Icon name="go" size={18} />
+            </button>
+          ))}
+          <button type="button" class="btn btn-ghost result-action" onClick={() => setGridOpen(true)}>
+            <Icon name="grid" size={18} />
+            <span>答题卡</span>
+          </button>
+        </div>
 
         <section class="result-wrong">
           <div class="section-head">
@@ -307,29 +309,8 @@ export function ResultView(props: {
         </section>
       </div>
 
-      <SoftkeyBar
-        left={{ label: "返回试卷", onClick: props.onBackToPaper }}
-        center={{ label: "答题卡", onClick: () => setGridOpen(true) }}
-      />
-
       {gridOpen ? (
         <Dialog title="答题卡 · 点击复盘" onClose={() => setGridOpen(false)}>
-          <div class="grid-sheet is-interactive">
-            {allCells.map(({ idx, info }) => (
-              <button
-                key={idx}
-                type="button"
-                class={`grid-cell is-${gridCellState(info.state)}`}
-                title={`第 ${idx + 1} 题：${info.label}`}
-                onClick={() => {
-                  setGridOpen(false);
-                  setReviewIndex(idx);
-                }}
-              >
-                {pad2(idx + 1)}
-              </button>
-            ))}
-          </div>
           <p class="grid-note">点任意题号查看该题的答案与解析。</p>
           <div class="grid-legend">
             {summary.kind === "flip" ? (
@@ -367,6 +348,22 @@ export function ResultView(props: {
                 </span>
               </>
             )}
+          </div>
+          <div class="grid-sheet is-interactive">
+            {allCells.map(({ idx, info }) => (
+              <button
+                key={idx}
+                type="button"
+                class={`grid-cell is-${gridCellState(info.state)}`}
+                title={`第 ${idx + 1} 题：${info.label}`}
+                onClick={() => {
+                  setGridOpen(false);
+                  setReviewIndex(idx);
+                }}
+              >
+                {pad2(idx + 1)}
+              </button>
+            ))}
           </div>
         </Dialog>
       ) : null}

@@ -22,6 +22,7 @@ let tracks: Track[] = [];
 let lyrics: Lyric[] = [];
 let lyricKey = "";
 let booted = false;
+let showLyricGlobal = true;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 const url = (name: string) => `/music/${encodeURIComponent(name)}`;
@@ -108,10 +109,13 @@ function snap() {
   };
 }
 
-/** v6 顶栏 Frigo 式迷你播放器：桌面右上角卡片，手机收进顶栏（封面 + 控制 + 歌词条）。 */
-export function MusicPlayer() {
+/**
+ * v6.1 音乐播放器：
+ * - rail：桌面左栏底部小卡（封面/歌名/歌手/上下一曲/播放/进度/词/歌词单行）
+ * - mobile：手机顶栏下方独立播放条（歌名/歌手/进度/歌词左对齐，不再与站名同行）
+ */
+export function MusicPlayer(props: { variant: "rail" | "mobile" }) {
   const [, force] = useState(0);
-  const [showLyric, setShowLyric] = useState(true);
   useEffect(() => {
     void boot();
     const fn = () => force((n) => n + 1);
@@ -124,34 +128,111 @@ export function MusicPlayer() {
   if (!s.track) return null;
   const pct = s.duration > 0 ? Math.min(100, (s.current / s.duration) * 100) : 0;
   const togglePlay = () => (s.playing ? audio.pause() : audio.play().catch(() => {}));
+  const toggleLyric = () => {
+    showLyricGlobal = !showLyricGlobal;
+    emit();
+  };
   const seek = (v: number) => {
     if (Number.isFinite(v)) audio.currentTime = v;
   };
 
-  return (
-    <div class="music" aria-label="音乐播放器">
-      <div class="music-top">
-        <img class="music-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
-        <div class="music-meta">
-          <div class="music-title">{s.track.title}</div>
-          <div class="music-artist">{s.track.artist}</div>
-        </div>
-        <div class="music-ctl">
+  if (props.variant === "rail") {
+    return (
+      <div class="player-rail" aria-label="音乐播放器">
+        <div class="pr-top">
+          <img class="pr-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
+          <div class="pr-meta">
+            <div class="pr-title">{s.track.title}</div>
+            <div class="pr-artist">{s.track.artist}</div>
+          </div>
           <button
             type="button"
-            class="m-btn"
+            class="pr-btn pr-play"
+            aria-label={s.playing ? "暂停" : "播放"}
+            onClick={togglePlay}
+          >
+            <Icon name={s.playing ? "pause" : "play"} />
+          </button>
+        </div>
+        <div class="pr-mid">
+          <button
+            type="button"
+            class="pr-btn"
             aria-label="上一曲"
             disabled={s.index <= 0}
             onClick={() => loadTrack(s.index - 1, true)}
           >
             <Icon name="prev" />
           </button>
-          <button type="button" class="m-btn m-play" aria-label={s.playing ? "暂停" : "播放"} onClick={togglePlay}>
+          <input
+            class="pr-range"
+            type="range"
+            min="0"
+            max={s.duration || 0}
+            step="0.1"
+            value={Math.min(s.current, s.duration || 0)}
+            style={{ "--p": `${pct}%` }}
+            aria-label="播放进度"
+            onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
+          />
+          <button
+            type="button"
+            class="pr-btn"
+            aria-label="下一曲"
+            disabled={s.index >= s.total - 1}
+            onClick={() => loadTrack(s.index + 1, true)}
+          >
+            <Icon name="next" />
+          </button>
+        </div>
+        <div class="pr-foot">
+          <div class="pr-lyric" hidden={!showLyricGlobal}>
+            <span class="pr-orig">{s.original || s.track.title}</span>
+            {s.translation ? <span class="pr-trans">{s.translation}</span> : null}
+          </div>
+          <button
+            type="button"
+            class={`pr-lyr${showLyricGlobal ? "" : " is-off"}`}
+            aria-label="歌词"
+            aria-pressed={showLyricGlobal}
+            onClick={toggleLyric}
+          >
+            词
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div class="music-mobile" aria-label="音乐播放器">
+      <div class="mm-top">
+        <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
+        <div class="mm-meta">
+          <div class="mm-title">{s.track.title}</div>
+          <div class="mm-artist">{s.track.artist}</div>
+        </div>
+        <div class="mm-ctl">
+          <button
+            type="button"
+            class="mm-btn"
+            aria-label="上一曲"
+            disabled={s.index <= 0}
+            onClick={() => loadTrack(s.index - 1, true)}
+          >
+            <Icon name="prev" />
+          </button>
+          <button
+            type="button"
+            class="mm-btn mm-play"
+            aria-label={s.playing ? "暂停" : "播放"}
+            onClick={togglePlay}
+          >
             <Icon name={s.playing ? "pause" : "play"} />
           </button>
           <button
             type="button"
-            class="m-btn"
+            class="mm-btn"
             aria-label="下一曲"
             disabled={s.index >= s.total - 1}
             onClick={() => loadTrack(s.index + 1, true)}
@@ -160,34 +241,32 @@ export function MusicPlayer() {
           </button>
           <button
             type="button"
-            class={`m-lyr${showLyric ? "" : " is-off"}`}
+            class={`mm-lyr${showLyricGlobal ? "" : " is-off"}`}
             aria-label="歌词"
-            aria-pressed={showLyric}
-            onClick={() => setShowLyric((v) => !v)}
+            aria-pressed={showLyricGlobal}
+            onClick={toggleLyric}
           >
             词
           </button>
         </div>
       </div>
-      <div class="music-progress">
+      <div class="mm-progress">
         <input
-          class="music-range"
+          class="mm-range"
           type="range"
           min="0"
           max={s.duration || 0}
           step="0.1"
           value={Math.min(s.current, s.duration || 0)}
-          style={{ "--music-progress": `${pct}%` }}
+          style={{ "--p": `${pct}%` }}
           aria-label="播放进度"
           onInput={(e) => seek(Number((e.currentTarget as HTMLInputElement).value))}
         />
       </div>
-      {showLyric ? (
-        <div class="music-lyrics">
-          <div class="lyric-original">{s.original || s.track.title}</div>
-          <div class="lyric-translation" hidden={!s.translation}>
-            {s.translation}
-          </div>
+      {showLyricGlobal ? (
+        <div class="mm-lyrics">
+          <span class="mm-orig">{s.original || s.track.title}</span>
+          {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
         </div>
       ) : null}
     </div>

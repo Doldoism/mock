@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView, Paper, Question } from "../types";
-import { Dialog, SoftkeyBar, optionLetter, splitExplain, typeLabel } from "../components/ui";
+import { Dialog, optionLetter, splitExplain, typeLabel } from "../components/ui";
 import { Icon } from "../components/icons";
 import { getQuestionState } from "../lib/logic";
 
@@ -60,8 +60,6 @@ export function WrongbookView(props: {
   data: AppData;
   catalog: CatalogView;
   onOpenPaper: (paperId: string) => void;
-  onBack: () => void;
-  onMenu: () => void;
 }) {
   const { data, catalog } = props;
   const subjects = catalog.subjects
@@ -79,9 +77,6 @@ export function WrongbookView(props: {
   return (
     <section class="view view-wrongbook view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">复习 · 错题整理</p>
           <h1 class="title">错题本</h1>
@@ -104,9 +99,7 @@ export function WrongbookView(props: {
               <div class="menu-list">
                 {papers.map(({ paper, wrong }) => (
                   <button key={paper.id} type="button" class="menu-row" onClick={() => props.onOpenPaper(paper.id)}>
-                    <span class="tile tile-row">
-                      <Icon name="wrongbook" />
-                    </span>
+                    <Icon name="wrongbook" class="row-ic" />
                     <span class="menu-row-main">
                       <strong class="menu-row-title">{paper.title}</strong>
                       <span class="menu-row-meta">错题 {wrong} 题</span>
@@ -119,8 +112,6 @@ export function WrongbookView(props: {
           ))}
         </div>
       )}
-
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
     </section>
   );
 }
@@ -128,7 +119,6 @@ export function WrongbookView(props: {
 export function WrongPaperView(props: {
   data: AppData;
   paper: Paper;
-  onBack: () => void;
   onPracticeWrong: (scopeKeys: string[]) => void;
 }) {
   const { data, paper } = props;
@@ -150,9 +140,6 @@ export function WrongPaperView(props: {
   return (
     <section class="view view-wrongpaper view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">{paper.subjectName} · 错题本</p>
           <h1 class="title">{paper.title}</h1>
@@ -213,15 +200,19 @@ export function WrongPaperView(props: {
         </div>
       )}
 
-      <SoftkeyBar
-        left={{ label: "返回", onClick: props.onBack }}
-        right={{
-          label: "重练本卷错题",
-          disabled: totalWrong === 0,
-          onClick: () => props.onPracticeWrong(paper.chapters.map((c) => c.key)),
-          primary: true,
-        }}
-      />
+      {totalWrong > 0 ? (
+        <div class="page-actions">
+          <button
+            type="button"
+            class="btn btn-primary"
+            onClick={() => props.onPracticeWrong(paper.chapters.map((c) => c.key))}
+          >
+            <span>重练本卷错题</span>
+            <Icon name="go" size={18} />
+          </button>
+        </div>
+      ) : null}
+
       {viewing ? (
         <WrongQuestionDialog
           question={viewing}

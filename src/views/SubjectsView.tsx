@@ -1,6 +1,6 @@
 import type { AppData, CatalogView } from "../types";
 import { Icon } from "../components/icons";
-import { SoftkeyBar, pad2 } from "../components/ui";
+import { pad2, tapActivate } from "../components/ui";
 import { sessionModeLabel } from "../lib/logic";
 
 export function SubjectsView(props: {
@@ -8,11 +8,8 @@ export function SubjectsView(props: {
   catalog: CatalogView;
   onOpenSubject: (subjectId: string) => void;
   onResume: () => void;
-  onContinue: () => void;
-  onMenu: () => void;
-  onWrongbook: () => void;
 }) {
-  const { data, catalog, onResume, onContinue, onMenu, onWrongbook } = props;
+  const { data, catalog, onResume } = props;
   const active = data.activeSession;
   const done = active ? active.done.filter((r) => !r.isRetry).length : 0;
 
@@ -52,7 +49,7 @@ export function SubjectsView(props: {
               key={subject.id}
               type="button"
               class="subject-card"
-              onClick={() => props.onOpenSubject(subject.id)}
+              onClick={(e) => tapActivate(e.currentTarget as HTMLElement, () => props.onOpenSubject(subject.id))}
             >
               <span class="subject-num slab-dots" aria-hidden="true">
                 {pad2(i + 1)}
@@ -69,12 +66,6 @@ export function SubjectsView(props: {
         })}
       </div>
       <p class="footnote">记录只保存在这台设备上</p>
-
-      <SoftkeyBar
-        left={{ label: "菜单", onClick: onMenu }}
-        center={{ label: "错题本", onClick: onWrongbook }}
-        right={{ label: "继续做题", onClick: onContinue, primary: true }}
-      />
     </section>
   );
 }

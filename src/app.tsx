@@ -18,7 +18,7 @@ import {
 } from "./lib/logic";
 import { emptyData, loadData, normalizeData, saveData } from "./lib/storage";
 import { Icon, IconSprite, type IconName } from "./components/icons";
-import { Dialog } from "./components/ui";
+import { Dialog, SoftkeyBar } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
@@ -483,15 +483,6 @@ export function App() {
     return true;
   }
 
-  function continueStudy() {
-    if (data.activeSession) {
-      setView({ name: "session" });
-      return;
-    }
-    const firstPaper = catalog.subjects[0]?.papers[0];
-    if (firstPaper) go({ name: "paper", paperId: firstPaper.id });
-  }
-
   const navItems: Array<{ key: NavKey; label: string; icon: IconName; view: View }> = [
     { key: "subjects", label: "学科", icon: "subjects", view: { name: "subjects" } },
     { key: "wrongbook", label: "错题本", icon: "wrongbook", view: { name: "wrongbook" } },
@@ -507,9 +498,6 @@ export function App() {
     catalog,
     onOpenSubject: (subjectId: string) => go({ name: "subject", subjectId }),
     onResume: () => setView({ name: "session" }),
-    onContinue: continueStudy,
-    onMenu: openMenu,
-    onWrongbook: () => go({ name: "wrongbook" }),
   };
 
   function renderView() {
@@ -525,8 +513,6 @@ export function App() {
             data={data}
             onOpenPaper={(paperId) => go({ name: "paper", paperId })}
             onResume={() => setView({ name: "session" })}
-            onBack={() => go({ name: "subjects" })}
-            onMenu={openMenu}
           />
         );
       }
@@ -539,7 +525,6 @@ export function App() {
             data={data}
             onOpenSetup={(mode) => go({ name: "setup", paperId: paper.id, mode })}
             onResume={() => setView({ name: "session" })}
-            onBack={goBack}
           />
         );
       }
@@ -552,7 +537,6 @@ export function App() {
             mode={view.mode}
             paper={paper}
             initialChapterKey={view.chapterKey}
-            onBack={() => go({ name: "paper", paperId: paper.id })}
             onStart={startSession}
           />
         );
@@ -598,8 +582,6 @@ export function App() {
             data={data}
             catalog={catalog}
             onOpenPaper={(paperId) => go({ name: "wrongPaper", paperId })}
-            onBack={() => go({ name: "subjects" })}
-            onMenu={openMenu}
           />
         );
       case "wrongPaper": {
@@ -609,7 +591,6 @@ export function App() {
           <WrongPaperView
             data={data}
             paper={paper}
-            onBack={() => go({ name: "wrongbook" })}
             onPracticeWrong={(scopeKeys) => startWrongPractice(scopeKeys)}
           />
         );
@@ -623,8 +604,6 @@ export function App() {
             initialSubjectId={view.subjectId}
             initialPaperId={view.paperId}
             onOpenHistory={(paperId) => go({ name: "history", paperId })}
-            onBack={goHome}
-            onMenu={openMenu}
           />
         );
       case "history":
@@ -633,8 +612,6 @@ export function App() {
             data={data}
             catalog={catalog}
             paperId={view.paperId}
-            onBack={goBack}
-            onMenu={openMenu}
           />
         );
       case "settings":
@@ -645,8 +622,6 @@ export function App() {
             onResetAll={resetAll}
             onResetPaper={resetPaper}
             onImport={importData}
-            onBack={goHome}
-            onMenu={openMenu}
           />
         );
       default:
@@ -654,36 +629,40 @@ export function App() {
     }
   }
 
+  const softRight =
+    view.name === "subjects"
+      ? undefined
+      : { label: view.name === "session" ? "退出" : "返回", onClick: goBack };
+
   return (
     <div class={`app app-${view.name}`} data-view={view.name}>
       <IconSprite />
-      <aside class="spine">
-        <button type="button" class="brand" onClick={goHome} aria-label="回到学科首页">
+      <aside class="rail" aria-label="侧栏">
+        <button type="button" class="brand-card" onClick={goHome} aria-label="回到学科首页">
           <span class="mark" aria-hidden="true">
             <span class="mark-d">D</span>
           </span>
           <span class="brand-name">Doldo mocks</span>
         </button>
 
-        <nav class="spine-nav" aria-label="主导航">
+        <nav class="rail-nav" aria-label="主导航">
           {navItems.map((item) => (
             <button
               key={item.key}
               type="button"
-              class={`nav-item${activeNav === item.key ? " is-active" : ""}`}
+              class={`rail-item${activeNav === item.key ? " is-active" : ""}`}
               title={item.label}
               onClick={() => go(item.view)}
             >
-              <span class="tile tile-nav">
-                <Icon name={item.icon} />
-              </span>
+              <Icon name={item.icon} class="rail-ic" />
               <span class="nav-label">{item.label}</span>
             </button>
           ))}
         </nav>
 
-        <div class="spine-foot">
-          <p>记录只保存在这台设备上</p>
+        <div class="rail-foot">
+          <MusicPlayer variant="rail" />
+          <p class="rail-note">记录只保存在这台设备上</p>
         </div>
       </aside>
 
@@ -711,20 +690,27 @@ export function App() {
                 </Fragment>
               ))}
             </div>
+          </div>
+
+          <div class="m-head">
             <div class="m-brand">
               <span class="mark mark-sm" aria-hidden="true">
                 <span class="mark-d">D</span>
               </span>
               <span class="brand-name">Doldo mocks</span>
             </div>
+            <span class="m-page">{ribbonText()}</span>
           </div>
-          <MusicPlayer />
+
+          <MusicPlayer variant="mobile" />
         </header>
 
         <main class="content" id="viewRoot">
           {renderView()}
         </main>
       </div>
+
+      <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />
 
       {menuOpen ? (
         <Dialog title="菜单" onClose={() => setMenuOpen(false)}>
@@ -739,11 +725,9 @@ export function App() {
                   go(item.view);
                 }}
               >
-                <span class="tile">
-                  <Icon name={item.icon} />
-                </span>
+                <Icon name={item.icon} class="menu-ic" />
                 <span class="menu-label">{item.label}</span>
-                <Icon name="go" size={20} />
+                <Icon name="chevronRight" size={20} />
               </button>
             ))}
           </div>

@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView } from "../types";
-import { Dialog, SoftkeyBar } from "../components/ui";
+import { Dialog } from "../components/ui";
 import { Icon } from "../components/icons";
 import { FeedbackDialog } from "../components/FeedbackDialog";
 import { downloadBackup, isWeChatBrowser } from "../lib/storage";
@@ -11,8 +11,6 @@ export function SettingsView(props: {
   onResetAll: () => void;
   onResetPaper: (paperId: string) => void;
   onImport: (raw: unknown) => boolean;
-  onBack: () => void;
-  onMenu: () => void;
 }) {
   const { data, catalog } = props;
   const [message, setMessage] = useState("");
@@ -61,9 +59,6 @@ export function SettingsView(props: {
   return (
     <section class="view view-settings view-anim">
       <header class="view-head">
-        <button type="button" class="tile tile-back m-only" aria-label="返回" onClick={props.onBack}>
-          <Icon name="back" />
-        </button>
         <div class="grow">
           <p class="kicker">本机 · 设置</p>
           <h1 class="title">设置</h1>
@@ -132,8 +127,6 @@ export function SettingsView(props: {
           </div>
         </section>
       </div>
-
-      <SoftkeyBar left={{ label: "返回", onClick: props.onBack }} right={{ label: "菜单", onClick: props.onMenu }} />
 
       {guideOpen ? (
         <Dialog
