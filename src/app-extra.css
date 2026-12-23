@@ -3805,3 +3805,40 @@ textarea.select-input {
 .review-stem .stem-type {
   vertical-align: middle;
 }
+
+/* ---------- v6.6：弹窗头尾固定，仅中间内容滚动（范围选择等长列表的取消/确认键始终可见） ---------- */
+
+.modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-head {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.modal-body::-webkit-scrollbar {
+  display: none;
+}
+
+.modal-foot {
+  flex: 0 0 auto;
+  padding: 12px 22px 20px;
+  border-top: 1.5px dashed var(--line);
+  background: var(--paper);
+}
+
+@media (max-width: 900px) {
+  .modal-foot {
+    padding: 12px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+}
