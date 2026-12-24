@@ -372,21 +372,29 @@ async function runMobile(browser) {
   await shot(page, "26-mobile-practice");
   await noOverflow(page, "mobile-practice");
 
-  // 答一题：确认机制（内容区按钮，软键只负责菜单/退出）
+  // 答一题：确认机制（提交前软键为菜单/退出；提交后软键临时只留中间橙键「下一题」）
+  const practiceKeys = (await page.locator(".softbar .soft-key").allInnerTexts()).map((t) => t.trim());
+  check(practiceKeys.join("|") === "菜单|退出", "手机刷题作答前软键应为 菜单|退出，实际 " + practiceKeys.join("|"));
   const q = await currentQuestion(page);
   await pickOptions(page, q.answer.slice(), q);
   await page.locator(".q-actions .btn-primary").click();
   await page.locator(".explain").waitFor();
   await shot(page, "27-mobile-feedback");
   await noOverflow(page, "mobile-feedback");
+  const feedbackKeys = (await page.locator(".softbar .soft-key").allInnerTexts()).map((t) => t.trim());
+  check(feedbackKeys.join("|") === "下一题", "手机刷题提交后软键应只显示 下一题，实际 " + feedbackKeys.join("|"));
+  check((await page.locator(".softbar .soft-key.is-center.is-accent").count()) === 1, "手机刷题下一题应在软键中间橙键");
+  check(await page.locator(".view-practice .q-actions .btn.is-next").isHidden(), "手机刷题反馈态内容区不应重复显示下一题按钮");
 
   // 答题卡弹窗
   await page.locator(".q-actions .btn-ghost").click();
   await page.getByRole("dialog").waitFor();
   await shot(page, "28-mobile-grid");
   await page.locator(".tile-close").click();
-  await page.locator(".q-actions .btn-primary").click(); // 下一题
+  await page.locator(".softbar .soft-key.is-center").click(); // 下一题（中间橙键）
   await page.waitForTimeout(150);
+  const restoredKeys = (await page.locator(".softbar .soft-key").allInnerTexts()).map((t) => t.trim());
+  check(restoredKeys.join("|") === "菜单|退出", "手机刷题进入下一题后软键应恢复 菜单|退出，实际 " + restoredKeys.join("|"));
   await page.locator(".softbar .soft-key.is-right").click(); // 退出
   await page.locator(".view-paper").waitFor();
 

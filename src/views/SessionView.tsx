@@ -203,7 +203,7 @@ function practiceCells(session: ActiveSession, currentId: string | null): GridCe
   });
 }
 
-function PracticeView(props: { session: ActiveSession; catalog: CatalogView; actions: SessionActions }) {
+function PracticeView(props: { session: ActiveSession; catalog: CatalogView; actions: SessionActions; onMenu?: () => void }) {
   const { session, catalog, actions } = props;
   const [feedback, setFeedback] = useState<{ record: DoneRecord; question: Question } | null>(null);
   const [draft, setDraft] = useState<string[]>([]);
@@ -422,6 +422,21 @@ function PracticeView(props: { session: ActiveSession; catalog: CatalogView; act
           onClose={() => setGridOpen(false)}
         />
       ) : null}
+
+      {feedback ? (
+        <SoftkeyBar
+          center={{
+            label: session.pending.length === 0 ? "查看结算" : "下一题",
+            onClick: handleNext,
+            accent: true,
+          }}
+        />
+      ) : (
+        <SoftkeyBar
+          left={{ label: "菜单", onClick: () => props.onMenu?.() }}
+          right={{ label: "退出", onClick: actions.exitSession, title: "退出并保留本轮" }}
+        />
+      )}
     </section>
   );
 }

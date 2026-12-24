@@ -500,7 +500,8 @@ export function App() {
     if (item.view) go(item.view);
     else setFeedbackOpen(true);
   };
-  const isFlipSession = view.name === "session" && data.activeSession?.kind === "flip";
+  const hasOwnSoftkeys =
+    view.name === "session" && (data.activeSession?.kind === "flip" || data.activeSession?.kind === "practice");
   const dictEnabled = view.name === "subjects" || view.name === "paper";
 
   const subjectsProps = {
@@ -718,7 +719,7 @@ export function App() {
         </main>
       </div>
 
-      {isFlipSession ? null : <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />}
+      {hasOwnSoftkeys ? null : <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />}
 
       {menuOpen ? (
         <Dialog title="菜单" onClose={() => setMenuOpen(false)}>

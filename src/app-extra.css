@@ -2543,6 +2543,11 @@ textarea.select-input {
     padding: 0 16px;
   }
 
+  /* 手机刷题反馈态：下一题/查看结算改由软键中间橙键承担，内容区不重复显示 */
+  .view-practice .q-actions .btn.is-next {
+    display: none;
+  }
+
   .q-actions-right {
     gap: 8px;
   }
@@ -2864,7 +2869,7 @@ textarea.select-input {
   }
 }
 
-/* 软键中间橙键（仅翻卡「显示答案」） */
+/* 软键中间橙键（翻卡「显示答案」/ 刷题反馈「下一题」） */
 .soft-key.is-accent {
   height: 34px;
   margin: 0 6px;

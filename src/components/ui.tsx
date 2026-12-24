@@ -8,7 +8,7 @@ export interface SoftkeyAction {
   disabled?: boolean;
   title?: string;
   chevron?: "left" | "right";
-  /** 中间主操作键（v6.2 仅翻卡「显示答案」使用，恢复珊瑚橙小胶囊） */
+  /** 中间主操作键（翻卡「显示答案」、刷题反馈「下一题」，珊瑚橙小胶囊） */
   accent?: boolean;
 }
 
