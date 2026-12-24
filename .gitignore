@@ -3,3 +3,10 @@ dist/
 .vite/
 *.local
 desktop.ini
+docs/
+AGENTS.md
+mockup.html
+src/mockup/mockup.css
+src/mockup/mockup.js
+scripts/mockup-shot.mjs
+scripts/split-explanations.mjs
