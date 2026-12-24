@@ -1,12 +1,18 @@
 # Doldo mocks
 
-站点名 **Doldo科诨**（浏览器标题），网页页头显示 **Doldo mocks**。一个多科目、多分卷的静态刷题站，目标部署在 `mock.doldo.top`。
+站点名 **Doldo科诨**（浏览器标题），网页页头显示 **Doldo mocks**。一个多科目、多分卷的静态刷题站，已部署在 `https://mock.doldo.top/`（Cloudflare Pages）。完整事实清单见 `docs/交接说明.md`。
 
-## 当前状态（v6.4，2026-12-23）
+## 当前状态（v6.4.6，2026-12-24）
 
-- **正式应用 `/` = v6.4**：沿 v6「RAIN 专封」路线，保留真实逻辑（题库、刷题、复测、模拟考、翻卡、错题本、统计、练习记录、设置、导入导出、本机存储）。
-- **本轮（v6.4）重点**
-  - **手机播放器收起态嵌入品牌行**：收起后不再是独立细条，而是整体移入品牌行右侧的波点区域——小封面、歌名（超长省略）、播放/暂停、展开键；`词` 开启时再挤一行小字歌词；页名胶囊暂时让位。展开态样式不变。
+- **正式应用 `/` = v6.4.6**：沿 v6「RAIN 专封」路线，保留真实逻辑（题库、刷题、复测、模拟考、翻卡、错题本、统计、练习记录、设置、导入导出、本机存储）。
+- **本轮（v6.4.4～v6.4.6）重点**
+  - **题型标签与题干同行**：`单选题` / `多选题` 标签全部移到题干最前面、与题干同一行（覆盖刷题作答/反馈、模拟考、翻卡正面、结算复盘、错题详情）。
+  - **弹窗头尾固定**：范围选择等弹窗的「取消 / 确认」固定在窗口底部，仅中间内容区滚动。
+  - **进度条 seek 修复**：点击/拖动进度条立即更新，元数据未加载时挂起 pendingSeek 并在 loadedmetadata 后应用。
+  - **favicon**：`public/favicon.svg`（蓝底米白波点 + 珊瑚点）已加入构建与线上。
+  - **部署迁移**：正式站改为 Cloudflare Pages Git 集成（项目名 `mock`，域名 `mock-akt.pages.dev` / `mock.doldo.top`），Worker / GitHub Actions 方案已清理。
+- **v6.4 重点**
+  - **手机播放器收起态嵌入品牌行**：收起后整体移入品牌行右侧的波点区域——小封面、歌名、播放/暂停、展开键；`词` 开启时再挤一行小字歌词；页名胶囊暂时让位。展开态是品牌行下方独立深蓝展开条，带中文「收起 / 展开」按钮。
   - **删除大 D 图形 LOGO**：桌面字标卡与手机品牌行只保留「Doldo mocks」文字（mocks 词典气泡保留）。
   - **词典释义更新**为用户给定字段（v./adj./n. 全量释义，含英式 mocks）。
   - 收起时品牌行底部保留 2px 珊瑚线，与纸面交接不生硬。
@@ -23,13 +29,13 @@
 - **v6 小样源文件**仍在 `mockup.html` + `src/mockup/`；生产构建不再打包 `mockup.html`（仅本地 `npm run dev` 时可访问 `/mockup.html` 作为 v6 视觉参考）。站点图标为 `public/favicon.svg`（蓝底米白波点 + 珊瑚点）。v6 原始截图在 `Temp\opencode\mockup-v6`，v6.1 检查截图在 `Temp\opencode\v6.1-shots`，v6.2 检查截图在 `Temp\opencode\v6.2-shots`，冒烟截图在 `Temp\opencode\v6-smoke`。
 - **v3 / v4 / v5 均已被用户否决**，不要恢复；v5 未提交改动收在 `git stash`（`rejected v5 desktop-aero mockup (do not use)`）。V7 / V7.2 / “v6-restored” 尝试均已作废，不要沿用。
 
-## 代码结构（v6.2）
+## 代码结构（v6.4.6）
 
-- `index.html` / `src/main.tsx` → Preact 正式应用入口（标题 `Doldo科诨`）。
-- `src/app.tsx`：应用状态机与页面切换、外壳（桌面左栏 / 手机品牌行 + 播放条 / 全局软键栏 / 菜单弹窗 / 反馈弹窗 / 播放条滚动隐藏）。
+- `index.html` / `src/main.tsx` → Preact 正式应用入口（标题 `Doldo科诨`，引用 `./favicon.svg`）。
+- `src/app.tsx`：应用状态机与页面切换、外壳（桌面左栏 / 手机品牌行 + 播放器 / 全局软键栏 / 菜单弹窗 / 反馈弹窗 / 手机播放器 `playerCollapsed` 状态）。
 - `src/styles.css`：v6 小样基础样式（由 `src/mockup/mockup.css` 同步，字体路径指向 `src/mockup/fonts/bevan-latin.woff2`）。
-- `src/app-extra.css`：正式应用补充页面 + v6.1 / v6.2 精修层（波点承载规则、暖纸卡片、播放器、全局软键、3D 图标尺寸、触屏点按、翻卡动画、答题卡紧凑布局、设计令牌、手机适配）。
-- `src/components/icons.tsx`：S60 风格 3D 图标 sprite（`IconSprite`）与 `Icon`；`BrandWordmark.tsx`：字标 `mocks` 词典气泡；`ui.tsx`：全局软键栏（含 `accent` 中间橙键）、弹窗、`tapActivate` 触屏悬停延迟、解析拆分等；`MusicPlayer.tsx`：`rail` / `mobile` 两形态播放器（模块级单 audio，手机可手动收起）；`FeedbackDialog.tsx`：全站统一反馈（Formspree）。
+- `src/app-extra.css`：正式应用补充页面 + v6.1～v6.4.6 精修层（波点承载规则、暖纸卡片、播放器、全局软键、3D 图标尺寸、触屏点按、翻卡动画、答题卡紧凑布局、设计令牌、题型标签内联、弹窗头尾固定、手机适配）。
+- `src/components/icons.tsx`：S60 风格 3D 图标 sprite（`IconSprite`）与 `Icon`；`BrandWordmark.tsx`：字标 `mocks` 词典气泡（无图形 D）；`ui.tsx`：全局软键栏（含 `accent` 中间橙键）、弹窗（`.modal-head` / `.modal-body` / `.modal-foot`）、`tapActivate` 触屏悬停延迟、解析拆分等；`MusicPlayer.tsx`：`rail` / `mobile` 两形态播放器（模块级单 audio，手机手动收起/展开，含 seek 修复）；`FeedbackDialog.tsx`：全站统一反馈（Formspree）。
 - `src/views/`：学科、学科试卷列表、练习台、配置、做题/模拟考/翻卡、结算、错题本、统计、练习记录、设置。
 - `mockup.html` + `src/mockup/*` + `src/mockup/fonts/`：v6 视觉小样原件（独立可运行，不要用它替换正式应用逻辑）。
 - `src/generated/catalog.json`：由 `scripts/build-banks.mjs` 从题库源生成。
@@ -49,7 +55,7 @@ node scripts/mockup-shot.mjs   # 截取 v6 风格小样（输出到临时目录 
 node scripts/split-explanations.mjs  # 幂等拆分解析的定位与详解
 ```
 
-发布：双击仓库根目录的 `发布.cmd`（等价于运行 `publish.ps1`）——会显示改动列表、提示输入本次更新说明（可留空），自动 `git add -A` + `git commit` + `git push origin main --tags`；工作区干净但本地有未推送提交时会直接推送；推送后 Cloudflare 会自动构建部署。
+发布：正式站采用 **Cloudflare Pages Git 集成**（项目名 `mock`，默认域名 `mock-akt.pages.dev`，自定义域 `mock.doldo.top`；Framework preset `None`、Build command `npm run build`、Output `dist`、`NODE_VERSION=22`）。日常只需双击仓库根目录的 `发布.cmd`（等价于运行 `publish.ps1`）——会显示改动列表、提示输入本次更新说明（可留空），自动 `git add -A` + `git commit` + `git push origin main --tags`；工作区干净但本地有未推送提交时会直接推送；推送后 Cloudflare Pages 自动构建部署。AI 会话内可能无权限 `git push`，需让用户双击 `发布.cmd`。详见 `docs/部署清单.md` 与 `docs/交接说明.md`。
 
 冒烟脚本：`scripts/smoke-test.mjs`（桌面 1440 + 手机 390 全流程，v6.2 选择器，含导航顺序与翻卡软键校验）与 `scripts/smoke-extra.mjs`（随机刷题下一轮、复测、微信导出引导）。
 
@@ -71,6 +77,8 @@ node scripts/split-explanations.mjs  # 幂等拆分解析的定位与详解
 ## 规则与交互
 
 - 顺序 / 翻卡 / 随机 三个入口同级排列，翻卡不再单独高亮。顺序与随机可切换“刷题 / 模拟考”。
+- 题型标签：`单选题` / `多选题` 以 `.stem-type` 形式放在题干最前面、与题干同一行；章节、复测等标签留在上方标签行。
+- 弹窗：头尾固定、仅中间内容区滚动，范围选择等长列表的「取消 / 确认」始终可见。
 - 刷题（含单选与多选）：点选选项后按右下角“确认答案”（或 Enter）才判分；未确认前可改选。
 - 答错后至少隔 3 道其他题出现一次“复测”，选项重新打乱；每题每轮最多一次；末尾不足 3 题不强行复测，记为待巩固。复测答对记“已纠正”，再次答错记“待巩固”。
 - 刷题时不能跳题、不能回头；答题卡是弹窗，只查看进度（说明与图例在题号上方，6 列小格）。模拟考的答题卡可以点击跳题、改答案，交卷后统一判分。
@@ -83,20 +91,21 @@ node scripts/split-explanations.mjs  # 幂等拆分解析的定位与详解
 - 触屏点按学科卡/试卷卡/模式卡时，先播完约 0.22s 的悬停位移再跳转；桌面立即跳转。
 - 词典气泡：仅在学科首页与练习台，对字标 `mocks` 悬停（桌面）或点按（手机）显示 mock(s) 释义，点别处 / Esc / 移出关闭。
 
-## 音乐播放器（v6.3）
+## 音乐播放器（v6.4.6）
 
-- 音乐资源 `music/music.json`（当前 1 首《两个人的下雪天》），封面、mp3、lrc 由 Vite 同步到 `dist/music/`。
-- 桌面：左栏底部小卡（封面去白边/小圆角、歌名、歌手、播放键；上一曲/可拖动进度条/下一曲；歌词单行 + `词` 键）。
-- 手机展开态：品牌行下方独立深蓝播放条（封面、歌名、歌手、上一曲/播放/下一曲/`词` 键；进度条缩短、歌词与进度同行居中）。
-- 手机收起态：整体嵌入品牌行右侧（26px 封面、歌名省略、播放/暂停、展开键；`词` 开启时附一行小字歌词），页名胶囊暂时隐藏，品牌行底部保留珊瑚线。
+- 音乐资源 `music/music.json`（当前 1 首《两个人的下雪天》），封面、mp3、lrc 由 Vite 同步到 `dist/music/`（公开静态资源，线上可访问是正常的）。
+- 桌面：左栏底部小卡（封面去白边/小圆角、完整歌名、歌手、播放键；上一曲/可拖动进度条/下一曲；歌词单行 + `词` 键）。
+- 手机展开态：品牌行下方独立深蓝播放条（封面、歌名、歌手、上一曲/播放/下一曲/`词` 键、文字按钮「收起」；进度条与居中歌词同行）。
+- 手机收起态：嵌入品牌行右侧的深蓝小卡（22px 封面、完整歌名、播放/暂停、文字按钮「展开」；`词` 开启时附一行小字歌词），页名胶囊隐藏，品牌行底部保留珊瑚线。
+- 进度条 seek：`seek` 夹取范围并立即 `emit`；监听 `input` + `change` + `seeked`；元数据未加载时记 `pendingSeek` 在 `loadedmetadata` 后应用。
 - 单一 `<audio>` 挂在模块级（`MusicPlayer.tsx`），内部切页不会断播；刷新页面、关闭标签或新开标签会重新开始；首次播放需用户点击。无专辑名、无时间读数；单曲时上下曲置灰。
 
 ## 已知限制
 
-- 正式应用界面为 v6.3（v6 路线 + 三轮精修）；v3 / v4 / v5 / V7 / V7.2 / v6-restored 均已否决或作废。后续只在当前框架下继续打磨，改版前先按 `docs/设计审查清单.md` 审查。
+- 正式应用界面为 v6.4.6（v6 路线 + 多轮精修）；v3 / v4 / v5 / V7 / V7.2 / v6-restored 均已否决或作废。后续只在当前框架下继续打磨，改版前先按 `docs/设计审查清单.md` 审查。
+- 已部署在 Cloudflare Pages（`https://mock.doldo.top/`）；Web Analytics 尚未开启/接入。
 - 图标为手绘 SVG 渐变模拟 S60 3D 高光风格，不含位图资源。
 - 不做后端、账号、排行、PWA、间隔复习；记录只在当前浏览器。
 - 结果页复盘的原始作答只在刚做完时保留在内存里，刷新后只能看统计与历史；成绩已落盘。
 - 模拟考计时按本轮创建时间计算，中途退出期间也计时。
 - 微信真机与系统浏览器跳转尚未实测。
-- 尚未部署到 Cloudflare Pages。
