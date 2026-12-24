@@ -45,10 +45,10 @@ type View =
   | { name: "wrongbook" }
   | { name: "wrongPaper"; paperId: string }
   | { name: "stats"; subjectId?: string; paperId?: string }
-  | { name: "history"; paperId?: string }
+  | { name: "history" }
   | { name: "settings" };
 
-type NavKey = "subjects" | "wrongbook" | "stats" | "settings";
+type NavKey = "subjects" | "wrongbook" | "stats" | "history" | "settings";
 
 function countWrong(data: AppData, scopeKeys: string[]): number {
   let n = 0;
@@ -65,7 +65,8 @@ function modeTitle(mode: Mode): string {
 
 function navKeyFor(view: View): NavKey {
   if (view.name === "wrongbook" || view.name === "wrongPaper") return "wrongbook";
-  if (view.name === "stats" || view.name === "history") return "stats";
+  if (view.name === "stats") return "stats";
+  if (view.name === "history") return "history";
   if (view.name === "settings") return "settings";
   return "subjects";
 }
@@ -369,13 +370,9 @@ export function App() {
       case "wrongPaper":
         go({ name: "wrongbook" });
         break;
-      case "history": {
-        const paper = view.paperId ? catalog.papersById.get(view.paperId) : undefined;
-        go({ name: "stats", subjectId: paper?.subjectId, paperId: view.paperId });
-        break;
-      }
       case "wrongbook":
       case "stats":
+      case "history":
       case "settings":
         goHome();
         break;
@@ -416,7 +413,7 @@ export function App() {
       case "stats":
         return [{ label: "统计", bold: true }];
       case "history":
-        return [{ label: "统计" }, { label: "练习记录", bold: true }];
+        return [{ label: "练习记录", bold: true }];
       case "settings":
         return [{ label: "设置", bold: true }];
       default:
@@ -492,6 +489,7 @@ export function App() {
     { key: "subjects", label: "学科", icon: "subjects", view: { name: "subjects" } },
     { key: "wrongbook", label: "错题本", icon: "wrongbook", view: { name: "wrongbook" } },
     { key: "stats", label: "统计", icon: "stats", view: { name: "stats" } },
+    { key: "history", label: "练习记录", icon: "order", view: { name: "history" } },
     { key: "feedback", label: "反馈", icon: "feedback" },
     { key: "settings", label: "设置", icon: "settings", view: { name: "settings" } },
   ];
@@ -614,15 +612,12 @@ export function App() {
             catalog={catalog}
             initialSubjectId={view.subjectId}
             initialPaperId={view.paperId}
-            onOpenHistory={(paperId) => go({ name: "history", paperId })}
           />
         );
       case "history":
         return (
           <HistoryView
             data={data}
-            catalog={catalog}
-            paperId={view.paperId}
           />
         );
       case "settings":

@@ -39,7 +39,11 @@ async function noOverflow(page, label) {
 }
 
 async function currentQuestion(page) {
-  const stem = (await page.locator(".q-stem").first().innerText()).trim();
+  const stem = await page.locator(".q-stem").first().evaluate((el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll(".stem-type").forEach((n) => n.remove());
+    return (copy.textContent || "").trim();
+  });
   const q = byStem.get(stem);
   if (!q) throw new Error("找不到题干对应题目: " + stem.slice(0, 40));
   return q;
@@ -104,7 +108,7 @@ async function runDesktop(browser) {
   check(bodyText.replace(/\s+/g, "").includes("Doldomocks"), "页面页头未显示 Doldo mocks");
   check((await page.title()) === "Doldo科诨", "站点 title 应为 Doldo科诨，实际 " + (await page.title()));
   const navOrder = await page.locator(".rail-item .nav-label").allInnerTexts();
-  check(navOrder.join("|") === "学科|错题本|统计|反馈|设置", "左栏导航顺序应为 学科|错题本|统计|反馈|设置，实际 " + navOrder.join("|"));
+  check(navOrder.join("|") === "学科|错题本|统计|练习记录|反馈|设置", "左栏导航顺序应为 学科|错题本|统计|练习记录|反馈|设置，实际 " + navOrder.join("|"));
   await noOverflow(page, "home");
 
   // 字标 mocks 词典气泡（桌面悬停）
@@ -195,12 +199,12 @@ async function runDesktop(browser) {
   const statsText = await page.locator(".view-stats").innerText();
   check(statsText.includes("刷题首答正确率") && statsText.includes("已会"), "统计页缺少核心口径");
   check(!statsText.includes("模拟考累计") && !statsText.includes("翻卡自评会率"), "统计页仍残留被砍掉的统计口径");
-  await page.locator(".history-entry").click();
+  await page.locator(".rail-item").filter({ hasText: "练习记录" }).click();
   await page.locator(".view-history").waitFor();
   await shot(page, "10-history");
   check((await page.locator(".history-row").count()) >= 1, "练习记录为空");
-  await page.locator("#backBtn").click(); // 返回统计
-  await page.locator(".view-stats").waitFor();
+  await page.locator("#backBtn").click(); // 返回学科首页
+  await page.locator(".view-subjects").waitFor();
 
   // ---- 错题本：学科→试卷→章节→详情 ----
   log("错题本层级");
@@ -345,6 +349,8 @@ async function runMobile(browser) {
   await page.locator(".softbar .soft-key.is-left").click();
   await page.locator(".modal .menu-sheet").waitFor();
   await shot(page, "22-mobile-menu");
+  const menuOrder = await page.locator(".modal .menu-sheet .menu-label").allInnerTexts();
+  check(menuOrder.join("|") === "学科|错题本|统计|练习记录|反馈|设置", "手机菜单顺序应为 学科|错题本|统计|练习记录|反馈|设置，实际 " + menuOrder.join("|"));
   await page.locator(".tile-close").click();
 
   // 测试学科 → 测试卷一 → 顺序练习

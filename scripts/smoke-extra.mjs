@@ -12,7 +12,11 @@ const errors = [];
 const check = (cond, msg) => !cond && errors.push(msg);
 
 async function currentQuestion(page) {
-  const stem = (await page.locator(".q-stem").first().innerText()).trim();
+  const stem = await page.locator(".q-stem").first().evaluate((el) => {
+    const copy = el.cloneNode(true);
+    copy.querySelectorAll(".stem-type").forEach((n) => n.remove());
+    return (copy.textContent || "").trim();
+  });
   const q = byStem.get(stem);
   if (!q) throw new Error("找不到题干: " + stem.slice(0, 30));
   return q;

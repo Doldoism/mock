@@ -139,7 +139,7 @@
   -webkit-text-stroke: 2.1px var(--coral);
 }
 
-/* ---------- 通用列表行（错题本 / 统计入口 / 菜单弹窗） ---------- */
+/* ---------- 通用列表行（错题本 / 菜单弹窗） ---------- */
 
 .menu-list {
   display: flex;
@@ -1231,10 +1231,6 @@ textarea.select-input {
   background: var(--blue);
 }
 
-.history-entry {
-  margin-top: 22px;
-}
-
 /* ---------- 练习记录 ---------- */
 
 .history-list {
@@ -1530,10 +1526,6 @@ textarea.select-input {
 
   .answer-panel {
     padding: 10px 12px;
-  }
-
-  .history-entry {
-    margin-top: 16px;
   }
 
   .toast {

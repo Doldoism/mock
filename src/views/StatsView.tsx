@@ -1,7 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView } from "../types";
 import { Bar } from "../components/ui";
-import { Icon } from "../components/icons";
 import { accuracyText, countsForChapter, countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
 
 export function StatsView(props: {
@@ -9,7 +8,6 @@ export function StatsView(props: {
   catalog: CatalogView;
   initialSubjectId?: string;
   initialPaperId?: string;
-  onOpenHistory: (paperId: string) => void;
 }) {
   const { data, catalog } = props;
   const firstSubject = catalog.subjects.find((s) => s.id === props.initialSubjectId) ?? catalog.subjects[0];
@@ -123,15 +121,6 @@ export function StatsView(props: {
           })}
         </div>
       </section>
-
-      <button type="button" class="menu-row history-entry" onClick={() => props.onOpenHistory(paper.id)}>
-        <Icon name="order" class="row-ic" />
-        <span class="menu-row-main">
-          <strong class="menu-row-title">练习记录</strong>
-          <span class="menu-row-meta">{data.history.filter((h) => h.paperId === paper.id).length} 轮</span>
-        </span>
-        <Icon name="chevronRight" size={20} />
-      </button>
     </section>
   );
 }

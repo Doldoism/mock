@@ -1,5 +1,4 @@
-import type { AppData, CatalogView, SessionRecord } from "../types";
-import { Icon } from "../components/icons";
+import type { AppData, SessionRecord } from "../types";
 import { formatDuration, percent } from "../lib/logic";
 
 function modeLabel(r: SessionRecord): string {
@@ -15,14 +14,8 @@ function resultLine(r: SessionRecord): string {
   return `首答 ${percent(r.firstCorrect, r.answered)}% · 复测纠正 ${r.corrected} · 待巩固 ${r.stillWrong}`;
 }
 
-export function HistoryView(props: {
-  data: AppData;
-  catalog: CatalogView;
-  paperId?: string;
-}) {
-  const paper = props.paperId ? props.catalog.papersById.get(props.paperId) : undefined;
+export function HistoryView(props: { data: AppData }) {
   const records = props.data.history
-    .filter((r) => !props.paperId || r.paperId === props.paperId)
     .slice()
     .sort((a, b) => b.finishedAt - a.finishedAt);
   const fmtDate = (ts: number) =>
@@ -32,10 +25,10 @@ export function HistoryView(props: {
     <section class="view view-history view-anim">
       <header class="view-head">
         <div class="grow">
-          <p class="kicker">统计 · 练习记录</p>
+          <p class="kicker">练习历史 · 全部记录</p>
           <h1 class="title">练习记录</h1>
           <div class="chips">
-            <span class="chip chip-blue">{paper ? paper.title : "全部试卷"}</span>
+            <span class="chip chip-blue">全部试卷</span>
             <span class="chip chip-coral">共 {records.length} 轮</span>
           </div>
         </div>
@@ -57,7 +50,9 @@ export function HistoryView(props: {
               <div class="history-main">
                 <p class="history-title">
                   {modeLabel(r)}
-                  <span>{paper ? r.scopeLabel : `${r.paperTitle} · ${r.scopeLabel}`}</span>
+                  <span>
+                    {r.paperTitle} · {r.scopeLabel}
+                  </span>
                 </p>
                 <p class="history-result">{resultLine(r)}</p>
               </div>
