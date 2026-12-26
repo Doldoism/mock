@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { Icon } from "./icons";
+import { lyricAt, parseLrc, type LyricLine } from "../lib/lyrics";
 
 interface Track {
   title: string;
@@ -9,17 +10,12 @@ interface Track {
   cover: string;
   lrc?: string;
 }
-interface Lyric {
-  time: number;
-  original: string;
-  translation: string;
-}
 
 /** 单一 audio 挂在模块级：内部切页不会断播；刷新 / 新标签会重新开始，首次播放由用户点击触发。 */
 const audio = new Audio();
 audio.preload = "metadata";
 let tracks: Track[] = [];
-let lyrics: Lyric[] = [];
+let lyrics: LyricLine[] = [];
 let lyricKey = "";
 let booted = false;
 let showLyricGlobal = true;
@@ -27,24 +23,6 @@ let pendingSeek: number | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((fn) => fn());
 const url = (name: string) => `/music/${encodeURIComponent(name)}`;
-
-function parseLrc(text: string): Lyric[] {
-  const out: Lyric[] = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const m = /^\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)$/.exec(raw.trim());
-    if (!m) continue;
-    const line = m[3].trim();
-    if (!line) continue;
-    const time = Number(m[1]) * 60 + Number(m[2]);
-    const last = out[out.length - 1];
-    if (last && Math.abs(last.time - time) < 0.01) {
-      if (!last.translation) last.translation = line;
-    } else {
-      out.push({ time, original: line, translation: "" });
-    }
-  }
-  return out;
-}
 
 function loadTrack(index: number, autoplay = false) {
   const t = tracks[index];
@@ -107,11 +85,7 @@ function snap() {
   const track = tracks[index] ?? null;
   const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : track?.duration ?? 0;
   const current = pendingSeek ?? (Number.isFinite(audio.currentTime) ? audio.currentTime : 0);
-  let entry: Lyric | undefined = lyrics[0];
-  for (const l of lyrics) {
-    if (l.time <= current + 0.15) entry = l;
-    else break;
-  }
+  const entry = lyricAt(lyrics, current);
   return {
     track,
     index,
@@ -227,7 +201,7 @@ export function MusicPlayer(props: {
         </div>
         <div class="pr-foot">
           <div class="pr-lyric" hidden={!showLyricGlobal}>
-            <span class="pr-orig">{s.original || s.track.title}</span>
+            <span class="pr-orig">{s.original}</span>
             {s.translation ? <span class="pr-trans">{s.translation}</span> : null}
           </div>
           <button
@@ -271,7 +245,7 @@ export function MusicPlayer(props: {
             </button>
           </div>
           {showLyricGlobal ? (
-            <div class="mmc-lyric">{s.original || s.track.title}</div>
+            <div class="mmc-lyric">{s.original}</div>
           ) : null}
         </div>
       ) : null}
@@ -347,7 +321,7 @@ export function MusicPlayer(props: {
           </div>
           {showLyricGlobal ? (
             <div class="mm-lyrics">
-              <span class="mm-orig">{s.original || s.track.title}</span>
+              <span class="mm-orig">{s.original}</span>
               {s.translation ? <span class="mm-trans">{s.translation}</span> : null}
             </div>
           ) : null}

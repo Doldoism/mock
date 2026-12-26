@@ -61,7 +61,7 @@
 
 ## English overview
 
-**Doldo mocks** is a local-first, browser-only study and mock-exam site for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, plus two small demo papers (6 questions each).
+**Doldo mocks** is a local-first, browser-only multi-subject quiz and mock-exam platform for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, plus two small demo papers (6 questions each).
 
 It supports sequential practice, random practice, timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or backend: all progress stays in your browser.
 
