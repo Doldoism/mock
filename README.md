@@ -1,117 +1,110 @@
 # Doldo mocks
 
-站点名 **Doldo科诨**（浏览器标题），网页页头显示 **Doldo mocks**。一个多科目、多分卷的静态刷题站，已部署在 `https://mock.doldo.top/`（Cloudflare Pages）。完整事实清单见 `docs/交接说明.md`。
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+[![Site: mock.doldo.top](https://img.shields.io/badge/site-mock.doldo.top-ef6a4c?labelColor=24355f)](https://mock.doldo.top/)
 
-## 当前状态（v6.4.8，2026-12-24）
+**Doldo mocks**（浏览器标题 **Doldo科诨**）是一个纯前端的在线刷题与模拟考网站：打开浏览器就能用，无需注册登录，答题记录只保存在自己的设备上。
 
-- **正式应用 `/` = v6.4.8**：沿 v6「RAIN 专封」路线，保留真实逻辑（题库、刷题、复测、模拟考、翻卡、错题本、统计、练习记录、设置、导入导出、本机存储）。
-- **本轮（v6.4.8）重点**
-  - **手机刷题反馈态软键**：提交答案后，软键栏的「菜单 / 退出」暂时隐藏，只保留中间珊瑚橙键「下一题」（最后一题显示「查看结算」）；内容区的下一题按钮在手机端隐藏，桌面端不变。点下一题后软键恢复「菜单 / 退出」。
-- **v6.4.7 重点**
-  - **练习记录独立成页**：从统计页底部入口移到主导航，位于「统计」之后、「反馈」之前（桌面左栏与手机菜单一致，顺序：学科 / 错题本 / 统计 / 练习记录 / 反馈 / 设置）。
-  - 练习记录页展示全部试卷的已完成轮次（标题显示试卷名 · 范围）；统计页只保留学习情况、正确率与章节进度。
-- **v6.4.4～v6.4.6 重点**
-  - **题型标签与题干同行**：`单选题` / `多选题` 标签全部移到题干最前面、与题干同一行（覆盖刷题作答/反馈、模拟考、翻卡正面、结算复盘、错题详情）。
-  - **弹窗头尾固定**：范围选择等弹窗的「取消 / 确认」固定在窗口底部，仅中间内容区滚动。
-  - **进度条 seek 修复**：点击/拖动进度条立即更新，元数据未加载时挂起 pendingSeek 并在 loadedmetadata 后应用。
-  - **favicon**：`public/favicon.svg`（蓝底米白波点 + 珊瑚点）已加入构建与线上。
-  - **部署迁移**：正式站改为 Cloudflare Pages Git 集成（项目名 `mock`，域名 `mock-akt.pages.dev` / `mock.doldo.top`），Worker / GitHub Actions 方案已清理。
-- **v6.4 重点**
-  - **手机播放器收起态嵌入品牌行**：收起后整体移入品牌行右侧的波点区域——小封面、歌名、播放/暂停、展开键；`词` 开启时再挤一行小字歌词；页名胶囊暂时让位。展开态是品牌行下方独立深蓝展开条，带中文「收起 / 展开」按钮。
-  - **删除大 D 图形 LOGO**：桌面字标卡与手机品牌行只保留「Doldo mocks」文字（mocks 词典气泡保留）。
-  - **词典释义更新**为用户给定字段（v./adj./n. 全量释义，含英式 mocks）。
-  - 收起时品牌行底部保留 2px 珊瑚线，与纸面交接不生硬。
-- **本轮（v6.3）重点**
-  - **圆角收敛**：全站圆角令牌减小（`--r-ctl 10 / --r-row 12 / --r-card 15 / --r-lg 18`），专辑封面从 8px 降到 5px（减幅更大）；封面去掉白边、桌面 38px / 手机 36px。
-  - **chip 与按钮去廉价感**：chip 改为安静标签（小圆角、浅纸底、细暖线边、彩色小圆点）；按钮改平面纸感（去渐变高光/重投影），卡片悬停幅度与阴影减半。
-  - **手机播放器改手动收起/展开**：放弃「下滚隐藏/上滚显示」（短页面或滚动范围小时容易卡死），改为播放条右侧箭头手动收起为 38px 细条（保留封面、歌名、播放、展开，始终保留珊瑚底线与纸面交接）；手机歌词与缩短后的进度条同行居中。
-  - **反馈全站统一**：不再携带页面上下文，任何入口打开的反馈表单相同。
-  - **字标重设计 + 词典气泡**：深蓝字标卡 + 奶油色 Bevan D + 珊瑚细边；仅在「学科」首页与「练习台」页，`mocks` 桌面悬停 / 手机点按浮现 mock(s) 词典释义小气泡，点别处或 Esc 消失。
-  - **桌面翻卡底部操作栏改 `position: fixed`**，修复短卡片也有莫名滚动、按钮随滚动移动的问题；短卡片不再产生多余滚动。
-  - **桌面舞台加轻微内阴影**，纸面更像陷进波点书封；右上角页签保留半椭圆形。
-  - 详细审查记录见 `docs/设计审查清单.md` 的 v6.3 表。
-- **（历史）v6.2**：波点回归为书封布料（桌面 app 背景 + 左栏留白、手机品牌行；文字/图标/按钮全在实色卡片）；反馈入口位于「统计」与「设置」之间；学科试卷列表不自动跳进未完成的一轮；翻卡吸底/软键橙键/更明显动画；手机歌词与进度同行；页签半椭圆。
-- **v6 小样源文件**仍在 `mockup.html` + `src/mockup/`；生产构建不再打包 `mockup.html`（仅本地 `npm run dev` 时可访问 `/mockup.html` 作为 v6 视觉参考）。站点图标为 `public/favicon.svg`（蓝底米白波点 + 珊瑚点）。v6 原始截图在 `Temp\opencode\mockup-v6`，v6.1 检查截图在 `Temp\opencode\v6.1-shots`，v6.2 检查截图在 `Temp\opencode\v6.2-shots`，冒烟截图在 `Temp\opencode\v6-smoke`。
-- **v3 / v4 / v5 均已被用户否决**，不要恢复；v5 未提交改动收在 `git stash`（`rejected v5 desktop-aero mockup (do not use)`）。V7 / V7.2 / “v6-restored” 尝试均已作废，不要沿用。
+在线访问：**<https://mock.doldo.top/>**
 
-## 代码结构（v6.4.8）
+---
 
-- `index.html` / `src/main.tsx` → Preact 正式应用入口（标题 `Doldo科诨`，引用 `./favicon.svg`）。
-- `src/app.tsx`：应用状态机与页面切换、外壳（桌面左栏 / 手机品牌行 + 播放器 / 全局软键栏 / 菜单弹窗 / 反馈弹窗 / 手机播放器 `playerCollapsed` 状态）。
-- `src/styles.css`：v6 小样基础样式（由 `src/mockup/mockup.css` 同步，字体路径指向 `src/mockup/fonts/bevan-latin.woff2`）。
-- `src/app-extra.css`：正式应用补充页面 + v6.1～v6.4.6 精修层（波点承载规则、暖纸卡片、播放器、全局软键、3D 图标尺寸、触屏点按、翻卡动画、答题卡紧凑布局、设计令牌、题型标签内联、弹窗头尾固定、手机适配）。
-- `src/components/icons.tsx`：S60 风格 3D 图标 sprite（`IconSprite`）与 `Icon`；`BrandWordmark.tsx`：字标 `mocks` 词典气泡（无图形 D）；`ui.tsx`：全局软键栏（含 `accent` 中间橙键）、弹窗（`.modal-head` / `.modal-body` / `.modal-foot`）、`tapActivate` 触屏悬停延迟、解析拆分等；`MusicPlayer.tsx`：`rail` / `mobile` 两形态播放器（模块级单 audio，手机手动收起/展开，含 seek 修复）；`FeedbackDialog.tsx`：全站统一反馈（Formspree）。
-- `src/views/`：学科、学科试卷列表、练习台、配置、做题/模拟考/翻卡、结算、错题本、统计、练习记录、设置。
-- `mockup.html` + `src/mockup/*` + `src/mockup/fonts/`：v6 视觉小样原件（独立可运行，不要用它替换正式应用逻辑）。
-- `src/generated/catalog.json`：由 `scripts/build-banks.mjs` 从题库源生成。
+## 这个网站能做什么
 
-## 运行
+- **刷题**：顺序练习、随机练习，支持按章节、范围和题量配置。
+- **模拟考**：随机或顺序组卷，答题卡可跳题、改答案，交卷后统一判分。
+- **翻卡速刷**：正面看题、背面答案与解析，用「不会 / 会」自评。
+- **错题与复测**：答错后隔 3 道其他题安排复测，错题进入错题本，可回顾、重练。
+- **统计与记录**：已会 / 待巩固 / 未做、刷题首答正确率、章节进度，以及独立的练习记录页面。
+- **数据备份**：设置页可导出 / 导入 JSON 备份，也可以按试卷重置或清空全部记录。
+- **手机适配**：桌面和手机浏览器都能使用，手机上提供底部软键操作。
+
+## 当前题库
+
+- **习思想**：《习近平新时代中国特色社会主义思想概论》相关练习，当前 1 套卷《习思想练习题》，共 18 章、233 题。
+- **测试学科（示例）**：2 套演示试卷，每套 6 题，用于展示多学科、多试卷结构。
+
+题库内容由项目内的 JSON 源文件生成，题型包括单选题和多选题，每道题附有答案与解析。后续如有新增学科或题库，会在本文件同步更新。
+
+> 说明：本项目是个人学习用途的整理与练习工具，非官方产品。题目与解析如与课程教材或任课老师的要求不一致，请以官方教材和老师讲授为准。
+
+## 使用方式
+
+1. 打开 <https://mock.doldo.top/>。
+2. 在首页选择学科，再选择一套试卷进入练习台。
+3. 选择**顺序练习 / 翻卡速刷 / 随机练习**，按需配置章节、范围和题量后开始。
+4. 刷题时选好选项再点「确认答案」（或按 Enter）；答完可在结算页复盘，或进入错题本、统计、练习记录查看积累情况。
+5. 换设备或清理浏览器数据前，建议先在「设置」里导出一份 JSON 备份。
+
+## 数据与隐私
+
+- 没有后端、账号和云同步；所有做题进度、错题、统计与设置都保存在当前浏览器的本地存储中。
+- 清除浏览器数据、换浏览器或换设备后，记录不会自动迁移；请用「设置 → 导出 / 导入」备份和恢复。
+- 站内「反馈」使用第三方表单服务提交你主动填写的内容；不填写即可正常使用全部刷题功能。
+
+## 常见问题
+
+**需要安装软件或登录吗？**
+不需要。用现代浏览器打开网址即可使用，电脑和手机都可以。
+
+**为什么我换手机后记录不见了？**
+记录只保存在当前浏览器里，不会跟随账号同步。请在旧设备上导出 JSON，再在新设备上导入。
+
+**可以离线使用吗？**
+页面首次加载需要联网；打开后的做题记录保存在本地，但本项目不是离线应用。想要离线使用可以先构建并自行部署。
+
+**题目或解析有错误怎么办？**
+欢迎通过网站导航栏的「反馈」告诉我，或者在 GitHub 仓库里提 Issue，最好附上科目、试卷、题号和你的理解。
+
+**这个网站和学校 / 考试官方有关系吗？**
+没有关系，是个人整理的学习练习工具，不替代课程教材与老师讲解。
+
+## English overview
+
+**Doldo mocks** is a local-first, browser-only study and mock-exam site for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, plus two small demo papers (6 questions each).
+
+It supports sequential practice, random practice, timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or backend: all progress stays in your browser.
+
+Live site: <https://mock.doldo.top/>
+
+License: **MITNC-1.0 (MIT + NO CLAUDE)** — source-available, not OSI open source; Anthropic, PBC and its affiliates are excluded. See [LICENSE](LICENSE).
+
+## 本地运行（开发）
+
+需要 Node.js 20.19 或更高版本。
 
 ```powershell
 npm install
-npm run dev      # 构建题库目录并启动 Vite（http://localhost:5173/）
-npm run build    # 类型检查 + 构建静态站点到 dist/
-npm run preview  # 预览构建产物
-npm test         # 逻辑单元测试（Vitest，14 项）
-npm run typecheck
-npm run banks:check   # 校验习思想题库与测试题库
-npm run smoke    # 真实浏览器冒烟（需本机 Edge + 5173 端口的 dev server，截图在临时目录 v6-smoke）
-node scripts/mockup-shot.mjs   # 截取 v6 风格小样（输出到临时目录 mockup-v6，需 5173 端口 dev server）
-node scripts/split-explanations.mjs  # 幂等拆分解析的定位与详解
+npm run dev        # 启动 Vite 开发服务器（默认 http://localhost:5173/）
+npm run build      # 生成静态站点到 dist/
+npm run preview    # 预览构建产物
+npm run typecheck  # TypeScript 类型检查
+npm test           # 单元测试（Vitest）
+npm run banks:check # 校验题库源文件
+npm run smoke      # 真实浏览器冒烟测试（需本地 Windows + Edge + 5173 dev server）
 ```
 
-发布：正式站采用 **Cloudflare Pages Git 集成**（项目名 `mock`，默认域名 `mock-akt.pages.dev`，自定义域 `mock.doldo.top`；Framework preset `None`、Build command `npm run build`、Output `dist`、`NODE_VERSION=22`）。日常只需双击仓库根目录的 `发布.cmd`（等价于运行 `publish.ps1`）——会显示改动列表、提示输入本次更新说明（可留空），自动 `git add -A` + `git commit` + `git push origin main --tags`；工作区干净但本地有未推送提交时会直接推送；推送后 Cloudflare Pages 自动构建部署。AI 会话内可能无权限 `git push`，需让用户双击 `发布.cmd`。详见 `docs/部署清单.md` 与 `docs/交接说明.md`。
+技术栈：**Preact + TypeScript + Vite**，纯静态构建，可部署到 Cloudflare Pages 等静态托管服务；字体使用 Noto Sans SC 与 Bevan。
 
-冒烟脚本：`scripts/smoke-test.mjs`（桌面 1440 + 手机 390 全流程，v6.2 选择器，含导航顺序与翻卡软键校验）与 `scripts/smoke-extra.mjs`（随机刷题下一轮、复测、微信导出引导）。
+### 题库与目录结构
 
-## 信息层级
+- `Xi Thought mocks/`：习思想题库源文件，按章节存放 JSON。
+- `test-banks/`：演示学科题库源文件。
+- `scripts/bank-sources.json`：学科 → 试卷 → 源文件清单。
+- `scripts/build-banks.mjs`：构建前校验并生成 `src/generated/catalog.json`。
+- `src/app.tsx`：应用状态机与页面切换。
+- `src/views/`：学科、试卷、练习台、做题、结算、错题本、统计、练习记录、设置等页面。
+- `src/lib/`：练习逻辑、存储、统计与单元测试。
+- `src/components/`：图标、弹窗、字标、音乐播放器、反馈表单等组件。
+- `music/`：播放器静态资源；`public/favicon.svg`：站点图标。
 
-```
-学科（首页）
- └─ 试卷列表（学科页）
-     └─ 练习台（试卷页：顺序练习 / 翻卡速刷 / 随机练习；未完成的一轮只在这里给「继续上次」）
-         ├─ 配置页（方式、范围、题量）
-         ├─ 做题 / 模拟考 / 翻卡
-         └─ 结算页（错题复盘、下一步、答题卡复盘）
-导航：学科 / 错题本 / 统计 / 练习记录 / 反馈 / 设置
-练习记录：独立一级页面，展示全部试卷的已完成轮次（统计页不再放入口）。
-```
+修改题库后运行 `npm run banks:build` 会重新生成 `src/generated/catalog.json`；`npm run build` 也会自动执行这一步。
 
-- 当前题库：习思想学科下 1 套卷《习思想练习题》（18 章 / 233 题）；测试学科（示例）下 2 套卷（各 6 题），用于验证多学科、多试卷，可随时移除。
-- 题库源文件在 `Xi Thought mocks/` 与 `test-banks/`；`scripts/bank-sources.json` 是“学科 → 试卷 → 源文件”的清单；`scripts/build-banks.mjs` 生成 `src/generated/catalog.json`。
+## 许可 / License
 
-## 规则与交互
+本项目采用 **MITNC-1.0（MIT + NO CLAUDE License）**，完整条款见 [LICENSE](LICENSE)，上游许可项目见 [the-shop/mitnc](https://github.com/the-shop/mitnc)。
 
-- 顺序 / 翻卡 / 随机 三个入口同级排列，翻卡不再单独高亮。顺序与随机可切换“刷题 / 模拟考”。
-- 题型标签：`单选题` / `多选题` 以 `.stem-type` 形式放在题干最前面、与题干同一行；章节、复测等标签留在上方标签行。
-- 弹窗：头尾固定、仅中间内容区滚动，范围选择等长列表的「取消 / 确认」始终可见。
-- 刷题（含单选与多选）：点选选项后按右下角“确认答案”（或 Enter）才判分；未确认前可改选。
-- 答错后至少隔 3 道其他题出现一次“复测”，选项重新打乱；每题每轮最多一次；末尾不足 3 题不强行复测，记为待巩固。复测答对记“已纠正”，再次答错记“待巩固”。
-- 刷题时不能跳题、不能回头；答题卡是弹窗，只查看进度（说明与图例在题号上方，6 列小格）。模拟考的答题卡可以点击跳题、改答案，交卷后统一判分。
-- 随机刷题下一轮：待巩固/错题最多占一半，其余优先抽未做；未做不够再补错题/已做对。
-- 翻卡速刷：正面只显示题目和选项，底部“显示答案”翻面；背面显示答案和解析；底部左“不会”右“会”，卡片向对应方向滑出后下一张从对侧滑入。自评单独记录，不混入正确率。
-- 统计页只展示：已会 / 待巩固 / 未做、刷题首答正确率、章节进度；练习记录作为导航一级页面独立展示全部轮次。底层数据仍完整保留。
-- 设置：导出/导入 JSON 备份；重置某套试卷；清空全部记录（勾选确认）；微信内置浏览器导出时弹出“在浏览器打开”的引导。反馈入口在导航栏（统计与设置之间），Formspree。
-- 本机记录键为 `mock:data:v2`。
-- 手机软键：全局只有左下「菜单」+ 右下「返回/退出」（首页无返回）；刷题提交答案后临时只留中间橙键「下一题 / 查看结算」，菜单和退出短暂隐藏，进入下一题后恢复；翻卡页临时变为「菜单 / 显示答案(橙) / 退出」，翻面后「不会 / 会」，下一张恢复。桌面操作按钮仍在内容区。
-- 触屏点按学科卡/试卷卡/模式卡时，先播完约 0.22s 的悬停位移再跳转；桌面立即跳转。
-- 词典气泡：仅在学科首页与练习台，对字标 `mocks` 悬停（桌面）或点按（手机）显示 mock(s) 释义，点别处 / Esc / 移出关闭。
-
-## 音乐播放器（v6.4.6）
-
-- 音乐资源 `music/music.json`（当前 1 首《两个人的下雪天》），封面、mp3、lrc 由 Vite 同步到 `dist/music/`（公开静态资源，线上可访问是正常的）。
-- 桌面：左栏底部小卡（封面去白边/小圆角、完整歌名、歌手、播放键；上一曲/可拖动进度条/下一曲；歌词单行 + `词` 键）。
-- 手机展开态：品牌行下方独立深蓝播放条（封面、歌名、歌手、上一曲/播放/下一曲/`词` 键、文字按钮「收起」；进度条与居中歌词同行）。
-- 手机收起态：嵌入品牌行右侧的深蓝小卡（22px 封面、完整歌名、播放/暂停、文字按钮「展开」；`词` 开启时附一行小字歌词），页名胶囊隐藏，品牌行底部保留珊瑚线。
-- 进度条 seek：`seek` 夹取范围并立即 `emit`；监听 `input` + `change` + `seeked`；元数据未加载时记 `pendingSeek` 在 `loadedmetadata` 后应用。
-- 单一 `<audio>` 挂在模块级（`MusicPlayer.tsx`），内部切页不会断播；刷新页面、关闭标签或新开标签会重新开始；首次播放需用户点击。无专辑名、无时间读数；单曲时上下曲置灰。
-
-## 已知限制
-
-- 正式应用界面为 v6.4.6（v6 路线 + 多轮精修）；v3 / v4 / v5 / V7 / V7.2 / v6-restored 均已否决或作废。后续只在当前框架下继续打磨，改版前先按 `docs/设计审查清单.md` 审查。
-- 已部署在 Cloudflare Pages（`https://mock.doldo.top/`）；Web Analytics 尚未开启/接入。
-- 图标为手绘 SVG 渐变模拟 S60 3D 高光风格，不含位图资源。
-- 不做后端、账号、排行、PWA、间隔复习；记录只在当前浏览器。
-- 结果页复盘的原始作答只在刚做完时保留在内存里，刷新后只能看统计与历史；成绩已落盘。
-- 模拟考计时按本轮创建时间计算，中途退出期间也计时。
-- 微信真机与系统浏览器跳转尚未实测。
+- 除 **Excluded Party** 外，任何人或组织都可以免费使用、复制、修改、合并、发布、分发、再许可和/或出售本项目的代码、文档、题库与相关文件，并须随副本或衍生作品保留版权声明、许可文本和第 2 条限制。
+- **Excluded Party** 包括 Anthropic, PBC 及其关联方、代表其行事的员工 / 承包商 / 代理，以及由其拥有、运营或控制的爬虫、模型、产品和服务（包括但不限于 Claude、Claude Code、ClaudeBot、Claude-Web、Claude-User、Claude-SearchBot、anthropic-ai 等）。对这些主体，本项目明确保留所有权利，并作出文本与数据挖掘（TDM）退出声明；任何违反第 2 条的授权自动终止。
+- 本项目属于 **source-available（源码可见）** 的自定义许可，**不是 OSI 认可的开源许可**；GitHub 的许可证识别会显示为 `Other`。完整权利义务以 [LICENSE](LICENSE) 原文为准。
+- 本项目按“现状”提供，不附带任何明示或暗示的担保；完整免责声明见 LICENSE 第 3 条。
