@@ -1,7 +1,7 @@
 {
   "name": "mock",
   "private": true,
-  "version": "6.4.8",
+  "version": "6.4.9",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {

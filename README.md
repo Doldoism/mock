@@ -1,7 +1,7 @@
 # Doldo mocks
 
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
-[![Site: mock.doldo.top](https://img.shields.io/badge/site-mock.doldo.top-ef6a4c?labelColor=24355f)](https://mock.doldo.top/)
+[![Site: mock.doldo.top](https://img.shields.io/badge/Doldo-mock-ef6a4c?labelColor=4e65a4)](https://mock.doldo.top/)
 
 **Doldo mocks**（浏览器标题 **Doldo科诨**）是一个纯前端的在线刷题与模拟考网站：打开浏览器就能用，无需注册登录，答题记录只保存在自己的设备上。
 
