@@ -21,6 +21,7 @@
 
 ## 当前题库
 
+- **中药商品学**：共 2 套卷。《期末重点》包含 20 条名词解释、14 道填空题与 39 道选择知识点（选词填空、单选、多选）；《学习通选择题》包含 58 道单选题。名词解释支持三级提示与按词元得分，填空题支持多空、别名、无序匹配与词块点选。
 - **习思想**：《习近平新时代中国特色社会主义思想概论》相关练习，当前 1 套卷《习思想练习题》，共 18 章、233 题。
 - **测试学科（示例）**：2 套演示试卷，每套 6 题，用于展示多学科、多试卷结构。
 
@@ -61,9 +62,9 @@
 
 ## English overview
 
-**Doldo mocks** is a local-first, browser-only multi-subject quiz and mock-exam platform for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, plus two small demo papers (6 questions each).
+**Doldo mocks** is a local-first, browser-only multi-subject quiz and mock-exam platform for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, a Traditional Chinese Medicine Commodity Science subject with two papers (20 term definitions with graded hints, 14 fill-in-the-blank questions, 39 choice/fill-in knowledge exercises, and 58 single-choice 学习通 questions), and two small demo papers (6 questions each).
 
-It supports sequential practice, random practice, timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or backend: all progress stays in your browser.
+It supports practice (sequential or random), timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or backend: all progress stays in your browser.
 
 Live site: <https://mock.doldo.top/>
 

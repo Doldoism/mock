@@ -1,6 +1,6 @@
 import { Fragment } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { AppData, CatalogView, RoundResult, SessionSetup } from "./types";
+import type { AppData, CatalogView, PracticeKind, RoundResult, SessionSetup } from "./types";
 import { catalog, questionsInScopes } from "./lib/catalog";
 import {
   answerPractice as answerPracticeLogic,
@@ -13,6 +13,7 @@ import {
   sessionModeLabel,
   setExamAnswer as setExamAnswerLogic,
   setExamIndex as setExamIndexLogic,
+  setExamTermHint as setExamTermHintLogic,
   submitExam as submitExamLogic,
   summarizeSession,
 } from "./lib/logic";
@@ -33,13 +34,11 @@ import { StatsView } from "./views/StatsView";
 import { HistoryView } from "./views/HistoryView";
 import { SettingsView } from "./views/SettingsView";
 
-type Mode = "sequence" | "random" | "flip";
-
 type View =
   | { name: "subjects" }
   | { name: "subject"; subjectId: string }
   | { name: "paper"; paperId: string }
-  | { name: "setup"; paperId: string; mode: Mode; chapterKey?: string }
+  | { name: "setup"; paperId: string; kind: PracticeKind; chapterKey?: string }
   | { name: "session" }
   | { name: "result" }
   | { name: "wrongbook" }
@@ -59,8 +58,8 @@ function countWrong(data: AppData, scopeKeys: string[]): number {
   return n;
 }
 
-function modeTitle(mode: Mode): string {
-  return mode === "sequence" ? "顺序练习" : mode === "random" ? "随机练习" : "翻卡速刷";
+function kindTitle(kind: PracticeKind): string {
+  return kind === "practice" ? "刷题" : kind === "exam" ? "模拟考" : "翻卡速刷";
 }
 
 function navKeyFor(view: View): NavKey {
@@ -143,10 +142,10 @@ export function App() {
   }
 
   const sessionActions: SessionActions = {
-    answerPractice(selected) {
+    answerPractice(selected, hintsUsed) {
       const s = data.activeSession;
       if (!s || s.kind !== "practice") return null;
-      const res = answerPracticeLogic(catalog, data, s, selected);
+      const res = answerPracticeLogic(catalog, data, s, selected, Math.random, Date.now(), hintsUsed);
       const next = cloneData(res.data);
       next.activeSession = res.session;
       setData(next);
@@ -190,6 +189,17 @@ export function App() {
       const s = data.activeSession;
       if (!s || s.kind !== "exam") return;
       const ns = setExamAnswerLogic(s, entryId, selected);
+      const next = cloneData(data);
+      next.activeSession = ns;
+      setData(next);
+    },
+    useExamTermHint(entryId) {
+      const s = data.activeSession;
+      if (!s || s.kind !== "exam") return;
+      const entry = s.planned.find((e) => e.entryId === entryId);
+      const question = entry ? catalog.questions.get(entry.questionKey) : undefined;
+      if (!question) return;
+      const ns = setExamTermHintLogic(s, entryId, question);
       const next = cloneData(data);
       next.activeSession = ns;
       setData(next);
@@ -393,7 +403,7 @@ export function App() {
       }
       case "setup": {
         const paper = catalog.papersById.get(view.paperId);
-        return [{ label: "练习台" }, { label: paper?.title ?? "试卷" }, { label: modeTitle(view.mode), bold: true }];
+        return [{ label: "练习台" }, { label: paper?.title ?? "试卷" }, { label: kindTitle(view.kind), bold: true }];
       }
       case "session": {
         const s = data.activeSession;
@@ -429,7 +439,7 @@ export function App() {
       case "paper":
         return "练习台";
       case "setup":
-        return modeTitle(view.mode);
+        return kindTitle(view.kind);
       case "session": {
         const s = data.activeSession;
         if (!s) return "练习";
@@ -533,7 +543,7 @@ export function App() {
           <PaperView
             paper={paper}
             data={data}
-            onOpenSetup={(mode) => go({ name: "setup", paperId: paper.id, mode })}
+            onOpenSetup={(kind) => go({ name: "setup", paperId: paper.id, kind })}
             onResume={() => setView({ name: "session" })}
           />
         );
@@ -543,8 +553,8 @@ export function App() {
         if (!paper) return null;
         return (
           <SetupView
-            key={`${paper.id}-${view.mode}-${view.chapterKey ?? ""}`}
-            mode={view.mode}
+            key={`${paper.id}-${view.kind}-${view.chapterKey ?? ""}`}
+            kind={view.kind}
             paper={paper}
             initialChapterKey={view.chapterKey}
             onStart={startSession}

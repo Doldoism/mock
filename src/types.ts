@@ -1,22 +1,55 @@
-export type QuestionType = "single" | "multiple";
+export type QuestionType = "single" | "multiple" | "cloze" | "term";
 
 export interface RawOption {
   id: string;
   text: string;
 }
 
-export interface RawQuestion {
+export interface RawClozeBlank {
+  id: string;
+  answers: string[];
+}
+
+export interface RawToken {
+  text: string;
+  level: 0 | 1 | 2;
+  aliases?: string[];
+}
+
+interface BaseQuestionData {
   id: string;
   sourceNo: string;
   type: QuestionType;
   chapter: string;
   stem: string;
+  explanation?: string;
+  tags?: string[];
+}
+
+export interface ChoiceQuestionData extends BaseQuestionData {
+  type: "single" | "multiple";
   options: RawOption[];
   answer: string[];
   explanation: string;
   shuffle: boolean;
-  tags?: string[];
 }
+
+export interface ClozeQuestionData extends BaseQuestionData {
+  type: "cloze";
+  blanks: RawClozeBlank[];
+  unordered?: boolean;
+  randomHide?: number;
+  /** 词块候选池（点选填空）；缺省时仍为打字填空 */
+  wordBank?: string[];
+}
+
+export interface TermQuestionData extends BaseQuestionData {
+  type: "term";
+  answer: string;
+  tokens: RawToken[];
+}
+
+export type RawQuestion = ChoiceQuestionData | ClozeQuestionData | TermQuestionData;
 
 export interface RawChapterData {
   id: string;
@@ -43,7 +76,7 @@ export interface RawCatalog {
   subjects: RawSubjectData[];
 }
 
-export interface Question extends RawQuestion {
+interface QuestionLocation {
   key: string;
   paperId: string;
   paperTitle: string;
@@ -54,6 +87,11 @@ export interface Question extends RawQuestion {
   chapterTitle: string;
   order: number;
 }
+
+export type Question = RawQuestion & QuestionLocation;
+export type ChoiceQuestion = ChoiceQuestionData & QuestionLocation;
+export type ClozeQuestion = ClozeQuestionData & QuestionLocation;
+export type TermQuestion = TermQuestionData & QuestionLocation;
 
 export interface Chapter {
   key: string;
@@ -131,6 +169,8 @@ export interface BaseEntry {
   optionOrder: string[];
   isRetry: boolean;
   retryOf?: string;
+  /** cloze：本次实际要求填写的空位 id（按 blanks 原顺序）；randomHide 时是随机隐藏的子集 */
+  hiddenBlankIds?: string[];
 }
 
 export interface DoneRecord {
@@ -143,6 +183,15 @@ export interface DoneRecord {
   correct: boolean;
   rating?: Rating;
   answeredAt: number;
+  answered?: boolean;
+  hintsUsed?: number;
+  score?: number;
+  hiddenBlankIds?: string[];
+}
+
+export interface TermHintState {
+  count: number;
+  revealed: number[];
 }
 
 export interface ActiveSession {
@@ -167,6 +216,8 @@ export interface ActiveSession {
   /** exam */
   currentIndex?: number;
   answers?: Record<string, string[]>;
+  /** exam：名词解释的提示使用情况 */
+  termHints?: Record<string, TermHintState>;
   /** flip：当前卡是否已翻开 */
   phase?: "ask" | "answer";
 }

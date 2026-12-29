@@ -1,0 +1,676 @@
+{
+  "schemaVersion": 1,
+  "paperId": "zhongyao-shangpin-choices",
+  "subject": "中药商品学",
+  "title": "中药商品学期末重点 · 选择知识点",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q001",
+      "sourceNo": "1",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "天麻冬季至翌年前采收者习称“{{b1}}”，春季刚出芽时采收者习称“{{b2}}”",
+      "blanks": [
+        { "id": "b1", "answers": ["冬麻"] },
+        { "id": "b2", "answers": ["春麻"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["冬麻", "春麻", "秋麻", "夏麻", "早麻", "晚麻"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q002",
+      "sourceNo": "2",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "天麻一端有残留的红棕色顶芽，习称“{{b1}}”或“{{b2}}”",
+      "blanks": [
+        { "id": "b1", "answers": ["鹦哥嘴"] },
+        { "id": "b2", "answers": ["红小辫"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["鹦哥嘴", "红小辫", "蚯蚓头", "狮子头", "芦头", "雁脖芦"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q003",
+      "sourceNo": "3",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "GAP：《{{b1}}{{b2}}{{b3}}》",
+      "blanks": [
+        { "id": "b1", "answers": ["中药材"] },
+        { "id": "b2", "answers": ["生产"] },
+        { "id": "b3", "answers": ["质量管理规范"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["中药材", "药品", "医疗机构", "生产", "经营", "临床", "质量管理规范", "检验管理规范"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q004",
+      "sourceNo": "4",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "蛤蟆油来源：{{b1}}动物{{b2}}{{b3}}的干燥{{b4}}",
+      "blanks": [
+        { "id": "b1", "answers": ["蛙科"] },
+        { "id": "b2", "answers": ["中国林蛙"] },
+        { "id": "b3", "answers": ["雌蛙"] },
+        { "id": "b4", "answers": ["输卵管"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["蛙科", "蟾蜍科", "中国林蛙", "黑斑蛙", "雌蛙", "雄蛙", "输卵管", "卵块"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q005",
+      "sourceNo": "5",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "厚朴气香，味{{b1}}、{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["辛辣"] },
+        { "id": "b2", "answers": ["微苦"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["辛辣", "微苦", "淡", "甘", "酸涩", "咸"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q006",
+      "sourceNo": "6",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "南药是指{{b1}}以南，{{b2}}以北地区（湘、赣、闽、台等地）所产的道地药材",
+      "blanks": [
+        { "id": "b1", "answers": ["长江"] },
+        { "id": "b2", "answers": ["南岭"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["长江", "黄河", "南岭", "秦岭", "淮河", "大兴安岭"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q007",
+      "sourceNo": "7",
+      "type": "multiple",
+      "chapter": "选择知识点",
+      "stem": "下列属于“南药”代表道地药材的有",
+      "options": [
+        { "id": "a", "text": "泽泻" },
+        { "id": "b", "text": "枳壳" },
+        { "id": "c", "text": "僵蚕" },
+        { "id": "d", "text": "莲子" },
+        { "id": "e", "text": "川芎" },
+        { "id": "f", "text": "木香" }
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "南药代表：百部、白前、威灵仙、徐长卿、泽泻、蛇床子、枳实、枳壳、莲子、紫苏、车前、香薷、僵蚕、雄黄等（川芎属川药，木香属云药）。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q008",
+      "sourceNo": "8",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "茯苓来源：{{b1}}{{b2}}茯苓的干燥{{b3}}",
+      "blanks": [
+        { "id": "b1", "answers": ["多孔菌科"] },
+        { "id": "b2", "answers": ["真菌"] },
+        { "id": "b3", "answers": ["菌核"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["多孔菌科", "伞形科", "五加科", "真菌", "植物", "菌核", "根茎", "子实体"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q009",
+      "sourceNo": "9",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "中药商品分类目的：便于中药商品的识别、研究、{{b1}}、{{b2}}，利于合理开发利用，保障中药商品质量",
+      "blanks": [
+        { "id": "b1", "answers": ["保管养护"] },
+        { "id": "b2", "answers": ["购销管理"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["保管养护", "购销管理", "炮制加工", "临床配伍", "处方调剂", "产地加工"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q010",
+      "sourceNo": "10",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "黄芩的商品规格：{{b1}}、{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["条芩"] },
+        { "id": "b2", "answers": ["枯碎芩"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["条芩", "枯碎芩", "大贝", "珠贝", "板桂", "桂心"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q011",
+      "sourceNo": "11",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "西洋参来源：{{b1}}植物西洋参的干燥{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["五加科"] },
+        { "id": "b2", "answers": ["根"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["五加科", "伞形科", "桔梗科", "根", "根茎", "块根", "全草"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q012",
+      "sourceNo": "12",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "浙贝母的商品规格：{{b1}}、{{b2}}、{{b3}}",
+      "blanks": [
+        { "id": "b1", "answers": ["大贝（元宝贝）", "大贝", "元宝贝"] },
+        { "id": "b2", "answers": ["珠贝"] },
+        { "id": "b3", "answers": ["浙贝片"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["大贝（元宝贝）", "珠贝", "浙贝片", "松贝", "青贝", "炉贝", "条芩"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q013",
+      "sourceNo": "13",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "发汗目的：鲜药材在{{b1}}环境堆放，促使内部水分外溢，变色、{{b2}}，便于干燥；同时利于气味形成，{{b3}}刺激性",
+      "blanks": [
+        { "id": "b1", "answers": ["密闭"] },
+        { "id": "b2", "answers": ["变软"] },
+        { "id": "b3", "answers": ["减少"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["密闭", "通风", "阴凉", "变软", "变硬", "减少", "增加"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q014",
+      "sourceNo": "14",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "北沙参来源：{{b1}}植物{{b2}}的干燥{{b3}}",
+      "blanks": [
+        { "id": "b1", "answers": ["伞形科"] },
+        { "id": "b2", "answers": ["珊瑚菜"] },
+        { "id": "b3", "answers": ["根"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["伞形科", "桔梗科", "五加科", "珊瑚菜", "轮叶沙参", "北沙参", "根", "根茎"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q015",
+      "sourceNo": "15",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "丹参颜色：{{b1}}或{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["棕红色"] },
+        { "id": "b2", "answers": ["暗棕红色"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["棕红色", "暗棕红色", "灰黄色", "灰棕色", "黄红色", "浅棕黄色"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q016",
+      "sourceNo": "16",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "药材等级划分主要依据大小、重量、色泽、质地、断面、气味、杂质、虫蛀霉变情况等，结合{{b1}}、{{b2}}进行划分",
+      "blanks": [
+        { "id": "b1", "answers": ["传统规格"] },
+        { "id": "b2", "answers": ["商品性状"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["传统规格", "商品性状", "市场价格", "产地远近", "炮制方法", "采收季节"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q017",
+      "sourceNo": "17",
+      "type": "multiple",
+      "chapter": "选择知识点",
+      "stem": "下列属于中药材等级划分主要依据的有",
+      "options": [
+        { "id": "a", "text": "大小、重量" },
+        { "id": "b", "text": "色泽、质地" },
+        { "id": "c", "text": "断面、气味" },
+        { "id": "d", "text": "杂质、虫蛀霉变情况" },
+        { "id": "e", "text": "市场售价" },
+        { "id": "f", "text": "包装成本" }
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "主要依据大小、重量、色泽、质地、断面、气味、杂质、虫蛀霉变情况等，结合传统规格、商品性状划分。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q018",
+      "sourceNo": "18",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "川药是指{{b1}}、{{b2}}所产的道地药材",
+      "blanks": [
+        { "id": "b1", "answers": ["四川"] },
+        { "id": "b2", "answers": ["重庆"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["四川", "重庆", "云南", "贵州", "湖南", "河南"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q019",
+      "sourceNo": "19",
+      "type": "multiple",
+      "chapter": "选择知识点",
+      "stem": "下列属于“川药”代表道地药材的有",
+      "options": [
+        { "id": "a", "text": "黄连" },
+        { "id": "b", "text": "川芎" },
+        { "id": "c", "text": "川贝母" },
+        { "id": "d", "text": "附子" },
+        { "id": "e", "text": "木香" },
+        { "id": "f", "text": "怀山药" }
+      ],
+      "answer": ["a", "b", "c", "d"],
+      "explanation": "川药代表：黄连、川芎、川贝母、附子、川牛膝等（木香属云药，怀山药属怀药）。",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q020",
+      "sourceNo": "20",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "赭石的习称：一面有圆形乳头状的“{{b1}}”，另一面与突起的相对应处有同样大小的{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["钉头"] },
+        { "id": "b2", "answers": ["凹窝"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["钉头", "凹窝", "麻纹", "疣状突起", "圆状点", "疙瘩丁"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q021",
+      "sourceNo": "21",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "地黄品质要求：鲜地黄以{{b1}}、色{{b2}}为佳",
+      "blanks": [
+        { "id": "b1", "answers": ["粗壮"] },
+        { "id": "b2", "answers": ["红黄"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["粗壮", "细长", "块大", "红黄", "乌黑", "浅黄"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q022",
+      "sourceNo": "22",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "地黄品质要求：生地黄以{{b1}}、体重、断面{{b2}}有光泽为佳",
+      "blanks": [
+        { "id": "b1", "answers": ["块大"] },
+        { "id": "b2", "answers": ["乌黑"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["块大", "粗壮", "乌黑", "红黄", "黄白", "干瘪"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q023",
+      "sourceNo": "23",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "地黄品质要求：熟地黄以{{b1}}、味{{b2}}为佳",
+      "blanks": [
+        { "id": "b1", "answers": ["乌黑油润"] },
+        { "id": "b2", "answers": ["甜"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["乌黑油润", "红黄光亮", "灰黑干燥", "甜", "苦", "辛辣"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q024",
+      "sourceNo": "24",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "具有“金井玉栏”特征的常见中药有{{b1}}、{{b2}}、{{b3}}",
+      "blanks": [
+        { "id": "b1", "answers": ["黄芪"] },
+        { "id": "b2", "answers": ["板蓝根"] },
+        { "id": "b3", "answers": ["桔梗"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["黄芪", "板蓝根", "桔梗", "防风", "党参", "白芷"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q025",
+      "sourceNo": "25",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "“金井玉栏”是指药材横切面皮部呈{{b1}}，木部呈{{b2}}，二者相间分明",
+      "blanks": [
+        { "id": "b1", "answers": ["黄白色"] },
+        { "id": "b2", "answers": ["淡黄色"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["黄白色", "淡黄色", "类白色", "黄红色", "棕红色", "灰棕色"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q026",
+      "sourceNo": "26",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "白术表面颜色：{{b1}}或{{b2}}",
+      "blanks": [
+        { "id": "b1", "answers": ["灰黄色"] },
+        { "id": "b2", "answers": ["灰棕色"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["灰黄色", "灰棕色", "棕红色", "暗棕红色", "黄红色", "类白色"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q027",
+      "sourceNo": "27",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "我国也是世界上最早由国家颁布、具有{{b1}}性质的本草是{{b2}}的《{{b3}}》",
+      "blanks": [
+        { "id": "b1", "answers": ["国家药典"] },
+        { "id": "b2", "answers": ["唐代"] },
+        { "id": "b3", "answers": ["新修本草"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["国家药典", "地方药志", "唐代", "汉代", "明代", "新修本草", "神农本草经", "本草纲目"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q028",
+      "sourceNo": "28",
+      "type": "single",
+      "chapter": "选择知识点",
+      "stem": "《新修本草》又称",
+      "options": [
+        { "id": "a", "text": "《唐本草》" },
+        { "id": "b", "text": "《本草经集注》" },
+        { "id": "c", "text": "《证类本草》" },
+        { "id": "d", "text": "《本草纲目》" }
+      ],
+      "answer": ["a"],
+      "explanation": "",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q029",
+      "sourceNo": "29",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "野山参与园参的主要区别：野山参是{{b1}}的，园参是{{b2}}的",
+      "blanks": [
+        { "id": "b1", "answers": ["野生"] },
+        { "id": "b2", "answers": ["栽培"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["野生", "栽培", "蒸制", "生晒", "糖渍", "烘干"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q030",
+      "sourceNo": "30",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "杜仲的特点：质{{b1}}，易折断，断面有细密、{{b2}}、富弹性的{{b3}}相连",
+      "blanks": [
+        { "id": "b1", "answers": ["脆"] },
+        { "id": "b2", "answers": ["银白色"] },
+        { "id": "b3", "answers": ["橡胶丝"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["脆", "坚硬", "韧", "银白色", "黄白色", "棕红色", "橡胶丝", "纤维束"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q031",
+      "sourceNo": "31",
+      "type": "single",
+      "chapter": "选择知识点",
+      "stem": "西红花的药用部位是",
+      "options": [
+        { "id": "a", "text": "柱头" },
+        { "id": "b", "text": "花蕾" },
+        { "id": "c", "text": "雄蕊" },
+        { "id": "d", "text": "全花" }
+      ],
+      "answer": ["a"],
+      "explanation": "",
+      "shuffle": true,
+      "tags": []
+    },
+    {
+      "id": "q032",
+      "sourceNo": "32",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "中药商品编码的作用：便于中药商品分类识别、{{b1}}、统计管理，利于仓储、购销、{{b2}}，实现{{b3}}",
+      "blanks": [
+        { "id": "b1", "answers": ["信息采集"] },
+        { "id": "b2", "answers": ["流通追溯"] },
+        { "id": "b3", "answers": ["信息化管理"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["信息采集", "流通追溯", "信息化管理", "性状鉴别", "质量检验", "传统经验管理", "产地加工", "药效评价"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q033",
+      "sourceNo": "33",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "肉桂的商品规格：{{b1}}、{{b2}}、{{b3}}、{{b4}}、{{b5}}、{{b6}}",
+      "blanks": [
+        { "id": "b1", "answers": ["企边桂"] },
+        { "id": "b2", "answers": ["板桂"] },
+        { "id": "b3", "answers": ["桂通（官桂）", "桂通", "官桂"] },
+        { "id": "b4", "answers": ["桂心"] },
+        { "id": "b5", "answers": ["桂碎"] },
+        { "id": "b6", "answers": ["进口肉桂"] }
+      ],
+      "unordered": true,
+      "randomHide": 3,
+      "wordBank": ["企边桂", "板桂", "桂通（官桂）", "桂心", "桂碎", "进口肉桂", "条芩", "枯碎芩", "浙贝片"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q034",
+      "sourceNo": "34",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "铁皮石斛边加热边扭成{{b1}}或{{b2}}烘干",
+      "blanks": [
+        { "id": "b1", "answers": ["螺旋形"] },
+        { "id": "b2", "answers": ["弹簧状"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "wordBank": ["螺旋形", "弹簧状", "圆球形", "颗粒状", "新月形", "厚片"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q035",
+      "sourceNo": "35",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "铁皮石斛边加热边扭成螺旋形或弹簧状烘干，习称“{{b1}}”",
+      "blanks": [
+        { "id": "b1", "answers": ["铁皮枫斗", "耳环石斛"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["铁皮枫斗", "铁皮鲜条", "铁皮石斛花", "铁皮粉", "高粱碴"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q036",
+      "sourceNo": "36",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "木香属于“{{b1}}”，为产于{{b2}}的道地药材",
+      "blanks": [
+        { "id": "b1", "answers": ["云药"] },
+        { "id": "b2", "answers": ["云南"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["云药", "川药", "南药", "怀药", "云南", "四川", "河南", "湖南"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q037",
+      "sourceNo": "37",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "蛤蚧（大壁虎）尾巴特点：尾长{{b1}}，细实，有{{b2}}个{{b3}}环带",
+      "blanks": [
+        { "id": "b1", "answers": ["6～12 cm", "6-12cm", "6~12cm"] },
+        { "id": "b2", "answers": ["6～7", "6-7", "6~7"] },
+        { "id": "b3", "answers": ["银灰色"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["6～12 cm", "3～6 cm", "12～20 cm", "6～7", "3～4", "10～12", "银灰色", "棕褐色", "黄白色"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q038",
+      "sourceNo": "38",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "蛤蚧（大壁虎）的再生尾{{b1}}，环带{{b2}}，以尾{{b3}}为佳",
+      "blanks": [
+        { "id": "b1", "answers": ["较短"] },
+        { "id": "b2", "answers": ["不明显"] },
+        { "id": "b3", "answers": ["完整"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["较短", "较长", "不明显", "明显", "完整", "断缺"],
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q039",
+      "sourceNo": "39",
+      "type": "cloze",
+      "chapter": "选择知识点",
+      "stem": "中药商品流通顺序：{{b1}}→{{b2}}→{{b3}}→{{b4}}",
+      "blanks": [
+        { "id": "b1", "answers": ["采购"] },
+        { "id": "b2", "answers": ["运输"] },
+        { "id": "b3", "answers": ["储存", "存储", "贮存"] },
+        { "id": "b4", "answers": ["销售"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "wordBank": ["销售", "储存", "采购", "运输"],
+      "explanation": "",
+      "tags": []
+    }
+  ],
+  "issues": [
+    {
+      "questionId": "q024",
+      "sourceNo": "24",
+      "type": "uncertain_content",
+      "detail": "原第 18 条原文为缩略口诀「金井玉栏：黄芪、板蓝根、桔梗豆腥淡，皮黄木黄裂隙宽」，已按常见考核点拆分为 q024（代表药材）和 q025（皮部/木部颜色）；请与教材原文核对。"
+    },
+    {
+      "questionId": "q025",
+      "sourceNo": "25",
+      "type": "uncertain_content",
+      "detail": "原第 18 条缩略写作「皮黄木黄裂隙宽」，q025 按通行教材规范表述改写为「皮部呈黄白色，木部呈淡黄色」；如课程讲义有特定写法请再确认。"
+    }
+  ]
+}

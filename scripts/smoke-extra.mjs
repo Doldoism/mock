@@ -45,12 +45,13 @@ try {
   page.on("dialog", (d) => d.accept());
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.locator(".view-subjects").waitFor();
-  await page.locator(".subject-card").nth(1).click();
+  await page.locator(".subject-card").nth(2).click();
   await page.locator(".view-subject").waitFor();
   await page.locator(".subject-card").first().click();
   await page.locator(".view-paper").waitFor();
-  await page.locator(".mode-card").filter({ hasText: "随机练习" }).click();
+  await page.locator(".mode-card").filter({ hasText: "刷题" }).click();
   await page.locator(".view-setup").waitFor();
+  await page.locator(".setting-block .seg-control button").filter({ hasText: "随机" }).click();
   // 选“全部”题量（6 题）
   await page.locator(".seg-control").filter({ hasText: "全部" }).getByRole("button", { name: "全部", exact: true }).click();
   await page.locator(".q-actions .btn-primary").click();

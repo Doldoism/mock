@@ -1,13 +1,17 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView, Paper, Question } from "../types";
 import { Dialog, optionLetter, splitExplain, typeLabel } from "../components/ui";
+import { ClozeAnswerList, ClozePrompt, TermTokens, plainStem } from "../components/QuestionBlocks";
 import { Icon } from "../components/icons";
 import { getQuestionState } from "../lib/logic";
+import { evaluateTerm, isChoice, isCloze, isTerm } from "../lib/questions";
 
 function WrongQuestionDialog(props: { question: Question; status: string; onClose: () => void }) {
   const q = props.question;
-  const map = new Map(q.options.map((o) => [o.id, o.text]));
   const { lead, detail } = splitExplain(q.explanation);
+  const choice = isChoice(q) ? q : null;
+  const map = choice ? new Map(choice.options.map((o) => [o.id, o.text])) : new Map<string, string>();
+  const termEval = isTerm(q) ? evaluateTerm(q, "", 0) : null;
   return (
     <Dialog title={`错题 · ${q.sourceNo ? `原题 ${q.sourceNo}` : "详情"}`} onClose={props.onClose}>
       <div class="review-dialog">
@@ -15,44 +19,70 @@ function WrongQuestionDialog(props: { question: Question; status: string; onClos
           <span class="chip chip-coral">{q.chapterTitle}</span>
           <span class="chip chip-coral">{props.status}</span>
         </div>
-        <h3 class="review-stem">
-          <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
-          {q.stem}
-        </h3>
-        <div class="options">
-          {q.options.map((o, idx) => {
-            const ok = q.answer.includes(o.id);
-            return (
-              <div key={o.id} class={`opt ${ok ? "is-correct" : "is-dim"}`}>
-                <span class="opt-badge">{optionLetter(idx)}</span>
-                <span class="opt-text">{map.get(o.id)}</span>
-                {ok ? (
-                  <span class="opt-mark is-ok">
-                    <Icon name="tick" />
-                  </span>
-                ) : null}
+        {choice ? (
+          <>
+            <h3 class="review-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
+              {q.stem}
+            </h3>
+            <div class="options">
+              {choice.options.map((o, idx) => {
+                const ok = choice.answer.includes(o.id);
+                return (
+                  <div key={o.id} class={`opt ${ok ? "is-correct" : "is-dim"}`}>
+                    <span class="opt-badge">{optionLetter(idx)}</span>
+                    <span class="opt-text">{map.get(o.id)}</span>
+                    {ok ? (
+                      <span class="opt-mark is-ok">
+                        <Icon name="tick" />
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            <div class="answer-panel">
+              <p>
+                <span>正确答案</span>
+                <strong>
+                  {choice.answer
+                    .map((id) => `${optionLetter(choice.options.findIndex((o) => o.id === id))}. ${map.get(id) ?? id}`)
+                    .join("；")}
+                </strong>
+              </p>
+            </div>
+          </>
+        ) : isCloze(q) ? (
+          <>
+            <h3 class="review-stem cloze-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
+              <ClozePrompt question={q} mode="blank" />
+            </h3>
+            <ClozeAnswerList question={q} />
+          </>
+        ) : isTerm(q) ? (
+          <>
+            <h3 class="review-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(q.type)}</span>
+              {q.stem}
+            </h3>
+            <div class="term-answer-card">
+              <div class="term-answer-head">
+                <h4>标准答案</h4>
               </div>
-            );
-          })}
-        </div>
-        <div class="answer-panel">
-          <p>
-            <span>正确答案</span>
-            <strong>
-              {q.answer
-                .map((id) => `${optionLetter(q.options.findIndex((o) => o.id === id))}. ${map.get(id) ?? id}`)
-                .join("；")}
-            </strong>
-          </p>
-        </div>
-        <div class="explain">
-          <div class="explain-head">
-            <h4>解析</h4>
+              <TermTokens question={q} mode="levels" />
+            </div>
+          </>
+        ) : null}
+        {lead || detail ? (
+          <div class="explain">
+            <div class="explain-head">
+              <h4>解析</h4>
+            </div>
+            {lead ? <div class="explain-lead">{lead}</div> : null}
+            {detail ? <div class="explain-detail">{detail}</div> : null}
           </div>
-          {lead ? <div class="explain-lead">{lead}</div> : null}
-          {detail ? <div class="explain-detail">{detail}</div> : null}
-          {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
-        </div>
+        ) : null}
       </div>
     </Dialog>
   );
@@ -185,7 +215,7 @@ export function WrongPaperView(props: {
                             {q.sourceNo ? String(q.sourceNo).padStart(2, "0") : "·"}
                           </span>
                           <span class="compact-main">
-                            <strong>{q.stem}</strong>
+                            <strong>{plainStem(q)}</strong>
                             <span>
                               {typeLabel(q.type)} · {status}
                             </span>

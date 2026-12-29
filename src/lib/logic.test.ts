@@ -15,6 +15,7 @@ import {
   summarizeSession,
 } from "./logic";
 import { emptyData, normalizeData } from "./storage";
+import { isChoice, isCloze } from "./questions";
 import type { CatalogView, Chapter, Paper, Question, RawQuestion, SessionSetup, Subject } from "../types";
 
 function q(id: string, opts = ["甲", "乙", "丙", "丁"], answer = ["o1"], shuffle = true): Question {
@@ -85,25 +86,46 @@ const setup: SessionSetup = {
 const rng = () => 0.42;
 
 describe("题库目录", () => {
-  it("聚合成 2 个学科：习思想 1 套卷 18 章 233 题，测试学科 2 套卷 12 题", () => {
-    expect(catalog.subjects.length).toBe(2);
-    const xs = catalog.subjects[0];
+  it("聚合成 3 个学科：中药商品学在前（2 套卷 4 章 131 题），习思想 1 套卷 18 章 233 题，测试学科 2 套卷 12 题", () => {
+    expect(catalog.subjects.length).toBe(3);
+    const zy = catalog.subjects[0];
+    expect(zy.name).toBe("中药商品学");
+    expect(zy.papers.length).toBe(2);
+    expect(zy.papers[0].title).toBe("期末重点");
+    expect(zy.papers[0].chapters.length).toBe(3);
+    expect(zy.papers[0].questions.length).toBe(73);
+    expect(zy.papers[1].title).toBe("学习通选择题");
+    expect(zy.papers[1].chapters.length).toBe(1);
+    expect(zy.papers[1].questions.length).toBe(58);
+    expect(zy.questions.length).toBe(131);
+    const xs = catalog.subjects[1];
     expect(xs.papers.length).toBe(1);
     expect(xs.papers[0].title).toBe("习思想练习题");
     expect(xs.papers[0].chapters.length).toBe(18);
     expect(xs.questions.length).toBe(233);
-    const demo = catalog.subjects[1];
+    const demo = catalog.subjects[2];
     expect(demo.papers.length).toBe(2);
     expect(demo.questions.length).toBe(12);
-    expect(catalog.questions.size).toBe(245);
-    expect(questionsInScopes([catalog.chapters[0].key]).length).toBe(15);
+    expect(catalog.questions.size).toBe(376);
+    expect(questionsInScopes([catalog.chapters[0].key]).length).toBe(20);
   });
 
-  it("真实题库的答案都能在选项中命中，选项 id 唯一", () => {
+  it("真实题库的选择题答案都能在选项中命中，选项 id 唯一", () => {
     for (const qq of catalog.questions.values()) {
+      if (!isChoice(qq)) continue;
       const ids = qq.options.map((o) => o.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const a of qq.answer) expect(ids).toContain(a);
+    }
+  });
+
+  it("选词填空的 wordBank 含每空标准答案且词块不重复", () => {
+    const norm = (s: string) => s.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    for (const qq of catalog.questions.values()) {
+      if (!isCloze(qq) || !qq.wordBank) continue;
+      const pool = qq.wordBank.map(norm);
+      expect(new Set(pool).size).toBe(pool.length);
+      for (const b of qq.blanks) expect(pool).toContain(norm(b.answers[0]));
     }
   });
 });

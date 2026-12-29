@@ -15,6 +15,17 @@ import type {
 } from "../types";
 import { questionsInScopes } from "./catalog";
 import { shuffle, uid, type Rng } from "./random";
+import {
+  allBlankIds,
+  chooseHiddenBlankIds,
+  evaluateCloze,
+  evaluateTerm,
+  isChoice,
+  isCloze,
+  isQuestionAnswered,
+  isTerm,
+  nextTermHint,
+} from "./questions";
 
 export const RETRY_GAP = 3;
 export const DEFAULT_COUNT = 20;
@@ -110,8 +121,10 @@ function applyFlipInPlace(data: AppData, key: string, rating: Rating, now: numbe
   }
 }
 
-export function grade(question: Question, selected: readonly string[]): boolean {
-  if (selected.length === 0) return false;
+export function grade(question: Question, selected: readonly string[], hiddenBlankIds?: readonly string[]): boolean {
+  if (isTerm(question)) return evaluateTerm(question, selected[0] ?? "", 0).correct;
+  if (isCloze(question)) return evaluateCloze(question, selected, hiddenBlankIds).correct;
+  if (!isChoice(question) || selected.length === 0) return false;
   const picked = new Set(selected);
   if (picked.size !== selected.length) return false;
   const answer = new Set(question.answer);
@@ -121,8 +134,18 @@ export function grade(question: Question, selected: readonly string[]): boolean 
 }
 
 export function optionOrderFor(question: Question, rng: Rng = Math.random): string[] {
+  if (!isChoice(question)) return [];
   const ids = question.options.map((o) => o.id);
   return question.shuffle === false ? ids : shuffle(ids, rng);
+}
+
+function hiddenIdsFor(question: Question, rng: Rng): string[] | undefined {
+  return isCloze(question) ? chooseHiddenBlankIds(question, rng) : undefined;
+}
+
+function blankIdsOfEntry(question: Question, entry: BaseEntry): string[] | undefined {
+  if (!isCloze(question)) return undefined;
+  return entry.hiddenBlankIds?.length ? entry.hiddenBlankIds : allBlankIds(question);
 }
 
 /** 随机刷题 / 翻卡速刷的优先抽样：错题类最多占一半；未做优先补位；未做耗尽后错题优先。 */
@@ -195,10 +218,12 @@ export function createSession(
       }),
       rng,
     );
+  } else if (setup.kind === "exam") {
+    const ordered = setup.ordering === "sequential" ? scopeQuestions.slice() : shuffle(scopeQuestions, rng);
+    if (setup.countSetting === "all" || setup.countSetting >= ordered.length) pool = ordered;
+    else pool = ordered.slice(0, Math.max(0, setup.countSetting));
   } else if (setup.ordering === "sequential") {
     pool = scopeQuestions.slice();
-  } else if (setup.kind === "exam") {
-    pool = sampleExamPool(scopeQuestions, setup.countSetting, rng);
   } else if (setup.kind === "flip") {
     pool = samplePriorityPool(scopeQuestions, setup.countSetting, data, "flip", rng);
   } else {
@@ -207,12 +232,16 @@ export function createSession(
 
   if (pool.length === 0) return null;
 
-  const planned: BaseEntry[] = pool.map((q, i) => ({
-    entryId: `e${i + 1}`,
-    questionKey: q.key,
-    optionOrder: optionOrderFor(q, rng),
-    isRetry: false,
-  }));
+  const planned: BaseEntry[] = pool.map((q, i) => {
+    const hidden = hiddenIdsFor(q, rng);
+    return {
+      entryId: `e${i + 1}`,
+      questionKey: q.key,
+      optionOrder: optionOrderFor(q, rng),
+      isRetry: false,
+      ...(hidden ? { hiddenBlankIds: hidden } : {}),
+    };
+  });
 
   const base = {
     id: uid("s", now, rng),
@@ -255,13 +284,17 @@ export function answerPractice(
   selected: readonly string[],
   rng: Rng = Math.random,
   now = Date.now(),
+  hintsUsed = 0,
 ): PracticeAnswerResult {
   const entry = session.pending[0];
   if (!entry) throw new Error("当前没有待作答的题目");
   const question = view.questions.get(entry.questionKey);
   if (!question) throw new Error("题目不存在: " + entry.questionKey);
 
-  const correct = grade(question, selected);
+  const hiddenIds = blankIdsOfEntry(question, entry);
+  const termEval = isTerm(question) ? evaluateTerm(question, selected[0] ?? "", hintsUsed) : null;
+  const correct =
+    termEval?.correct ?? (isCloze(question) ? evaluateCloze(question, selected, hiddenIds).correct : grade(question, selected));
   const record: DoneRecord = {
     entryId: entry.entryId,
     questionKey: entry.questionKey,
@@ -270,7 +303,10 @@ export function answerPractice(
     optionOrder: entry.optionOrder.slice(),
     selected: selected.slice(),
     correct,
+    answered: true,
     answeredAt: now,
+    ...(entry.hiddenBlankIds ? { hiddenBlankIds: entry.hiddenBlankIds.slice() } : {}),
+    ...(termEval ? { hintsUsed: termEval.hintsUsed, score: termEval.score } : {}),
   };
 
   const nextData = cloneData(data);
@@ -279,12 +315,14 @@ export function answerPractice(
 
   let pending = session.pending.slice(1);
   if (!correct && !entry.isRetry && pending.length >= RETRY_GAP) {
+    const hidden = hiddenIdsFor(question, rng);
     const retry: BaseEntry = {
       entryId: `r-${entry.entryId}`,
       questionKey: entry.questionKey,
       optionOrder: optionOrderFor(question, rng),
       isRetry: true,
       retryOf: entry.entryId,
+      ...(hidden ? { hiddenBlankIds: hidden } : {}),
     };
     pending = [...pending.slice(0, RETRY_GAP), retry, ...pending.slice(RETRY_GAP)];
   }
@@ -330,6 +368,7 @@ export function rateFlipCard(
     correct: false,
     rating,
     answeredAt: now,
+    ...(entry.hiddenBlankIds ? { hiddenBlankIds: entry.hiddenBlankIds.slice() } : {}),
   };
 
   const nextData = cloneData(data);
@@ -337,12 +376,14 @@ export function rateFlipCard(
 
   let pending = session.pending.slice(1);
   if (rating === "unknown" && !entry.isRetry && pending.length >= RETRY_GAP) {
+    const hidden = hiddenIdsFor(question, rng);
     const retry: BaseEntry = {
       entryId: `r-${entry.entryId}`,
       questionKey: entry.questionKey,
       optionOrder: optionOrderFor(question, rng),
       isRetry: true,
       retryOf: entry.entryId,
+      ...(hidden ? { hiddenBlankIds: hidden } : {}),
     };
     pending = [...pending.slice(0, RETRY_GAP), retry, ...pending.slice(RETRY_GAP)];
   }
@@ -358,6 +399,18 @@ export function setExamAnswer(session: ActiveSession, entryId: string, selected:
   if (session.kind !== "exam") return session;
   const answers = { ...(session.answers ?? {}), [entryId]: selected.slice() };
   return { ...session, answers };
+}
+
+export function setExamTermHint(
+  session: ActiveSession,
+  entryId: string,
+  question: Question,
+  rng: Rng = Math.random,
+): ActiveSession {
+  if (session.kind !== "exam" || !isTerm(question)) return session;
+  const prev = session.termHints?.[entryId] ?? { count: 0, revealed: [] };
+  const next = nextTermHint(question, prev, rng);
+  return { ...session, termHints: { ...(session.termHints ?? {}), [entryId]: next } };
 }
 
 export function setExamIndex(session: ActiveSession, index: number): ActiveSession {
@@ -381,7 +434,15 @@ export function submitExam(view: CatalogView, data: AppData, session: ActiveSess
     const question = view.questions.get(entry.questionKey);
     if (!question) throw new Error("题目不存在: " + entry.questionKey);
     const selected = (session.answers?.[entry.entryId] ?? []).slice();
-    const correct = selected.length > 0 && grade(question, selected);
+    const hiddenIds = blankIdsOfEntry(question, entry);
+    const hintsUsed = session.termHints?.[entry.entryId]?.count ?? 0;
+    const termEval = isTerm(question) ? evaluateTerm(question, selected[0] ?? "", hintsUsed) : null;
+    const correct =
+      termEval?.correct ??
+      (isCloze(question)
+        ? evaluateCloze(question, selected, hiddenIds).correct
+        : selected.length > 0 && grade(question, selected));
+    const answered = isQuestionAnswered(question, selected);
     done.push({
       entryId: entry.entryId,
       questionKey: entry.questionKey,
@@ -390,6 +451,9 @@ export function submitExam(view: CatalogView, data: AppData, session: ActiveSess
       selected,
       correct,
       answeredAt: now,
+      answered,
+      ...(entry.hiddenBlankIds ? { hiddenBlankIds: entry.hiddenBlankIds.slice() } : {}),
+      ...(termEval ? { hintsUsed: termEval.hintsUsed, score: termEval.score } : {}),
     });
     applyExamInPlace(nextData, entry.questionKey, correct, now);
   }
@@ -445,7 +509,7 @@ export function summarizeSession(session: ActiveSession, done: DoneRecord[], fin
     retryRecords.filter((r) => r.correct && r.retryOf).map((r) => r.retryOf as string),
   );
   const corrected = correctedSet.size;
-  const chosen = firsts.filter((r) => r.selected.length > 0).length;
+  const chosen = firsts.filter((r) => r.answered ?? r.selected.length > 0).length;
   const answered = session.kind === "exam" ? chosen : firsts.length;
   const stillWrong = Math.max(0, firsts.length - firstCorrect - corrected);
   const unanswered = session.kind === "exam" ? Math.max(0, plannedTotal - chosen) : 0;

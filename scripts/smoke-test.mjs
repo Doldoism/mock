@@ -103,7 +103,7 @@ async function runDesktop(browser) {
   await page.goto(BASE, { waitUntil: "networkidle" });
   await page.locator(".view-subjects").waitFor();
   await shot(page, "01-home");
-  check((await page.locator(".subject-card").count()) === 2, "首页应显示 2 个学科");
+  check((await page.locator(".subject-card").count()) === 3, "首页应显示 3 个学科");
   const bodyText = await page.locator("body").innerText();
   check(bodyText.replace(/\s+/g, "").includes("Doldomocks"), "页面页头未显示 Doldo mocks");
   check((await page.title()) === "Doldo科诨", "站点 title 应为 Doldo科诨，实际 " + (await page.title()));
@@ -118,7 +118,7 @@ async function runDesktop(browser) {
   await page.mouse.move(700, 500);
   await page.waitForTimeout(150);
 
-  await page.locator(".subject-card").first().click();
+  await page.locator(".subject-card").nth(1).click();
   await page.locator(".view-subject").waitFor();
   await shot(page, "02-subject");
   check((await page.locator(".subject-card").first().innerText()).includes("习思想练习题"), "学科页应显示习思想练习题");
@@ -126,11 +126,11 @@ async function runDesktop(browser) {
   await page.locator(".view-paper").waitFor();
   await shot(page, "03-paper");
   const modeOrder = await page.locator(".mode-card .mode-title").allInnerTexts();
-  check(modeOrder.join("|") === "顺序练习|翻卡速刷|随机练习", "三模式顺序应为 顺序|翻卡|随机，实际 " + modeOrder.join("|"));
+  check(modeOrder.join("|") === "刷题|翻卡速刷|模拟考", "三模式顺序应为 刷题|翻卡速刷|模拟考，实际 " + modeOrder.join("|"));
 
   // ---- 顺序刷题（导论习题）：单选确认、复测、刷新续做 ----
   log("顺序刷题：单选确认 + 复测 + 刷新续做");
-  await page.locator(".mode-card").filter({ hasText: "顺序练习" }).click();
+  await page.locator(".mode-card").filter({ hasText: "刷题" }).click();
   await page.locator(".view-setup").waitFor();
   await page.locator(".setting-link").click();
   await page.getByRole("dialog").waitFor();
@@ -220,11 +220,10 @@ async function runDesktop(browser) {
 
   // ---- 测试学科：多卷 + 模拟考 ----
   log("测试学科：模拟考 6 题");
-  await openPaperDesktop(page, 1, 0);
+  await openPaperDesktop(page, 2, 0);
   await shot(page, "12-test-paper");
-  await page.locator(".mode-card").filter({ hasText: "随机练习" }).click();
+  await page.locator(".mode-card").filter({ hasText: "模拟考" }).click();
   await page.locator(".view-setup").waitFor();
-  await page.locator(".setting-block .seg-control button").filter({ hasText: "模拟考" }).click();
   await page.locator(".q-actions .btn-primary").click();
   await page.locator(".view-exam").waitFor();
   await shot(page, "13-exam");
@@ -251,7 +250,7 @@ async function runDesktop(browser) {
 
   // ---- 测试学科卷二：翻卡 ----
   log("翻卡速刷 6 张（沉浸卡片 + 左右滑出）");
-  await openPaperDesktop(page, 1, 1);
+  await openPaperDesktop(page, 2, 1);
   await page.locator(".mode-card").filter({ hasText: "翻卡速刷" }).click();
   await page.locator(".view-setup").waitFor();
   await page.locator(".q-actions .btn-primary").click();
@@ -353,8 +352,8 @@ async function runMobile(browser) {
   check(menuOrder.join("|") === "学科|错题本|统计|练习记录|反馈|设置", "手机菜单顺序应为 学科|错题本|统计|练习记录|反馈|设置，实际 " + menuOrder.join("|"));
   await page.locator(".tile-close").click();
 
-  // 测试学科 → 测试卷一 → 顺序练习
-  await page.locator(".subject-card").nth(1).click();
+  // 测试学科 → 测试卷一 → 顺序刷题
+  await page.locator(".subject-card").nth(2).click();
   await page.locator(".view-subject").waitFor();
   await shot(page, "23-mobile-subject");
   await noOverflow(page, "mobile-subject");
@@ -363,7 +362,7 @@ async function runMobile(browser) {
   await shot(page, "24-mobile-paper");
   await noOverflow(page, "mobile-paper");
 
-  await page.locator(".mode-card").filter({ hasText: "顺序练习" }).click();
+  await page.locator(".mode-card").filter({ hasText: "刷题" }).click();
   await page.locator(".view-setup").waitFor();
   await shot(page, "25-mobile-setup");
   await noOverflow(page, "mobile-setup");

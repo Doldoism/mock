@@ -53,7 +53,7 @@ function checkFile(file) {
 
   const qIds = new Set();
   const sourceKeys = new Set();
-  const types = { single: 0, multiple: 0 };
+  const types = { single: 0, multiple: 0, cloze: 0, term: 0 };
   const chapters = new Map();
   const issues = Array.isArray(data.issues) ? data.issues : [];
 
@@ -68,7 +68,7 @@ function checkFile(file) {
     if (sourceKeys.has(sk)) err(`${where}: 同一题型下 sourceNo 重复 (${q.sourceNo})`);
     sourceKeys.add(sk);
 
-    if (!["single", "multiple"].includes(q.type)) {
+    if (!["single", "multiple", "cloze", "term"].includes(q.type)) {
       err(`${where}: type 不合规 (${q.type})`);
     } else {
       types[q.type]++;
@@ -83,6 +83,66 @@ function checkFile(file) {
       const norm = q.stem.replace(/\s+/g, "");
       if (globalStems.has(norm)) warn(`${where}: 题干疑似重复 (与 ${globalStems.get(norm)} 相同)`);
       else globalStems.set(norm, `${data.paperId}/${q.id}`);
+    }
+
+    if (q.type === "cloze") {
+      if (!Array.isArray(q.blanks) || q.blanks.length === 0) {
+        err(`${where}: blanks 为空`);
+        continue;
+      }
+      const ids = q.blanks.map((b) => b.id);
+      if (new Set(ids).size !== ids.length) err(`${where}: blank id 重复`);
+      const ph = [...String(q.stem).matchAll(/\{\{([^}]+)\}\}/g)].map((m) => m[1]);
+      if (ph.join(",") !== ids.join(",")) err(`${where}: stem 占位符与 blanks 不一致`);
+      for (const b of q.blanks) {
+        const extra = Object.keys(b).filter((k) => !["id", "answers"].includes(k));
+        if (extra.length) err(`${where}: blank ${b.id} 含多余字段 ${extra.join(",")}`);
+        if (!Array.isArray(b.answers) || b.answers.length === 0 || b.answers.some((a) => typeof a !== "string" || !a.trim())) {
+          err(`${where}: blank ${b.id} answers 不合规`);
+        }
+      }
+      const hide = q.randomHide ?? 0;
+      if (!Number.isInteger(hide) || hide < 0 || hide >= q.blanks.length) err(`${where}: randomHide 不合规`);
+      if (hide > 0 && q.unordered !== true) err(`${where}: randomHide 仅限 unordered 题`);
+      if (q.unordered !== undefined && typeof q.unordered !== "boolean") err(`${where}: unordered 不是布尔值`);
+      if (q.wordBank !== undefined) {
+        const norm = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+        if (!Array.isArray(q.wordBank) || q.wordBank.length === 0) {
+          err(`${where}: wordBank 为空或不是数组`);
+        } else {
+          if (q.wordBank.some((x) => typeof x !== "string" || !x.trim())) err(`${where}: wordBank 含空项`);
+          const norms = q.wordBank.map(norm);
+          if (new Set(norms).size !== norms.length) err(`${where}: wordBank 归一化后有重复`);
+          const std = new Set(q.blanks.map((b) => norm(b.answers?.[0])));
+          const anyAnswer = new Set(q.blanks.flatMap((b) => (b.answers || []).map(norm)));
+          for (const b of q.blanks) {
+            if (!norms.includes(norm(b.answers?.[0]))) err(`${where}: wordBank 缺少空 ${b.id} 的标准答案「${b.answers?.[0]}」`);
+          }
+          for (const item of q.wordBank) {
+            const n = norm(item);
+            if (anyAnswer.has(n) && !std.has(n)) err(`${where}: wordBank 项「${item}」只匹配别名，应使用标准写法`);
+          }
+        }
+      }
+      continue;
+    }
+
+    if (q.type === "term") {
+      if (typeof q.answer !== "string" || !q.answer.trim()) err(`${where}: answer 为空`);
+      if (!Array.isArray(q.tokens) || q.tokens.length === 0) {
+        err(`${where}: tokens 为空`);
+        continue;
+      }
+      for (const t of q.tokens) {
+        if (!t || typeof t.text !== "string" || !t.text) err(`${where}: token text 不合规`);
+        if (![0, 1, 2].includes(t.level)) err(`${where}: token level 不合规`);
+        if (t.aliases !== undefined && (!Array.isArray(t.aliases) || t.aliases.some((a) => typeof a !== "string" || !a.trim()))) {
+          err(`${where}: token aliases 不合规`);
+        }
+      }
+      if (q.tokens.map((t) => t.text).join("") !== q.answer) err(`${where}: tokens 拼接不等于 answer`);
+      if (!q.tokens.some((t) => t.level === 2)) err(`${where}: 缺少 level 2 词元`);
+      continue;
     }
 
     if (!Array.isArray(q.options) || q.options.length < 2) {
@@ -152,7 +212,7 @@ let total = 0;
 for (const s of summary) {
   total += s.count;
   console.log(
-    `${s.file} | ${s.paperId} | ${s.title} | ${s.count} 题 (单 ${s.types.single} / 多 ${s.types.multiple}) | 章节: ${s.chapters.map(([c, n]) => `${c}(${n})`).join("、")} | shuffle=false ${s.shuffleFalse} | issues ${s.issues}`,
+    `${s.file} | ${s.paperId} | ${s.title} | ${s.count} 题 (单 ${s.types.single} / 多 ${s.types.multiple} / 填 ${s.types.cloze} / 名 ${s.types.term}) | 章节: ${s.chapters.map(([c, n]) => `${c}(${n})`).join("、")} | shuffle=false ${s.shuffleFalse} | issues ${s.issues}`,
   );
 }
 console.log(`\n共 ${summary.length} 份 / ${total} 题；错误 ${errors} 条，警告 ${warnings} 条。`);

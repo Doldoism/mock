@@ -1,9 +1,9 @@
 import { useState } from "preact/hooks";
-import type { Paper, SessionSetup } from "../types";
+import type { Ordering, Paper, PracticeKind, SessionSetup } from "../types";
 import { Dialog } from "../components/ui";
 import { Icon } from "../components/icons";
 
-type Mode = "sequence" | "random" | "flip";
+type Mode = PracticeKind;
 
 const COUNT_OPTIONS: Array<{ value: number | "all"; label: string }> = [
   { value: 10, label: "10 题" },
@@ -13,28 +13,32 @@ const COUNT_OPTIONS: Array<{ value: number | "all"; label: string }> = [
 ];
 
 export function SetupView(props: {
-  mode: Mode;
+  kind: Mode;
   paper: Paper;
   initialChapterKey?: string;
   onStart: (setup: SessionSetup) => void;
 }) {
-  const { mode, paper } = props;
+  const { kind, paper } = props;
   const chapters = paper.chapters;
   const allKeys = chapters.map((c) => c.key);
   const initKeys = props.initialChapterKey && allKeys.includes(props.initialChapterKey) ? [props.initialChapterKey] : allKeys;
 
-  const [exam, setExam] = useState(false);
+  const [ordering, setOrdering] = useState<Ordering>(kind === "practice" ? "sequential" : "random");
   const [scopeKeys, setScopeKeys] = useState<string[]>(initKeys);
   const [count, setCount] = useState<number | "all">(20);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [draft, setDraft] = useState<string[]>(initKeys);
 
-  const title = mode === "sequence" ? "顺序练习" : mode === "random" ? "随机练习" : "翻卡速刷";
+  const title = kind === "practice" ? "刷题" : kind === "exam" ? "模拟考" : "翻卡速刷";
+  const singleScope = kind !== "flip" && ordering === "sequential";
+  const forceAll = kind === "practice" && ordering === "sequential";
   const selectedChapters = chapters.filter((c) => scopeKeys.includes(c.key));
   const available = selectedChapters.reduce((n, c) => n + c.questions.length, 0);
   const allSelected = scopeKeys.length === chapters.length;
   const scopeLabel = scopeKeys.length === 0 ? "未选择" : allSelected ? "全部章节" : selectedChapters.length === 1 ? selectedChapters[0].title : `已选 ${selectedChapters.length} 章`;
-  const effective = mode === "sequence" ? available : count === "all" || count >= available ? available : count;
+  const effective = forceAll ? available : count === "all" || count >= available ? available : count;
+  const canShowCount = !forceAll;
+  const orderingLabel = kind === "flip" ? "乱序" : ordering === "sequential" ? "顺序" : "随机";
 
   function openPicker() {
     setDraft(scopeKeys);
@@ -42,11 +46,16 @@ export function SetupView(props: {
   }
 
   function toggleDraft(key: string) {
-    if (mode === "sequence") {
+    if (singleScope) {
       setDraft([key]);
     } else {
       setDraft((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
     }
+  }
+
+  function toggleAllDraft() {
+    if (singleScope) setDraft(allKeys);
+    else setDraft((prev) => (prev.length === chapters.length ? [] : allKeys));
   }
 
   function confirmPicker() {
@@ -57,10 +66,9 @@ export function SetupView(props: {
 
   function start() {
     if (scopeKeys.length === 0) return;
-    const kind = mode === "flip" ? "flip" : exam ? "exam" : "practice";
     props.onStart({
       kind,
-      ordering: mode === "sequence" ? "sequential" : "random",
+      ordering: kind === "flip" ? "random" : ordering,
       source: "all",
       subjectId: paper.subjectId,
       subjectName: paper.subjectName,
@@ -68,11 +76,11 @@ export function SetupView(props: {
       paperTitle: paper.title,
       scopeKeys,
       scopeLabel: allSelected ? "全部章节" : selectedChapters.length === 1 ? selectedChapters[0].title : `${selectedChapters.length} 个章节`,
-      countSetting: mode === "sequence" ? "all" : count,
+      countSetting: forceAll ? "all" : count,
     });
   }
 
-  const startLabel = mode === "flip" ? "开始翻卡" : exam ? "开始模拟考" : "开始刷题";
+  const startLabel = kind === "flip" ? "开始翻卡" : kind === "exam" ? "开始模拟考" : "开始刷题";
 
   return (
     <section class="view view-setup view-anim">
@@ -85,21 +93,35 @@ export function SetupView(props: {
       <div class="dot-rule" />
 
       <div class="setting-list">
-        {mode !== "flip" ? (
+        {kind !== "flip" ? (
           <div class="setting-block">
-            <h2>方式</h2>
-            <div class="seg-control" role="group" aria-label="判分方式">
-              <button type="button" class={!exam ? "is-active" : ""} onClick={() => setExam(false)}>
-                刷题
+            <h2>顺序</h2>
+            <div class="seg-control" role="group" aria-label="出题顺序">
+              <button
+                type="button"
+                class={ordering === "sequential" ? "is-active" : ""}
+                onClick={() => setOrdering("sequential")}
+              >
+                <Icon name="order" class="seg-ic" size={18} />
+                <span>顺序</span>
               </button>
-              <button type="button" class={exam ? "is-active" : ""} onClick={() => setExam(true)}>
-                模拟考
+              <button
+                type="button"
+                class={ordering === "random" ? "is-active" : ""}
+                onClick={() => setOrdering("random")}
+              >
+                <Icon name="shuffle" class="seg-ic" size={18} />
+                <span>随机</span>
               </button>
             </div>
             <p class="setting-hint">
-              {exam
-                ? "不提前显示对错；可以跳题、改答案，交卷后统一判分。"
-                : "每答一题立刻判分；答错会在隔几题后复测一次。"}
+              {kind === "exam"
+                ? ordering === "sequential"
+                  ? "按选定章节顺序组卷；可跳题、改答案，交卷后统一判分。"
+                  : "随机抽题组卷；可跳题、改答案，交卷后统一判分。"
+                : ordering === "sequential"
+                  ? "按范围逐题刷完整章；每答一题立刻判分，答错隔 3 题复测。"
+                  : "从范围里抽题乱序练习；待巩固优先，每答一题立刻判分。"}
             </p>
           </div>
         ) : null}
@@ -112,7 +134,7 @@ export function SetupView(props: {
           </span>
         </button>
 
-        {mode !== "sequence" ? (
+        {canShowCount ? (
           <div class="setting-block">
             <h2>题量</h2>
             <div class="seg-control" role="group" aria-label="题量">
@@ -137,9 +159,11 @@ export function SetupView(props: {
       <div class="summary-line">
         <span>{scopeLabel}</span>
         <strong>{effective} 题</strong>
-        <span>{mode === "flip" ? "翻卡自评" : exam ? "交卷判分" : "即时判分"}</span>
+        <span>
+          {orderingLabel} · {kind === "flip" ? "翻卡自评" : kind === "exam" ? "交卷判分" : "即时判分"}
+        </span>
       </div>
-      {mode === "flip" ? (
+      {kind === "flip" ? (
         <p class="setting-hint is-standalone">正面只显示题目，翻面后看答案；自评不会的卡片会隔 3 张再出现一次。</p>
       ) : null}
 
@@ -169,7 +193,7 @@ export function SetupView(props: {
             <button
               type="button"
               class={`picker-row ${draft.length === chapters.length ? "is-checked" : ""}`}
-              onClick={() => setDraft(mode === "sequence" || draft.length === chapters.length ? (mode === "sequence" ? allKeys : []) : allKeys)}
+              onClick={toggleAllDraft}
             >
               <span class="picker-box" aria-hidden="true" />
               <span class="picker-text">
@@ -181,7 +205,7 @@ export function SetupView(props: {
             </button>
             <div class="picker-divider" />
             {chapters.map((ch) => {
-              const checked = mode === "sequence" ? draft.length === 1 && draft[0] === ch.key : draft.includes(ch.key);
+              const checked = singleScope ? draft.length === 1 && draft[0] === ch.key : draft.includes(ch.key);
               return (
                 <button
                   key={ch.key}

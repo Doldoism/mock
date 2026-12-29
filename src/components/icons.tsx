@@ -6,6 +6,8 @@ export type IconName =
   | "order"
   | "flip"
   | "shuffle"
+  | "practice"
+  | "exam"
   | "back"
   | "arrow"
   | "go"
@@ -33,6 +35,8 @@ const ICON_IDS: Record<IconName, string> = {
   order: "i-order",
   flip: "i-flip",
   shuffle: "i-shuffle",
+  practice: "i-practice",
+  exam: "i-exam",
   back: "i-back",
   arrow: "i-arrow",
   go: "i-go",
@@ -224,6 +228,36 @@ export function IconSprite() {
             <path d="m42 34 8 8-8 8" stroke="#9e3a22" stroke-width="7.2" />
             <path d="m42 34 8 8-8 8" stroke="url(#ig-coral)" stroke-width="5" />
             <path d="M13 20.6h5M13 40.6h5" stroke="#ffffff" stroke-width="1.5" opacity=".55" />
+          </g>
+        </symbol>
+
+        <symbol id="i-practice" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="57" rx="21" ry="4" fill="url(#ig-shadow)" />
+          <g filter="url(#ic-sh)">
+            <rect x="13" y="9" width="38" height="45" rx="6" fill="url(#ig-cream)" stroke="#b8a98f" stroke-width="1.4" />
+            <path d="M14 15a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v6H14z" fill="url(#ig-blue)" stroke="#1c3b79" stroke-width="1.2" />
+            <path d="M18 13c3-1.8 6.5-2.4 10-2.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".5" fill="none" />
+            <path d="M21 29h20M21 36h15M21 43h11" stroke="#8fa4cf" stroke-width="2.4" stroke-linecap="round" opacity=".85" fill="none" />
+            <circle cx="20.5" cy="19" r="2.5" fill="url(#ig-gold)" stroke="#8a5c16" stroke-width="1" />
+            <g transform="rotate(38 43 38)">
+              <rect x="40" y="24" width="7" height="24" rx="2.5" fill="url(#ig-coral)" stroke="#9e3a22" stroke-width="1.2" />
+              <path d="M40 48l3.5 7 3.5-7z" fill="url(#ig-cream)" stroke="#9e3a22" stroke-width="1" />
+              <path d="M42 26h3" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".5" />
+            </g>
+          </g>
+        </symbol>
+
+        <symbol id="i-exam" viewBox="0 0 64 64">
+          <ellipse cx="32" cy="57" rx="21" ry="4" fill="url(#ig-shadow)" />
+          <g filter="url(#ic-sh)">
+            <rect x="12" y="8" width="38" height="47" rx="6" fill="url(#ig-cream)" stroke="#b8a98f" stroke-width="1.4" />
+            <path d="M17 8h28a5 5 0 0 1 5 5v5H12v-5a5 5 0 0 1 5-5z" fill="url(#ig-blue)" stroke="#1c3b79" stroke-width="1.2" />
+            <path d="M17 12c3-1.8 6.5-2.4 10-2.6" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity=".5" fill="none" />
+            <path d="M19 27l4 4 7-8" stroke="#4e65a4" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M35 26h9M20 37h22M20 44h12" stroke="#8fa4cf" stroke-width="2.4" stroke-linecap="round" opacity=".85" fill="none" />
+            <circle cx="46" cy="45" r="11.5" fill="url(#ig-coral)" stroke="#9e3a22" stroke-width="1.5" />
+            <ellipse cx="42" cy="39" rx="5.5" ry="2.8" fill="#ffffff" opacity=".28" />
+            <path d="M46 39v6.2l4.2 2.6" stroke="#fffdf8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
           </g>
         </symbol>
 

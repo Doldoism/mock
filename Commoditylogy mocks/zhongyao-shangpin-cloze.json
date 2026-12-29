@@ -1,0 +1,221 @@
+{
+  "schemaVersion": 1,
+  "paperId": "zhongyao-shangpin-cloze",
+  "subject": "中药商品学",
+  "title": "中药商品学期末重点 · 填空题",
+  "version": 1,
+  "questions": [
+    {
+      "id": "q001",
+      "sourceNo": "1",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "潞党产地{{b1}}",
+      "blanks": [
+        { "id": "b1", "answers": ["山西长治"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q002",
+      "sourceNo": "2",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "四大怀药：{{b1}}、{{b2}}、{{b3}}、{{b4}}",
+      "blanks": [
+        { "id": "b1", "answers": ["怀地黄"] },
+        { "id": "b2", "answers": ["怀菊花"] },
+        { "id": "b3", "answers": ["怀山药"] },
+        { "id": "b4", "answers": ["怀牛膝"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q003",
+      "sourceNo": "3",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "雄黄、赭石为{{b1}}中药商品",
+      "blanks": [
+        { "id": "b1", "answers": ["矿物类"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q004",
+      "sourceNo": "4",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "地龙为{{b1}}中药商品",
+      "blanks": [
+        { "id": "b1", "answers": ["动物类"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q005",
+      "sourceNo": "5",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "山茱萸、砂仁为{{b1}}中药商品",
+      "blanks": [
+        { "id": "b1", "answers": ["果实种子类"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q006",
+      "sourceNo": "6",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "沉香为{{b1}}中药商品",
+      "blanks": [
+        { "id": "b1", "answers": ["茎木类"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q007",
+      "sourceNo": "7",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "乳香、没药、血竭为{{b1}}中药商品",
+      "blanks": [
+        { "id": "b1", "answers": ["树脂类"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q008",
+      "sourceNo": "8",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "中药商品养护手段：{{b1}}、{{b2}}、{{b3}}、{{b4}}",
+      "blanks": [
+        { "id": "b1", "answers": ["埋藏法"] },
+        { "id": "b2", "answers": ["对抗养护法", "对抗法"] },
+        { "id": "b3", "answers": ["药剂熏蒸法"] },
+        { "id": "b4", "answers": ["气调法", "气调养护法"] }
+      ],
+      "unordered": true,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q009",
+      "sourceNo": "9",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "川贝枇杷糖浆为{{b1}}",
+      "blanks": [
+        { "id": "b1", "answers": ["糖浆剂"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q010",
+      "sourceNo": "10",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "云南白药为{{b1}}",
+      "blanks": [
+        { "id": "b1", "answers": ["散剂"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q011",
+      "sourceNo": "11",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "中药商品检验八种类型：{{b1}}、{{b2}}、{{b3}}、{{b4}}、{{b5}}、{{b6}}、{{b7}}、{{b8}}",
+      "blanks": [
+        { "id": "b1", "answers": ["注册检验"] },
+        { "id": "b2", "answers": ["委托检验"] },
+        { "id": "b3", "answers": ["复核（评价性）检验", "复核检验", "评价性检验"] },
+        { "id": "b4", "answers": ["技术仲裁检验"] },
+        { "id": "b5", "answers": ["进出口检验"] },
+        { "id": "b6", "answers": ["验收检验"] },
+        { "id": "b7", "answers": ["质量控制检验"] },
+        { "id": "b8", "answers": ["监督检验（抽查性检验）", "监督检验", "抽查性检验"] }
+      ],
+      "unordered": true,
+      "randomHide": 4,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q012",
+      "sourceNo": "12",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "中药商品出库原则：{{b1}}",
+      "blanks": [
+        { "id": "b1", "answers": ["先进先出"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q013",
+      "sourceNo": "13",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "僵蚕的来源：家蚕幼虫感染{{b1}}致死的干燥体",
+      "blanks": [
+        { "id": "b1", "answers": ["白僵菌"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    },
+    {
+      "id": "q014",
+      "sourceNo": "14",
+      "type": "cloze",
+      "chapter": "填空",
+      "stem": "血竭的来源：{{b1}}植物{{b2}}果实渗出的{{b3}}经加工制成",
+      "blanks": [
+        { "id": "b1", "answers": ["棕榈科"] },
+        { "id": "b2", "answers": ["麒麟竭"] },
+        { "id": "b3", "answers": ["树脂"] }
+      ],
+      "unordered": false,
+      "randomHide": 0,
+      "explanation": "",
+      "tags": []
+    }
+  ],
+  "issues": []
+}

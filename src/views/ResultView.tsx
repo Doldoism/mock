@@ -1,7 +1,15 @@
 import { useState } from "preact/hooks";
 import type { CatalogView, DoneRecord, RoundResult } from "../types";
 import { formatDuration, percent, sessionModeLabel } from "../lib/logic";
+import { allBlankIds, evaluateTerm, isChoice, isCloze, isTerm } from "../lib/questions";
 import { Dialog, optionLetter, pad2, splitExplain, typeLabel } from "../components/ui";
+import {
+  ClozeAnswerList,
+  ClozeFeedbackList,
+  ClozePrompt,
+  TermTokens,
+  plainStem,
+} from "../components/QuestionBlocks";
 import { Icon } from "../components/icons";
 
 export interface ResultButton {
@@ -22,7 +30,7 @@ function reviewInfo(result: RoundResult, entryId: string): { state: "todo" | "co
     return { state: "unknown", label: "不会", wrong: true };
   }
   if (!first) return { state: "blank", label: "未作答", wrong: true };
-  if (session.kind === "exam" && first.selected.length === 0) return { state: "blank", label: "未作答", wrong: true };
+  if (session.kind === "exam" && !(first.answered ?? first.selected.length > 0)) return { state: "blank", label: "未作答", wrong: true };
   if (first.correct) return { state: "correct", label: "答对", wrong: false };
   if (retry?.correct) return { state: "corrected", label: "复测纠正", wrong: false };
   return { state: "wrong", label: "待巩固", wrong: true };
@@ -38,15 +46,19 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
   const retry = done.find((d) => d.isRetry && d.retryOf === entry.entryId);
   const info = reviewInfo(result, entry.entryId);
   const order = first?.optionOrder ?? entry.optionOrder;
-  const selected = session.kind === "flip" ? question.answer : first?.selected ?? [];
-  const correct = new Set(question.answer);
+  const selected = session.kind === "flip" ? [] : first?.selected ?? [];
+  const choice = isChoice(question) ? question : null;
+  const correct = choice ? new Set(choice.answer) : new Set<string>();
   const sel = new Set(selected);
-  const map = new Map(question.options.map((o) => [o.id, o.text]));
+  const map = choice ? new Map(choice.options.map((o) => [o.id, o.text])) : new Map<string, string>();
 
   const answerText = (ids: readonly string[]) =>
     ids.length === 0
       ? "未作答"
       : ids.map((id) => `${optionLetter(order.indexOf(id))}. ${map.get(id) ?? id}`).join("；");
+  const termEval = isTerm(question) ? evaluateTerm(question, selected[0] ?? "", first?.hintsUsed ?? 0) : null;
+  const clozeHidden = isCloze(question) ? (first?.hiddenBlankIds?.length ? first.hiddenBlankIds : allBlankIds(question)) : [];
+  const termScoreText = termEval ? `得分 ${termEval.score}% · 使用提示 ${first?.hintsUsed ?? 0} 次` : "";
 
   let note = "";
   if (session.kind === "flip") {
@@ -58,11 +70,16 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
           : "首次自评：不会；本轮末尾不足 3 张，留到下一轮。"
       : "本题未翻。";
   } else if (session.kind === "exam") {
-    note = !first || first.selected.length === 0 ? "未作答，按答错处理。" : first.correct ? "模拟考答对。" : "模拟考答错，已记入错题本。";
+    note =
+      !first || !(first.answered ?? first.selected.length > 0)
+        ? "未作答，按答错处理。"
+        : first.correct
+          ? `模拟考答对。${termScoreText}`
+          : `模拟考答错，已记入错题本。${termScoreText}`;
   } else if (!first) {
     note = "本题未作答。";
   } else if (first.correct) {
-    note = "首次答对。";
+    note = `首次答对。${termScoreText}`;
   } else if (retry?.correct) {
     note = "首次答错，复测答对：记为已纠正，下一轮仍优先出现。";
   } else if (retry) {
@@ -79,57 +96,98 @@ function ReviewDialog(props: { result: RoundResult; catalog: CatalogView; index:
           <span class="chip chip-coral">{question.chapterTitle}</span>
           <span class={`chip ${info.wrong ? "chip-coral" : "chip-blue"}`}>{info.label}</span>
         </div>
-        <h3 class="review-stem">
-          <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
-          {question.stem}
-        </h3>
-        <div class="options">
-          {order.map((id, idx) => {
-            const isSel = sel.has(id);
-            const isCorrect = correct.has(id);
-            const cls = ["opt"];
-            if (isCorrect) cls.push("is-correct");
-            else if (session.kind !== "flip" && isSel) cls.push("is-wrong");
-            else cls.push("is-dim");
-            return (
-              <div key={id} class={cls.join(" ")}>
-                <span class="opt-badge">{optionLetter(idx)}</span>
-                <span class="opt-text">{map.get(id) ?? id}</span>
-                {isCorrect ? (
-                  <span class="opt-mark is-ok">
-                    <Icon name="tick" />
-                  </span>
-                ) : null}
-                {session.kind !== "flip" && isSel && !isCorrect ? (
-                  <span class="opt-mark is-bad">
-                    <Icon name="cross" />
-                  </span>
-                ) : null}
+        {choice ? (
+          <>
+            <h3 class="review-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
+              {question.stem}
+            </h3>
+            <div class="options">
+              {order.map((id, idx) => {
+                const isSel = sel.has(id);
+                const isCorrect = correct.has(id);
+                const cls = ["opt"];
+                if (isCorrect) cls.push("is-correct");
+                else if (session.kind !== "flip" && isSel) cls.push("is-wrong");
+                else cls.push("is-dim");
+                return (
+                  <div key={id} class={cls.join(" ")}>
+                    <span class="opt-badge">{optionLetter(idx)}</span>
+                    <span class="opt-text">{map.get(id) ?? id}</span>
+                    {isCorrect ? (
+                      <span class="opt-mark is-ok">
+                        <Icon name="tick" />
+                      </span>
+                    ) : null}
+                    {session.kind !== "flip" && isSel && !isCorrect ? (
+                      <span class="opt-mark is-bad">
+                        <Icon name="cross" />
+                      </span>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+            {session.kind !== "flip" ? (
+              <div class="answer-panel">
+                <p>
+                  <span>你的答案</span>
+                  <strong>{answerText(selected)}</strong>
+                </p>
+                <p>
+                  <span>正确答案</span>
+                  <strong>{answerText(choice.answer)}</strong>
+                </p>
               </div>
-            );
-          })}
-        </div>
-        {session.kind !== "flip" ? (
-          <div class="answer-panel">
-            <p>
-              <span>你的答案</span>
-              <strong>{answerText(selected)}</strong>
-            </p>
-            <p>
-              <span>正确答案</span>
-              <strong>{answerText(question.answer)}</strong>
-            </p>
-          </div>
+            ) : null}
+          </>
+        ) : isCloze(question) ? (
+          <>
+            <div class="review-stem cloze-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
+              <ClozePrompt question={question} hiddenIds={clozeHidden} mode="review" />
+            </div>
+            {session.kind !== "flip" && first ? (
+              <ClozeFeedbackList question={question} inputs={selected} hiddenIds={clozeHidden} />
+            ) : (
+              <ClozeAnswerList question={question} />
+            )}
+          </>
+        ) : isTerm(question) ? (
+          <>
+            <h3 class="review-stem">
+              <span class="chip chip-blue stem-type">{typeLabel(question.type)}</span>
+              {question.stem}
+            </h3>
+            <div class="term-answer-card">
+              <div class="term-answer-head">
+                <h4>标准答案</h4>
+              </div>
+              <TermTokens
+                question={question}
+                mode={termEval ? "result" : "levels"}
+                matchedIndices={termEval?.matchedIndices}
+                gradedIndices={termEval?.gradedIndices}
+              />
+            </div>
+            {session.kind !== "flip" && selected[0]?.trim() ? (
+              <p class="term-user-answer">
+                <span>你的作答</span>
+                {selected[0]}
+              </p>
+            ) : null}
+          </>
         ) : null}
         <p class="feedback-hint">{note}</p>
-        <div class="explain">
-          <div class="explain-head">
-            <h4>解析</h4>
+        {lead || detail ? (
+          <div class="explain">
+            <div class="explain-head">
+              <h4>解析</h4>
+            </div>
+            {lead ? <div class="explain-lead">{lead}</div> : null}
+            {detail ? <div class="explain-detail">{detail}</div> : null}
           </div>
-          {lead ? <div class="explain-lead">{lead}</div> : null}
-          {detail ? <div class="explain-detail">{detail}</div> : null}
-          {!lead && !detail ? <div class="explain-detail">这道题暂时没有解析。</div> : null}
-        </div>
+        ) : null}
       </div>
     </Dialog>
   );
@@ -294,11 +352,11 @@ export function ResultView(props: {
                       {pad2(idx + 1)}
                     </span>
                     <span class="compact-main">
-                      <strong>{q.stem}</strong>
+                      <strong>{plainStem(q)}</strong>
                       <span>
                         {info.label}
                         {summary.kind === "practice" && first && !first.correct
-                          ? ` · ${first.selected.length === 0 ? "未作答" : "首次答错"}`
+                          ? ` · ${!(first.answered ?? first.selected.length > 0) ? "未作答" : "首次答错"}`
                           : ""}
                       </span>
                     </span>

@@ -119,8 +119,11 @@ export function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function typeLabel(type: "single" | "multiple" | string): string {
-  return type === "multiple" ? "多选题" : "单选题";
+export function typeLabel(type: "single" | "multiple" | "cloze" | "term" | string): string {
+  if (type === "multiple") return "多选题";
+  if (type === "cloze") return "填空题";
+  if (type === "term") return "名词解释";
+  return "单选题";
 }
 
 /** 解析第一段是定位句，其余是详解（源数据以空行分隔）。 */

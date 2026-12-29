@@ -1,5 +1,25 @@
 [
   {
+    "id": "zhongyao-shangpin",
+    "name": "中药商品学",
+    "papers": [
+      {
+        "id": "zhongyao-shangpin-final",
+        "title": "期末重点",
+        "sources": [
+          "Commoditylogy mocks/zhongyao-shangpin-nouns.json",
+          "Commoditylogy mocks/zhongyao-shangpin-cloze.json",
+          "Commoditylogy mocks/zhongyao-shangpin-choices.json"
+        ]
+      },
+      {
+        "id": "zhongyao-shangpin-xuexitong",
+        "title": "学习通选择题",
+        "sources": ["Commoditylogy mocks/zhongyao-shangpin-xuexitong.json"]
+      }
+    ]
+  },
+  {
     "id": "xixi-sixiang",
     "name": "习近平新时代中国特色社会主义思想概论",
     "papers": [

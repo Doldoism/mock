@@ -1,25 +1,27 @@
-import type { AppData, Paper } from "../types";
-import { Icon } from "../components/icons";
-import { tapActivate } from "../components/ui";
+import type { AppData, Paper, PracticeKind } from "../types";
+import { Icon, type IconName } from "../components/icons";
+import { tapActivate, typeLabel } from "../components/ui";
 import { countsForPaper, knownCount, needsWorkCount } from "../lib/stats";
 import { sessionModeLabel } from "../lib/logic";
 
-type Mode = "sequence" | "flip" | "random";
+type Mode = PracticeKind;
 
-function modeCard(mode: Mode, icon: "order" | "flip" | "shuffle", title: string, desc: string, num: string) {
+function modeCard(mode: Mode, icon: IconName, title: string, desc: string, num: string) {
   return { mode, icon, title, desc, num };
 }
 
 const MODES = [
-  modeCard("sequence", "order", "顺序练习", "逐题作答，答错隔 3 题复测", "01"),
+  modeCard("practice", "practice", "刷题", "即时判分，答错隔 3 题复测", "01"),
   modeCard("flip", "flip", "翻卡速刷", "看题翻面，自评会与不会", "02"),
-  modeCard("random", "shuffle", "随机练习", "抽题乱序，待巩固优先", "03"),
+  modeCard("exam", "exam", "模拟考", "统一交卷判分，可跳题改答案", "03"),
 ];
+
+const TYPE_ORDER = ["single", "multiple", "cloze", "term"] as const;
 
 export function PaperView(props: {
   paper: Paper;
   data: AppData;
-  onOpenSetup: (mode: Mode) => void;
+  onOpenSetup: (kind: Mode) => void;
   onResume: () => void;
 }) {
   const { paper, data } = props;
@@ -30,6 +32,7 @@ export function PaperView(props: {
   const total = Math.max(1, c.total);
   const active = data.activeSession && data.activeSession.paperId === paper.id ? data.activeSession : null;
   const done = active ? active.done.filter((r) => !r.isRetry).length : 0;
+  const typeLabels = TYPE_ORDER.filter((t) => paper.questions.some((q) => q.type === t)).map((t) => typeLabel(t));
 
   return (
     <section class="view view-paper view-anim">
@@ -40,7 +43,7 @@ export function PaperView(props: {
           <div class="chips">
             <span class="chip chip-blue">{paper.chapters.length} 章</span>
             <span class="chip chip-blue">{paper.questions.length} 题</span>
-            <span class="chip chip-coral">单选 · 多选</span>
+            {typeLabels.length > 0 ? <span class="chip chip-coral">{typeLabels.join(" · ")}</span> : null}
           </div>
         </div>
         <div class="progress-mini" aria-label="练习进度">
