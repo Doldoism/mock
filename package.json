@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke-test.mjs && node scripts/smoke-extra.mjs && node scripts/smoke-tcm.mjs && node scripts/smoke-like.mjs",
+    "smoke": "node scripts/smoke-test.mjs && node scripts/smoke-extra.mjs && node scripts/smoke-tcm.mjs && node scripts/smoke-like.mjs && node scripts/smoke-routes.mjs",
     "banks:check": "node scripts/validate-banks.mjs \"Xi Thought mocks\" && node scripts/validate-banks.mjs \"test-banks\" && node scripts/validate-banks.mjs \"Commoditylogy mocks\"",
     "banks:build": "node scripts/build-banks.mjs"
   },

@@ -23,6 +23,7 @@ import { Dialog, SoftkeyBar, tapActivate } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { FeedbackDialog } from "./components/FeedbackDialog";
 import { LikeButton } from "./components/LikeButton";
+import { parseView, viewPath, type View } from "./lib/routes";
 import { MocksWord } from "./components/BrandWordmark";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
@@ -35,20 +36,8 @@ import { StatsView } from "./views/StatsView";
 import { HistoryView } from "./views/HistoryView";
 import { SettingsView } from "./views/SettingsView";
 
-type View =
-  | { name: "subjects" }
-  | { name: "subject"; subjectId: string }
-  | { name: "paper"; paperId: string }
-  | { name: "setup"; paperId: string; kind: PracticeKind; chapterKey?: string }
-  | { name: "session" }
-  | { name: "result" }
-  | { name: "wrongbook" }
-  | { name: "wrongPaper"; paperId: string }
-  | { name: "stats"; subjectId?: string; paperId?: string }
-  | { name: "history" }
-  | { name: "settings" };
-
 type NavKey = "subjects" | "wrongbook" | "stats" | "history" | "settings";
+type RouteHistoryState = { mock?: boolean; prev?: string | null };
 
 function countWrong(data: AppData, scopeKeys: string[]): number {
   let n = 0;
@@ -74,13 +63,21 @@ function navKeyFor(view: View): NavKey {
 export function App() {
   const [initial] = useState<AppData>(() => loadData());
   const [data, setData] = useState<AppData>(initial);
-  const [view, setView] = useState<View>(() => (initial.activeSession ? { name: "session" } : { name: "subjects" }));
+  const [view, setView] = useState<View>(() => {
+    const parsed = parseView(window.location.pathname, window.location.search, {
+      catalog,
+      hasActiveSession: Boolean(initial.activeSession),
+    });
+    return parsed ?? { name: "subjects" };
+  });
   const [result, setResult] = useState<RoundResult | null>(null);
   const [toast, setToast] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [playerCollapsed, setPlayerCollapsed] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
+  const dataRef = useRef(data);
+  dataRef.current = data;
 
   useEffect(() => {
     if (!saveData(data)) {
@@ -93,14 +90,52 @@ export function App() {
     stageRef.current?.scrollTo({ top: 0 });
   }, [view]);
 
+  useEffect(() => {
+    const initialState: RouteHistoryState = { mock: true, prev: null };
+    window.history.replaceState(initialState, "", viewPath(view));
+    const onPop = () => {
+      setMenuOpen(false);
+      const parsed = parseView(window.location.pathname, window.location.search, {
+        catalog,
+        hasActiveSession: Boolean(dataRef.current.activeSession),
+      });
+      if (parsed) {
+        setView(parsed);
+      } else {
+        window.history.replaceState(initialState, "", "/");
+        setView({ name: "subjects" });
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+    // 只在首次挂载时绑定一次；初始 view 用于把地址栏规范成对应路径
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   function notify(msg: string) {
     setToast(msg);
     window.setTimeout(() => setToast((cur) => (cur === msg ? "" : cur)), 3000);
   }
 
-  function go(next: View) {
+  function navigate(next: View, options?: { replace?: boolean }) {
     setMenuOpen(false);
+    const nextPath = viewPath(next);
+    const currentPath = window.location.pathname + window.location.search;
+    const historyState = window.history.state as RouteHistoryState | null;
+    if (options?.replace) {
+      window.history.replaceState(
+        { mock: true, prev: historyState?.prev ?? null } satisfies RouteHistoryState,
+        "",
+        nextPath,
+      );
+    } else if (nextPath !== currentPath) {
+      window.history.pushState({ mock: true, prev: currentPath } satisfies RouteHistoryState, "", nextPath);
+    }
     setView(next);
+  }
+
+  function go(next: View) {
+    navigate(next);
   }
 
   function goHome() {
@@ -121,7 +156,7 @@ export function App() {
     next.activeSession = session;
     setData(next);
     setResult(null);
-    setView({ name: "session" });
+    navigate({ name: "session" });
   }
 
   function startWrongPractice(scopeKeys: string[]) {
@@ -160,7 +195,7 @@ export function App() {
       const { data: nd } = commitSession(data, s, summary);
       setData(nd);
       setResult({ session: s, done: s.done, summary });
-      setView({ name: "result" });
+      navigate({ name: "result" }, { replace: true });
     },
     revealFlip() {
       const s = data.activeSession;
@@ -179,7 +214,7 @@ export function App() {
         const { data: nd } = commitSession(res.data, res.session, summary);
         setData(nd);
         setResult({ session: res.session, done: res.session.done, summary });
-        setView({ name: "result" });
+        navigate({ name: "result" }, { replace: true });
       } else {
         const next = cloneData(res.data);
         next.activeSession = res.session;
@@ -220,12 +255,12 @@ export function App() {
       const { data: nd } = commitSession(res.data, res.session, res.summary);
       setData(nd);
       setResult({ session: res.session, done: res.done, summary: res.summary });
-      setView({ name: "result" });
+      navigate({ name: "result" }, { replace: true });
     },
     exitSession() {
       const s = data.activeSession;
-      if (s) setView({ name: "paper", paperId: s.paperId });
-      else setView({ name: "subjects" });
+      if (s) navigate({ name: "paper", paperId: s.paperId }, { replace: true });
+      else navigate({ name: "subjects" }, { replace: true });
     },
   };
 
@@ -356,40 +391,45 @@ export function App() {
   }
 
   function goBack() {
+    let target: View;
     switch (view.name) {
       case "subject":
-        go({ name: "subjects" });
+        target = { name: "subjects" };
         break;
       case "paper": {
         const subjectId = catalog.papersById.get(view.paperId)?.subjectId ?? catalog.subjects[0]?.id ?? "";
-        go({ name: "subject", subjectId });
+        target = { name: "subject", subjectId };
         break;
       }
       case "setup":
-        go({ name: "paper", paperId: view.paperId });
+        target = { name: "paper", paperId: view.paperId };
         break;
       case "session": {
         const s = data.activeSession;
-        if (s) go({ name: "paper", paperId: s.paperId });
-        else goHome();
+        target = s ? { name: "paper", paperId: s.paperId } : { name: "subjects" };
         break;
       }
       case "result":
-        if (result) go({ name: "paper", paperId: result.session.paperId });
-        else goHome();
+        target = result ? { name: "paper", paperId: result.session.paperId } : { name: "subjects" };
         break;
       case "wrongPaper":
-        go({ name: "wrongbook" });
+        target = { name: "wrongbook" };
         break;
       case "wrongbook":
       case "stats":
       case "history":
       case "settings":
-        goHome();
+        target = { name: "subjects" };
         break;
       default:
-        break;
+        return;
     }
+    const historyState = window.history.state as RouteHistoryState | null;
+    if (historyState?.mock && historyState.prev === viewPath(target) && window.history.length > 1) {
+      window.history.back();
+      return;
+    }
+    navigate(target, { replace: true });
   }
 
   function crumbItems(): Array<{ label: string; bold?: boolean }> {
@@ -467,7 +507,7 @@ export function App() {
   function resetAll() {
     setData(emptyData());
     setResult(null);
-    setView({ name: "subjects" });
+    navigate({ name: "subjects" }, { replace: true });
     notify("已清空本站全部记录。");
   }
 
@@ -491,7 +531,7 @@ export function App() {
     if (!nd) return false;
     setData(nd);
     setResult(null);
-    setView({ name: "subjects" });
+    navigate({ name: "subjects" });
     notify("备份已导入，记录已恢复。");
     return true;
   }
@@ -519,7 +559,7 @@ export function App() {
     data,
     catalog,
     onOpenSubject: (subjectId: string) => go({ name: "subject", subjectId }),
-    onResume: () => setView({ name: "session" }),
+    onResume: () => go({ name: "session" }),
   };
 
   function renderView() {
@@ -545,7 +585,7 @@ export function App() {
             paper={paper}
             data={data}
             onOpenSetup={(kind) => go({ name: "setup", paperId: paper.id, kind })}
-            onResume={() => setView({ name: "session" })}
+            onResume={() => go({ name: "session" })}
           />
         );
       }

@@ -74,7 +74,7 @@ function devLikesPlugin() {
 
 export default defineConfig({
   plugins: [preact(), copyMusicPlugin(), devLikesPlugin()],
-  base: "./",
+  base: "/",
   build: {
     rollupOptions: {
       input: {
