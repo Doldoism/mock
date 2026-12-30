@@ -3,7 +3,7 @@
 [![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 [![Site: mock.doldo.top](https://img.shields.io/badge/Doldo-mock-ef6a4c?labelColor=4e65a4)](https://mock.doldo.top/)
 
-**Doldo mocks**（浏览器标题 **Doldo科诨**）是一个纯前端的在线刷题与模拟考网站：打开浏览器就能用，无需注册登录，答题记录只保存在自己的设备上。
+**Doldo mocks**（浏览器标题 **Doldo科诨**）是一个以浏览器本地为主的在线刷题与模拟考网站：打开浏览器就能用，无需注册登录，答题记录只保存在自己的设备上。
 
 在线访问：**<https://mock.doldo.top/>**
 
@@ -18,6 +18,7 @@
 - **统计与记录**：已会 / 待巩固 / 未做、刷题首答正确率、章节进度，以及独立的练习记录页面。
 - **数据备份**：设置页可导出 / 导入 JSON 备份，也可以按试卷重置或清空全部记录。
 - **手机适配**：桌面和手机浏览器都能使用，手机上提供底部软键操作。
+- **点赞**：点亮爱心记录全站点赞数，也可以顺便留下称呼。
 
 ## 当前题库
 
@@ -25,7 +26,7 @@
 - **习思想**：《习近平新时代中国特色社会主义思想概论》相关练习，当前 1 套卷《习思想练习题》，共 18 章、233 题。
 - **测试学科（示例）**：2 套演示试卷，每套 6 题，用于展示多学科、多试卷结构。
 
-题库内容由项目内的 JSON 源文件生成，题型包括单选题和多选题，每道题附有答案与解析。后续如有新增学科或题库，会在本文件同步更新。
+题库内容由项目内的 JSON 源文件生成，支持单选、多选、填空与名词解释等题型。后续如有新增学科或题库，会在本文件同步更新。
 
 > 说明：本项目是个人学习用途的整理与练习工具，非官方产品。题目与解析如与课程教材或任课老师的要求不一致，请以官方教材和老师讲授为准。
 
@@ -33,14 +34,15 @@
 
 1. 打开 <https://mock.doldo.top/>。
 2. 在首页选择学科，再选择一套试卷进入练习台。
-3. 选择**顺序练习 / 翻卡速刷 / 随机练习**，按需配置章节、范围和题量后开始。
+3. 选择**刷题 / 翻卡速刷 / 模拟考**，按需配置章节、范围和题量后开始。
 4. 刷题时选好选项再点「确认答案」（或按 Enter）；答完可在结算页复盘，或进入错题本、统计、练习记录查看积累情况。
 5. 换设备或清理浏览器数据前，建议先在「设置」里导出一份 JSON 备份。
 
 ## 数据与隐私
 
-- 没有后端、账号和云同步；所有做题进度、错题、统计与设置都保存在当前浏览器的本地存储中。
-- 清除浏览器数据、换浏览器或换设备后，记录不会自动迁移；请用「设置 → 导出 / 导入」备份和恢复。
+- 不需要账号，也没有云同步；做题进度、错题、统计与设置保存在当前浏览器本地。
+- 全站点赞数与自愿填写的称呼存放在 Cloudflare D1，仅用于计数和后台查看，称呼不会公开展示；不点赞不影响使用。
+- 清除浏览器数据、换浏览器或换设备后，做题记录不会自动迁移；请用「设置 → 导出 / 导入」备份和恢复。
 - 站内「反馈」使用第三方表单服务提交你主动填写的内容；不填写即可正常使用全部刷题功能。
 
 ## 常见问题
@@ -64,7 +66,7 @@
 
 **Doldo mocks** is a local-first, browser-only multi-subject quiz and mock-exam platform for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, a Traditional Chinese Medicine Commodity Science subject with two papers (20 term definitions with graded hints, 14 fill-in-the-blank questions, 39 choice/fill-in knowledge exercises, and 58 single-choice 学习通 questions), and two small demo papers (6 questions each).
 
-It supports practice (sequential or random), timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or backend: all progress stays in your browser.
+It supports practice (sequential or random), timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or cloud sync: all study progress stays in your browser.
 
 Live site: <https://mock.doldo.top/>
 

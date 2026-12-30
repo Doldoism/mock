@@ -98,7 +98,7 @@ try {
   await wp.locator(".view-subjects").waitFor();
   await wp.locator(".softbar .soft-key.is-left").click();
   await wp.locator(".modal .menu-sheet").waitFor();
-  await wp.locator(".menu-sheet .menu-row").filter({ hasText: "设置" }).click();
+  await wp.locator(".menu-sheet .s60-item").filter({ hasText: "设置" }).click();
   await wp.locator(".view-settings").waitFor();
   await wp.getByRole("button", { name: "导出备份", exact: true }).click();
   await wp.getByRole("dialog").waitFor();

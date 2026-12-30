@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type {
   ActiveSession,
   CatalogView,
@@ -856,28 +856,38 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
   const phase = session.phase ?? "ask";
   const doneCount = session.done.filter((r) => !r.isRetry).length;
   const [leaving, setLeaving] = useState<null | "left" | "right">(null);
-  const [enterFrom, setEnterFrom] = useState<null | "left" | "right">(null);
+  const [entering, setEntering] = useState(false);
+  const rateTimer = useRef<number | null>(null);
 
   useEffect(() => {
     setLeaving(null);
     scrollTop();
-    if (!enterFrom) return;
-    const t = window.setTimeout(() => setEnterFrom(null), 420);
+    if (!entering) return;
+    const t = window.setTimeout(() => setEntering(false), 280);
     return () => window.clearTimeout(t);
   }, [entry?.entryId]);
 
+  useEffect(
+    () => () => {
+      if (rateTimer.current !== null) window.clearTimeout(rateTimer.current);
+    },
+    [],
+  );
+
   function rate(direction: "left" | "right") {
     if (leaving) return;
+    const apply = () => actions.rateFlip(direction === "left" ? "unknown" : "known");
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      actions.rateFlip(direction === "left" ? "unknown" : "known");
+      apply();
       return;
     }
     setLeaving(direction);
-    window.setTimeout(() => {
-      setEnterFrom(direction === "right" ? "left" : "right");
-      actions.rateFlip(direction === "left" ? "unknown" : "known");
-    }, 320);
+    rateTimer.current = window.setTimeout(() => {
+      rateTimer.current = null;
+      setEntering(true);
+      apply();
+    }, 340);
   }
 
   useEffect(() => {
@@ -928,8 +938,7 @@ function FlipView(props: { session: ActiveSession; catalog: CatalogView; actions
   if (isTerm(question)) cardClass.push("is-term");
   if (leaving === "left") cardClass.push("is-leaving-left");
   if (leaving === "right") cardClass.push("is-leaving-right");
-  if (enterFrom === "left") cardClass.push("is-entering-left");
-  if (enterFrom === "right") cardClass.push("is-entering-right");
+  if (entering) cardClass.push("is-arriving");
   const { lead, detail } = splitExplain(question.explanation);
   const map = isChoice(question) ? new Map(question.options.map((o) => [o.id, o.text])) : new Map<string, string>();
   const correct = isChoice(question) ? new Set(question.answer) : new Set<string>();

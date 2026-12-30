@@ -2021,66 +2021,77 @@ textarea.select-input {
   transform: translate(-4px, -4px);
 }
 
-/* ---------- 翻卡：滑出 + 新卡从对侧滑入 ---------- */
+/* ---------- 翻卡：当前卡沿方向划出，新卡正视方向淡入，正面翻背面轻翻揭示 ---------- */
 
 .flip-card.is-leaving-left {
-  transform: translateX(-58px) rotate(-1.2deg);
-  opacity: 0;
-  transition:
-    transform 0.24s cubic-bezier(0.4, 0, 0.7, 0.2),
-    opacity 0.24s ease;
+  animation: flipOutLeft 0.34s cubic-bezier(0.3, 0.05, 0.45, 1) both;
+  pointer-events: none;
 }
 
 .flip-card.is-leaving-right {
-  transform: translateX(58px) rotate(1.2deg);
-  opacity: 0;
-  transition:
-    transform 0.24s cubic-bezier(0.4, 0, 0.7, 0.2),
-    opacity 0.24s ease;
+  animation: flipOutRight 0.34s cubic-bezier(0.3, 0.05, 0.45, 1) both;
+  pointer-events: none;
 }
 
-.flip-card.is-entering-left {
-  animation: flipInLeft 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.flip-card.is-entering-right {
-  animation: flipInRight 0.28s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-@keyframes flipInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-26px);
-  }
-  to {
+@keyframes flipOutLeft {
+  0% {
     opacity: 1;
-    transform: none;
+    transform: translateX(0) rotate(0) scale(1);
+  }
+  58% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-138px) rotate(-3.4deg) scale(0.965);
   }
 }
 
-@keyframes flipInRight {
-  from {
-    opacity: 0;
-    transform: translateX(26px);
+@keyframes flipOutRight {
+  0% {
+    opacity: 1;
+    transform: translateX(0) rotate(0) scale(1);
   }
-  to {
+  58% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(138px) rotate(3.4deg) scale(0.965);
+  }
+}
+
+.flip-card.is-arriving {
+  animation: flipArrive 0.24s cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes flipArrive {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  100% {
     opacity: 1;
     transform: none;
   }
 }
 
 .flip-card.reveal {
-  animation: flipReveal 0.2s ease;
+  transform-origin: 50% 55%;
+  animation: flipReveal 0.26s cubic-bezier(0.2, 0.72, 0.28, 1) both;
 }
 
 @keyframes flipReveal {
-  from {
+  0% {
     opacity: 0;
-    transform: translateY(6px) scale(0.992);
+    transform: perspective(1100px) rotateX(64deg) translateY(7px) scale(0.985);
   }
-  to {
+  55% {
     opacity: 1;
-    transform: none;
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1100px) rotateX(0deg) translateY(0) scale(1);
   }
 }
 
@@ -2814,7 +2825,7 @@ textarea.select-input {
   opacity: 0.9;
 }
 
-/* ---------- 翻卡：操作栏吸底 + 更明显的滑出/滑入 ---------- */
+/* ---------- 翻卡：操作栏吸底 ---------- */
 
 .view-flip .flip-under {
   position: sticky;
@@ -2823,52 +2834,6 @@ textarea.select-input {
   margin: 0 -9999px;
   padding: 14px 9999px calc(18px + env(safe-area-inset-bottom, 0px));
   background: linear-gradient(180deg, rgba(251, 247, 238, 0) 0%, var(--paper) 42%);
-}
-
-.flip-card.is-leaving-left {
-  transform: translateX(-120px) rotate(-4deg) scale(0.97);
-  opacity: 0;
-  transition:
-    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0.2),
-    opacity 0.3s ease;
-}
-
-.flip-card.is-leaving-right {
-  transform: translateX(120px) rotate(4deg) scale(0.97);
-  opacity: 0;
-  transition:
-    transform 0.32s cubic-bezier(0.5, 0, 0.75, 0.2),
-    opacity 0.3s ease;
-}
-
-.flip-card.is-entering-left {
-  animation: flipInLeft2 0.36s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-.flip-card.is-entering-right {
-  animation: flipInRight2 0.36s cubic-bezier(0.2, 0.7, 0.3, 1) both;
-}
-
-@keyframes flipInLeft2 {
-  from {
-    opacity: 0;
-    transform: translateX(-84px) rotate(-2deg) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes flipInRight2 {
-  from {
-    opacity: 0;
-    transform: translateX(84px) rotate(2deg) scale(0.985);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* 软键中间橙键（翻卡「显示答案」/ 刷题反馈「下一题」） */
@@ -4383,4 +4348,676 @@ textarea.select-input {
   .term-answer-card {
     padding: 12px;
   }
+}
+
+/* ---------- 点赞：桌面左栏底部 / 手机菜单底栏 + 锚定命名气泡 ---------- */
+
+.like-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 12px 7px 9px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 2px 0 rgba(36, 53, 95, 0.06);
+  transition:
+    transform 0.14s ease,
+    border-color 0.14s ease,
+    background 0.18s ease;
+}
+
+.like-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--coral);
+}
+
+.like-btn:active {
+  transform: translateY(0);
+}
+
+.like-btn:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.like-btn.is-liked {
+  border-color: #f0c2b2;
+  background: #fffbf6;
+}
+
+.like-btn.is-busy {
+  cursor: progress;
+}
+
+.like-btn-menu {
+  min-height: 46px;
+}
+
+.like-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.like-label {
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.like-btn.is-liked .like-label {
+  color: #9f2f18;
+}
+
+.like-count {
+  font-size: 13.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--blue-deep);
+  white-space: nowrap;
+}
+
+.like-btn.is-liked .like-count {
+  color: #9f2f18;
+}
+
+.like-heart {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+}
+
+.like-heart svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.like-heart .lh-base {
+  fill: var(--blue-wash);
+  stroke: var(--blue);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  transition: opacity 0.16s ease;
+}
+
+.like-heart .lh-lit {
+  opacity: 0;
+  transform: scale(0.45);
+  transform-box: fill-box;
+  transform-origin: 50% 55%;
+  transition:
+    opacity 0.18s ease,
+    transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+}
+
+.like-heart .lh-fill {
+  stroke: #8f3320;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.like-heart .lh-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  opacity: 0.55;
+}
+
+.like-heart .lh-dot {
+  fill: #fff;
+  opacity: 0.7;
+}
+
+.like-heart.is-liked .lh-base {
+  opacity: 0;
+}
+
+.like-heart.is-liked .lh-lit {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.like-heart.is-burst {
+  animation: likeBeat 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.like-ring {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--coral);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.like-heart.is-burst .like-ring {
+  animation: likeRing 0.56s ease-out both;
+}
+
+.like-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px 0 0 -2px;
+  border-radius: 50%;
+  background: var(--coral);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.like-spark.s2,
+.like-spark.s3 {
+  background: #f5c65c;
+}
+
+.like-spark.s1 {
+  --tx: -12px;
+  --ty: -12px;
+}
+
+.like-spark.s2 {
+  --tx: 12px;
+  --ty: -10px;
+}
+
+.like-spark.s3 {
+  --tx: -11px;
+  --ty: 10px;
+}
+
+.like-spark.s4 {
+  --tx: 12px;
+  --ty: 10px;
+}
+
+.like-heart.is-burst .like-spark {
+  animation: likeSpark 0.56s ease-out both;
+}
+
+@keyframes likeBeat {
+  0% {
+    transform: scale(0.8);
+  }
+  38% {
+    transform: scale(1.2);
+  }
+  64% {
+    transform: scale(0.95);
+  }
+  82% {
+    transform: scale(1.04);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes likeRing {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+
+@keyframes likeSpark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.6);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(1);
+  }
+}
+
+.like-pop-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(27, 38, 72, 0.3);
+  animation: likeFade 0.16s ease both;
+}
+
+.like-pop {
+  position: fixed;
+  z-index: 121;
+  box-sizing: border-box;
+  padding: 15px 16px 14px;
+  background: var(--paper-hi);
+  border: 1.5px solid var(--blue-line);
+  border-radius: 16px;
+  box-shadow:
+    0 18px 38px -16px rgba(15, 23, 48, 0.55),
+    0 2px 0 rgba(36, 53, 95, 0.08);
+  color: var(--ink);
+  font-family: var(--ui);
+  animation: likePopAbove 0.18s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  transform-origin: var(--like-origin-x, 50%) 100%;
+}
+
+.like-pop.is-below {
+  animation-name: likePopBelow;
+  transform-origin: var(--like-origin-x, 50%) 0;
+}
+
+.like-pop::after {
+  content: "";
+  position: absolute;
+  bottom: -6.5px;
+  left: var(--arrow-left, 40px);
+  width: 11px;
+  height: 11px;
+  transform: translateX(-50%) rotate(45deg);
+  background: var(--paper-hi);
+  border-right: 1.5px solid var(--blue-line);
+  border-bottom: 1.5px solid var(--blue-line);
+}
+
+.like-pop.is-below::after {
+  bottom: auto;
+  top: -6.5px;
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1.5px solid var(--blue-line);
+  border-top: 1.5px solid var(--blue-line);
+}
+
+.like-pop-close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #9aa2b3;
+  font: inherit;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.like-pop-close:hover {
+  background: var(--paper-lo);
+  color: var(--ink-2);
+}
+
+.like-pop-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 5px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--coral-deep);
+}
+
+.like-pop-mark {
+  font-size: 12px;
+  line-height: 1;
+  color: #d08b79;
+}
+
+.like-pop-title {
+  margin: 0 0 6px;
+  padding-right: 24px;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.like-pop-sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink-2);
+}
+
+.like-pop-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.like-pop-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.like-pop-input::placeholder {
+  color: #7e889e;
+  font-weight: 500;
+}
+
+.like-pop-input:focus {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px var(--blue-wash);
+}
+
+.like-pop-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.like-pop-btn {
+  flex: 1 1 auto;
+  height: 42px;
+  padding: 0 10px;
+  border: 1.5px solid var(--line-2);
+  border-radius: 10px;
+  background: var(--paper-hi);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.like-pop-btn:hover {
+  border-color: var(--blue);
+  background: var(--blue-wash);
+}
+
+.like-pop-btn.secondary {
+  flex: 0 0 auto;
+  min-width: 62px;
+  padding: 0 14px;
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.like-pop-btn.secondary:hover {
+  border-color: var(--line-2);
+  background: var(--paper-lo);
+  color: var(--ink);
+}
+
+.like-pop-btn.primary {
+  flex: 1.3 1 auto;
+  border-color: var(--coral-deep);
+  background: var(--coral);
+  color: #fffdf8;
+  box-shadow: 0 2px 0 rgba(158, 58, 34, 0.22);
+}
+
+.like-pop-btn.primary:hover {
+  background: var(--coral-hi);
+  border-color: var(--coral-deep);
+}
+
+.like-pop-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.like-pop-btn:disabled:hover {
+  border-color: var(--coral-deep);
+  background: var(--coral);
+}
+
+.like-pop-btn:focus-visible,
+.like-pop-close:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+.like-pop-err {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 650;
+  line-height: 1.5;
+  color: #a53420;
+}
+
+@keyframes likeFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes likePopAbove {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes likePopBelow {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .like-heart,
+  .like-heart .lh-lit,
+  .like-btn,
+  .like-pop,
+  .like-pop-layer {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .like-ring,
+  .like-spark {
+    display: none;
+  }
+}
+
+/* ---------- 手机菜单：S60 三列图标功能表 ---------- */
+
+.modal {
+  animation-fill-mode: none;
+}
+
+.menu-sheet.s60-menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px 4px;
+  padding: 2px 0 4px;
+}
+
+.s60-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 98px;
+  padding: 9px 4px 8px;
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.12s ease,
+    background 0.14s ease,
+    border-color 0.14s ease,
+    box-shadow 0.14s ease;
+}
+
+.s60-item .s60-ic {
+  display: block;
+  width: 50px;
+  height: 50px;
+  transition: transform 0.1s ease;
+}
+
+.menu-sheet.s60-menu .menu-label {
+  flex: 0 0 auto;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.s60-item:not(.is-active):hover,
+.s60-item:not(.is-active):focus-visible {
+  background: var(--paper-hi);
+  border-color: var(--line);
+  box-shadow: 0 2px 0 rgba(36, 53, 95, 0.06);
+  outline: none;
+}
+
+.s60-item.is-active {
+  background: linear-gradient(180deg, #eef3fc 0%, #dfe8f7 100%);
+  border-color: var(--blue-line);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    0 2px 0 rgba(36, 53, 95, 0.08);
+}
+
+.s60-item.is-active .menu-label {
+  color: var(--blue-deep);
+}
+
+.s60-item.is-active::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--coral);
+  box-shadow: 0 0 0 1.5px rgba(255, 253, 248, 0.85);
+}
+
+.s60-item:active {
+  transform: translateY(1px) scale(0.95);
+  background: linear-gradient(180deg, #dce8fb 0%, #c9dbf4 100%);
+  border-color: var(--blue);
+  box-shadow: inset 0 2px 4px rgba(36, 53, 95, 0.14);
+}
+
+.s60-item:active .s60-ic {
+  transform: scale(0.92);
+}
+
+.s60-item.is-tapped {
+  transform: translateY(1px) scale(0.95);
+  background: linear-gradient(180deg, #dce8fb 0%, #c9dbf4 100%);
+  border-color: var(--blue);
+  box-shadow: inset 0 2px 4px rgba(36, 53, 95, 0.14);
+}
+
+.s60-item.is-tapped .s60-ic {
+  transform: scale(0.92);
+}
+
+.s60-item:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: -2px;
+}
+
+.menu-note {
+  margin: 0 0 8px;
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  text-align: right;
+  color: var(--ink-2);
+}
+
+.menu-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.menu-foot .like-btn-menu {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 150px;
+  min-height: 42px;
+  padding: 7px 14px 7px 9px;
+  gap: 7px;
+}
+
+.menu-row.is-tapped {
+  transform: translateY(-1px);
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.compact-row.is-tapped {
+  transform: translateY(-1px);
+  border-color: var(--coral);
+  background: var(--coral-wash);
+}
+
+.resume-card.is-tapped {
+  transform: translateY(-1px);
+  border-color: var(--coral);
+  box-shadow: 0 4px 0 rgba(36, 53, 95, 0.09);
 }

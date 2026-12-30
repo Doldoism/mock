@@ -19,9 +19,10 @@ import {
 } from "./lib/logic";
 import { emptyData, loadData, normalizeData, saveData } from "./lib/storage";
 import { Icon, IconSprite, type IconName } from "./components/icons";
-import { Dialog, SoftkeyBar } from "./components/ui";
+import { Dialog, SoftkeyBar, tapActivate } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { FeedbackDialog } from "./components/FeedbackDialog";
+import { LikeButton } from "./components/LikeButton";
 import { MocksWord } from "./components/BrandWordmark";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
@@ -678,8 +679,9 @@ export function App() {
         </nav>
 
         <div class="rail-foot">
+          <LikeButton variant="rail" onToast={notify} />
           <MusicPlayer variant="rail" />
-          <p class="rail-note">记录只保存在这台设备上</p>
+          <p class="rail-note">做题记录只保存在本机</p>
         </div>
       </aside>
 
@@ -732,21 +734,37 @@ export function App() {
       {hasOwnSoftkeys ? null : <SoftkeyBar left={{ label: "菜单", onClick: openMenu }} right={softRight} />}
 
       {menuOpen ? (
-        <Dialog title="菜单" onClose={() => setMenuOpen(false)}>
-          <div class="menu-sheet">
+        <Dialog
+          title="菜单"
+          onClose={() => setMenuOpen(false)}
+          footer={
+            <div class="menu-foot">
+              <LikeButton variant="menu" onToast={notify} />
+            </div>
+          }
+        >
+          <p class="menu-note">做题记录只保存在本机</p>
+          <div class="menu-sheet s60-menu" role="menu" aria-label="功能表">
             {navItems.map((item) => (
               <button
                 key={item.key}
                 type="button"
-                class="menu-row"
-                onClick={() => {
-                  setMenuOpen(false);
-                  openNavItem(item);
-                }}
+                role="menuitem"
+                class={`s60-item${activeNav === item.key ? " is-active" : ""}`}
+                aria-current={activeNav === item.key ? "page" : undefined}
+                onClick={(e) =>
+                  tapActivate(
+                    e.currentTarget as HTMLElement,
+                    () => {
+                      setMenuOpen(false);
+                      openNavItem(item);
+                    },
+                    180,
+                  )
+                }
               >
-                <Icon name={item.icon} class="menu-ic" />
+                <Icon name={item.icon} class="s60-ic" />
                 <span class="menu-label">{item.label}</span>
-                <Icon name="chevronRight" size={20} />
               </button>
             ))}
           </div>

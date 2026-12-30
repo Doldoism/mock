@@ -24,7 +24,7 @@ export function SubjectsView(props: {
       <div class="dot-rule" />
 
       {active ? (
-        <button type="button" class="resume-card" onClick={onResume}>
+        <button type="button" class="resume-card" onClick={(e) => tapActivate(e.currentTarget as HTMLElement, onResume)}>
           <span class="chip chip-coral">继续上次</span>
           <span class="resume-main">
             <strong>{active.paperTitle}</strong>
@@ -65,7 +65,7 @@ export function SubjectsView(props: {
           );
         })}
       </div>
-      <p class="footnote">记录只保存在这台设备上</p>
+      <p class="footnote">做题记录只保存在本机</p>
     </section>
   );
 }

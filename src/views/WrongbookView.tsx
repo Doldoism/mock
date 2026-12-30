@@ -1,6 +1,6 @@
 import { useState } from "preact/hooks";
 import type { AppData, CatalogView, Paper, Question } from "../types";
-import { Dialog, optionLetter, splitExplain, typeLabel } from "../components/ui";
+import { Dialog, optionLetter, splitExplain, tapActivate, typeLabel } from "../components/ui";
 import { ClozeAnswerList, ClozePrompt, TermTokens, plainStem } from "../components/QuestionBlocks";
 import { Icon } from "../components/icons";
 import { getQuestionState } from "../lib/logic";
@@ -130,7 +130,12 @@ export function WrongbookView(props: {
               <h2 class="group-title">{subject.name}</h2>
               <div class="menu-list">
                 {papers.map(({ paper, wrong }) => (
-                  <button key={paper.id} type="button" class="menu-row" onClick={() => props.onOpenPaper(paper.id)}>
+                  <button
+                    key={paper.id}
+                    type="button"
+                    class="menu-row"
+                    onClick={(e) => tapActivate(e.currentTarget as HTMLElement, () => props.onOpenPaper(paper.id))}
+                  >
                     <Icon name="wrongbook" class="row-ic" />
                     <span class="menu-row-main">
                       <strong class="menu-row-title">{paper.title}</strong>
@@ -210,7 +215,12 @@ export function WrongPaperView(props: {
                     {questions.map((q) => {
                       const status = getQuestionState(data, q.key) === "corrected" ? "已纠正" : "待巩固";
                       return (
-                        <button key={q.key} type="button" class="compact-row" onClick={() => setViewing(q)}>
+                        <button
+                          key={q.key}
+                          type="button"
+                          class="compact-row"
+                          onClick={(e) => tapActivate(e.currentTarget as HTMLElement, () => setViewing(q))}
+                        >
                           <span class="compact-no slab-dots" aria-hidden="true">
                             {q.sourceNo ? String(q.sourceNo).padStart(2, "0") : "·"}
                           </span>

@@ -1,7 +1,7 @@
 {
   "name": "mock",
   "private": true,
-  "version": "6.5.0",
+  "version": "6.5.1",
   "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
@@ -13,7 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "smoke": "node scripts/smoke-test.mjs && node scripts/smoke-extra.mjs && node scripts/smoke-tcm.mjs",
+    "smoke": "node scripts/smoke-test.mjs && node scripts/smoke-extra.mjs && node scripts/smoke-tcm.mjs && node scripts/smoke-like.mjs",
     "banks:check": "node scripts/validate-banks.mjs \"Xi Thought mocks\" && node scripts/validate-banks.mjs \"test-banks\" && node scripts/validate-banks.mjs \"Commoditylogy mocks\"",
     "banks:build": "node scripts/build-banks.mjs"
   },

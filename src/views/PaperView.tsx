@@ -80,7 +80,7 @@ export function PaperView(props: {
       <div class="dot-rule" />
 
       {active ? (
-        <button type="button" class="resume-card" onClick={props.onResume}>
+        <button type="button" class="resume-card" onClick={(e) => tapActivate(e.currentTarget as HTMLElement, props.onResume)}>
           <span class="chip chip-coral">继续上次</span>
           <span class="resume-main">
             <strong>{sessionModeLabel(active)}</strong>
