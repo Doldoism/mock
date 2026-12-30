@@ -553,7 +553,7 @@ export function App() {
   };
   const hasOwnSoftkeys =
     view.name === "session" && (data.activeSession?.kind === "flip" || data.activeSession?.kind === "practice");
-  const dictEnabled = view.name === "subjects" || view.name === "paper";
+  const dictEnabled = !(view.name === "session" && data.activeSession?.kind === "practice");
 
   const subjectsProps = {
     data,
