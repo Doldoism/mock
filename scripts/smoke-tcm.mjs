@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 
 const require = createRequire("E:/OpenCode Workspace/mock/package.json");
 const { chromium } = require("playwright-core");
@@ -19,6 +20,7 @@ const check = (cond, msg) => {
 const browser = await chromium.launch({ executablePath: EDGE, headless: true });
 try {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  await skipAnnouncements(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => m.type() === "error" && errors.push("console.error: " + m.text()));

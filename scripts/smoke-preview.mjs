@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 
 const require = createRequire("E:/OpenCode Workspace/mock/package.json");
 const { chromium } = require("playwright-core");
@@ -25,6 +26,7 @@ const browser = await chromium.launch({ executablePath: EDGE, headless: true });
 try {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    await skipAnnouncements(ctx);
     const page = await ctx.newPage();
     watchPage(page);
 
@@ -207,6 +209,7 @@ try {
 
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await skipAnnouncements(ctx);
     const page = await ctx.newPage();
     watchPage(page);
     await page.goto(BASE + "paper/zhongyao-shangpin-final/preview", { waitUntil: "networkidle" });
@@ -351,6 +354,7 @@ try {
   // 触屏点按全卷预览：先播放动效，再跳转
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+    await skipAnnouncements(ctx);
     const page = await ctx.newPage();
     watchPage(page);
     await page.goto(BASE + "paper/zhongyao-shangpin-final", { waitUntil: "networkidle" });

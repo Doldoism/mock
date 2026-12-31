@@ -1,6 +1,7 @@
 // v6.0 正式界面真实浏览器冒烟测试（桌面 1440 + 手机 390）。
 // 前置：npm run dev 在 5173 端口运行。
 import { chromium } from "playwright-core";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -94,6 +95,7 @@ async function openPaperDesktop(page, subjectIndex, paperIndex) {
 
 async function runDesktop(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 }, acceptDownloads: true });
+  await skipAnnouncements(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("desktop pageerror: " + e.message));
   page.on("console", (m) => m.type() === "error" && errors.push("desktop console.error: " + m.text()));
@@ -327,6 +329,7 @@ async function runDesktop(browser) {
 async function runMobile(browser) {
   log("手机 390×844 适配");
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  await skipAnnouncements(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("mobile pageerror: " + e.message));
   page.on("console", (m) => m.type() === "error" && errors.push("mobile console.error: " + m.text()));

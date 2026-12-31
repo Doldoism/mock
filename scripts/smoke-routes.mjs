@@ -1,4 +1,5 @@
 import { createRequire } from "node:module";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 
 const require = createRequire("E:/OpenCode Workspace/mock/package.json");
 const { chromium } = require("playwright-core");
@@ -14,6 +15,7 @@ const browser = await chromium.launch({ executablePath: EDGE, headless: true });
 try {
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    await skipAnnouncements(ctx);
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
     page.on("console", (m) => m.type() === "error" && errors.push("console.error: " + m.text()));
@@ -89,6 +91,7 @@ try {
   // 没有未完成会话时直接打开 /practice 回首页
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await skipAnnouncements(ctx);
     const page = await ctx.newPage();
     await page.goto(BASE + "practice", { waitUntil: "networkidle" });
     await page.locator(".view-subjects").waitFor();

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 
 const require = createRequire("E:/OpenCode Workspace/mock/package.json");
 const { chromium } = require("playwright-core");
@@ -69,6 +70,7 @@ try {
   // ---- 桌面端：暗→亮动效 → 动效后弹锚定气泡 → 留称呼 → 刷新保持 ----
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    await skipAnnouncements(ctx);
     const state = await mockLikes(ctx, 41);
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
@@ -135,6 +137,7 @@ try {
   // ---- 手机端：菜单底栏点赞 + 跳过留称呼 ----
   {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await skipAnnouncements(ctx);
     const state = await mockLikes(ctx, 42);
     const page = await ctx.newPage();
     page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
@@ -174,6 +177,7 @@ try {
   // ---- 后端未接通时的降级 ----
   {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+    await skipAnnouncements(ctx);
     await ctx.route("**/api/likes", (route) =>
       route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ error: "not_configured" }) }),
     );

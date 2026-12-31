@@ -1,5 +1,6 @@
 // 追加边界测试：随机刷题 vs 模拟考、随机刷题“下一轮”、微信导出引导。v6.0 正式界面。
 import { chromium } from "playwright-core";
+import { skipAnnouncements } from "./smoke-helpers.mjs";
 import fs from "node:fs";
 
 const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
@@ -39,6 +40,7 @@ const browser = await chromium.launch({ executablePath: EDGE, headless: true });
 try {
   // ---- 随机刷题：复测 + 下一轮 ----
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 960 } });
+  await skipAnnouncements(ctx);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push("pageerror: " + e.message));
   page.on("console", (m) => m.type() === "error" && errors.push("console.error: " + m.text()));
@@ -91,6 +93,7 @@ try {
     userAgent:
       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 MicroMessenger/8.0.50 NetType/WIFI Language/zh_CN",
   });
+  await skipAnnouncements(wx);
   const wp = await wx.newPage();
   wp.on("pageerror", (e) => errors.push("wx pageerror: " + e.message));
   wp.on("console", (m) => m.type() === "error" && errors.push("wx console.error: " + m.text()));

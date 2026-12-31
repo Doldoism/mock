@@ -22,6 +22,7 @@ import { Icon, IconSprite, type IconName } from "./components/icons";
 import { Dialog, SoftkeyBar, tapActivate } from "./components/ui";
 import { MusicPlayer } from "./components/MusicPlayer";
 import { FeedbackDialog } from "./components/FeedbackDialog";
+import { AnnouncementDialog } from "./components/AnnouncementDialog";
 import { LikeButton } from "./components/LikeButton";
 import { parseView, viewPath, type View } from "./lib/routes";
 import { MocksWord } from "./components/BrandWordmark";
@@ -828,6 +829,7 @@ export function App() {
       ) : null}
 
       <FeedbackDialog open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />
+      <AnnouncementDialog />
 
       {toast ? (
         <div class="toast" role="status">
