@@ -4,6 +4,7 @@ export type View =
   | { name: "subjects" }
   | { name: "subject"; subjectId: string }
   | { name: "paper"; paperId: string }
+  | { name: "preview"; paperId: string }
   | { name: "setup"; paperId: string; kind: PracticeKind; chapterKey?: string }
   | { name: "session" }
   | { name: "result" }
@@ -37,6 +38,8 @@ export function viewPath(view: View): string {
       return `/subject/${encodeURIComponent(view.subjectId)}`;
     case "paper":
       return `/paper/${encodeURIComponent(view.paperId)}`;
+    case "preview":
+      return `/paper/${encodeURIComponent(view.paperId)}/preview`;
     case "setup": {
       const base = `/paper/${encodeURIComponent(view.paperId)}/setup/${view.kind}`;
       return view.chapterKey ? `${base}?chapter=${encodeURIComponent(view.chapterKey)}` : base;
@@ -85,6 +88,10 @@ export function parseView(pathname: string, search: string, ctx: RouteContext): 
 
   if (parts.length === 2 && parts[0] === "paper") {
     return ctx.catalog.papersById.has(parts[1]) ? { name: "paper", paperId: parts[1] } : null;
+  }
+
+  if (parts.length === 3 && parts[0] === "paper" && parts[2] === "preview") {
+    return ctx.catalog.papersById.has(parts[1]) ? { name: "preview", paperId: parts[1] } : null;
   }
 
   if (parts.length === 4 && parts[0] === "paper" && parts[2] === "setup") {

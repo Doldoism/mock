@@ -28,6 +28,7 @@ import { MocksWord } from "./components/BrandWordmark";
 import { SubjectsView } from "./views/SubjectsView";
 import { SubjectView } from "./views/SubjectView";
 import { PaperView } from "./views/PaperView";
+import { PaperPreviewView } from "./views/PaperPreviewView";
 import { SetupView } from "./views/SetupView";
 import { SessionView, type SessionActions } from "./views/SessionView";
 import { ResultView, type ResultButton } from "./views/ResultView";
@@ -401,6 +402,9 @@ export function App() {
         target = { name: "subject", subjectId };
         break;
       }
+      case "preview":
+        target = { name: "paper", paperId: view.paperId };
+        break;
       case "setup":
         target = { name: "paper", paperId: view.paperId };
         break;
@@ -442,6 +446,10 @@ export function App() {
         const paper = catalog.papersById.get(view.paperId);
         return [{ label: "学科" }, { label: paper?.subjectName ?? "学科" }, { label: "练习台", bold: true }];
       }
+      case "preview": {
+        const paper = catalog.papersById.get(view.paperId);
+        return [{ label: "练习台" }, { label: paper?.title ?? "试卷" }, { label: "全卷预览", bold: true }];
+      }
       case "setup": {
         const paper = catalog.papersById.get(view.paperId);
         return [{ label: "练习台" }, { label: paper?.title ?? "试卷" }, { label: kindTitle(view.kind), bold: true }];
@@ -479,6 +487,8 @@ export function App() {
         return "学科";
       case "paper":
         return "练习台";
+      case "preview":
+        return "全卷预览";
       case "setup":
         return kindTitle(view.kind);
       case "session": {
@@ -585,9 +595,15 @@ export function App() {
             paper={paper}
             data={data}
             onOpenSetup={(kind) => go({ name: "setup", paperId: paper.id, kind })}
+            onOpenPreview={() => go({ name: "preview", paperId: paper.id })}
             onResume={() => go({ name: "session" })}
           />
         );
+      }
+      case "preview": {
+        const paper = catalog.papersById.get(view.paperId);
+        if (!paper) return null;
+        return <PaperPreviewView key={paper.id} paper={paper} />;
       }
       case "setup": {
         const paper = catalog.papersById.get(view.paperId);

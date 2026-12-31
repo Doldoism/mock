@@ -21,6 +21,7 @@
   --blue-deep: #33497f;
   --blue-night: #24355f;
   --blue-wash: #e9eef8;
+  --blue-soft: #f2f5fa;
   --blue-line: #c3cee5;
 
   --coral: #ef6a4c;
@@ -727,7 +728,7 @@ p {
 }
 
 .chip-blue {
-  background: var(--blue-wash);
+  background: var(--blue-soft);
   color: var(--blue-deep);
   border: 1px solid var(--blue-line);
 }

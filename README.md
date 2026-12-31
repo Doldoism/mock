@@ -14,6 +14,7 @@
 - **刷题**：顺序练习、随机练习，支持按章节、范围和题量配置。
 - **模拟考**：随机或顺序组卷，答题卡可跳题、改答案，交卷后统一判分。
 - **翻卡速刷**：正面看题、背面答案与解析，用「不会 / 会」自评。
+- **全卷预览**：在练习台点「全卷预览」即可按章节通读整卷题目、答案与解析；桌面左侧目录、手机横向章节条，支持 70%–130% 字号调节，内容只在预览框内滚动。
 - **错题与复测**：答错后隔 3 道其他题安排复测，错题进入错题本，可回顾、重练。
 - **统计与记录**：已会 / 待巩固 / 未做、刷题首答正确率、章节进度，以及独立的练习记录页面。
 - **数据备份**：设置页可导出 / 导入 JSON 备份，也可以按试卷重置或清空全部记录。
@@ -34,7 +35,7 @@
 
 1. 打开 <https://mock.doldo.top/>。
 2. 在首页选择学科，再选择一套试卷进入练习台。
-3. 选择**刷题 / 翻卡速刷 / 模拟考**，按需配置章节、范围和题量后开始。
+3. 选择**刷题 / 翻卡速刷 / 模拟考**，按需配置章节、范围和题量后开始；想先看一遍整卷，可以点练习台里的「全卷预览」。
 4. 刷题时选好选项再点「确认答案」（或按 Enter）；答完可在结算页复盘，或进入错题本、统计、练习记录查看积累情况。
 5. 也可以直接打开学科或试卷地址，例如 `https://mock.doldo.top/subject/zhongyao-shangpin`。
 6. 换设备或清理浏览器数据前，建议先在「设置」里导出一份 JSON 备份。
@@ -67,7 +68,7 @@
 
 **Doldo mocks** is a local-first, browser-only multi-subject quiz and mock-exam platform for Chinese-language course question banks. It currently includes one 233-question bank across 18 chapters for *Xi Jinping Thought on Socialism with Chinese Characteristics for a New Era*, a Traditional Chinese Medicine Commodity Science subject with two papers (20 term definitions with graded hints, 14 fill-in-the-blank questions, 39 choice/fill-in knowledge exercises, and 58 single-choice 学习通 questions), and two small demo papers (6 questions each).
 
-It supports practice (sequential or random), timed mock exams, flashcards, spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or cloud sync: all study progress stays in your browser.
+It supports practice (sequential or random), timed mock exams, flashcards, a full-paper preview with chapter navigation and adjustable text size (70%–130%), spaced retries, a wrong-question book, answer sheets, statistics, practice history, and local JSON backup/import. There is no account or cloud sync: all study progress stays in your browser.
 
 Live site: <https://mock.doldo.top/>
 
@@ -97,7 +98,7 @@ npm run smoke      # 真实浏览器冒烟测试（需本地 Windows + Edge + 51
 - `scripts/bank-sources.json`：学科 → 试卷 → 源文件清单。
 - `scripts/build-banks.mjs`：构建前校验并生成 `src/generated/catalog.json`。
 - `src/app.tsx`：应用状态机与页面切换。
-- `src/views/`：学科、试卷、练习台、做题、结算、错题本、统计、练习记录、设置等页面。
+- `src/views/`：学科、试卷、练习台、全卷预览、做题、结算、错题本、统计、练习记录、设置等页面。
 - `src/lib/`：练习逻辑、存储、统计与单元测试。
 - `src/components/`：图标、弹窗、字标、音乐播放器、反馈表单等组件。
 - `music/`：播放器静态资源；`public/favicon.svg`：站点图标。

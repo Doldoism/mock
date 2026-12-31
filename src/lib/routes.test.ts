@@ -9,6 +9,9 @@ describe("视图路径", () => {
     expect(viewPath({ name: "subjects" })).toBe("/");
     expect(viewPath({ name: "subject", subjectId: "zhongyao-shangpin" })).toBe("/subject/zhongyao-shangpin");
     expect(viewPath({ name: "paper", paperId: "zhongyao-shangpin-final" })).toBe("/paper/zhongyao-shangpin-final");
+    expect(viewPath({ name: "preview", paperId: "zhongyao-shangpin-final" })).toBe(
+      "/paper/zhongyao-shangpin-final/preview",
+    );
     expect(viewPath({ name: "session" })).toBe("/practice");
     expect(viewPath({ name: "settings" })).toBe("/settings");
     expect(viewPath({ name: "setup", paperId: "demo-paper-1", kind: "exam" })).toBe("/paper/demo-paper-1/setup/exam");
@@ -27,8 +30,13 @@ describe("视图路径", () => {
       name: "paper",
       paperId: "zhongyao-shangpin-final",
     });
+    expect(parseView("/paper/zhongyao-shangpin-final/preview", "", ctx())).toEqual({
+      name: "preview",
+      paperId: "zhongyao-shangpin-final",
+    });
     expect(parseView("/subject/not-exist", "", ctx())).toBeNull();
     expect(parseView("/paper/not-exist", "", ctx())).toBeNull();
+    expect(parseView("/paper/not-exist/preview", "", ctx())).toBeNull();
     expect(parseView("/unknown/path", "", ctx())).toBeNull();
   });
 

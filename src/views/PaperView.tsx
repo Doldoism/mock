@@ -22,6 +22,7 @@ export function PaperView(props: {
   paper: Paper;
   data: AppData;
   onOpenSetup: (kind: Mode) => void;
+  onOpenPreview: () => void;
   onResume: () => void;
 }) {
   const { paper, data } = props;
@@ -46,6 +47,23 @@ export function PaperView(props: {
             {typeLabels.length > 0 ? <span class="chip chip-coral">{typeLabels.join(" · ")}</span> : null}
           </div>
         </div>
+        <button
+          type="button"
+          class="preview-entry"
+          aria-label={`全卷预览：${paper.title}，共 ${paper.questions.length} 题，含答案与解析`}
+          onClick={(e) => tapActivate(e.currentTarget as HTMLElement, props.onOpenPreview)}
+        >
+          <span class="pe-ic">
+            <Icon name="eye" />
+          </span>
+          <span class="pe-text">
+            <strong>全卷预览</strong>
+            <small>题目 · 答案 · 解析</small>
+          </span>
+          <span class="pe-go" aria-hidden="true">
+            <Icon name="arrow" />
+          </span>
+        </button>
         <div class="progress-mini" aria-label="练习进度">
           <div class="pm-row">
             <span class="pm-item pm-known">
