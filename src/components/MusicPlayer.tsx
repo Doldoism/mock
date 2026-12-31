@@ -1,4 +1,4 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Icon } from "./icons";
 import { lyricAt, parseLrc, type LyricLine } from "../lib/lyrics";
 
@@ -110,6 +110,15 @@ export function MusicPlayer(props: {
   onToggleCollapse?: () => void;
 }) {
   const [, force] = useState(0);
+  const collapsed = props.variant === "mobile" && !!props.collapsed;
+  const titleBoxRef = useRef<HTMLSpanElement>(null);
+  const titleTextRef = useRef<HTMLSpanElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [marquee, setMarquee] = useState<{ on: boolean; shift: number; dur: number }>({
+    on: false,
+    shift: 0,
+    dur: 0,
+  });
   useEffect(() => {
     void boot();
     const fn = () => force((n) => n + 1);
@@ -119,6 +128,54 @@ export function MusicPlayer(props: {
     };
   }, []);
   const s = snap();
+  useEffect(() => {
+    if (!collapsed) {
+      setMarquee((prev) => (prev.on ? { on: false, shift: 0, dur: 0 } : prev));
+      return;
+    }
+    const measure = () => {
+      const card = cardRef.current;
+      const box = titleBoxRef.current;
+      const text = titleTextRef.current;
+      if (!card || !box || !text) return;
+      // 窄屏上收起卡按品牌行实际右缘收缩，始终留出至少几像素间隙
+      const topbar = card.closest(".topbar");
+      const brand = topbar?.querySelector(".m-brand");
+      const topRight = topbar ? topbar.getBoundingClientRect().right : window.innerWidth;
+      const brandRight = brand ? brand.getBoundingClientRect().right : 0;
+      const avail = topRight - 8 - 4 - brandRight;
+      card.style.width = `${Math.min(200, Math.max(100, Math.ceil(avail)))}px`;
+      const overflow = text.scrollWidth - box.clientWidth;
+      // 只要有字符被截断就滚动
+      const on = overflow > 1;
+      const shift = on ? Math.ceil(overflow) : 0;
+      const dur = on ? Math.min(9, Math.max(3.2, 1.4 + shift / 12)) : 0;
+      setMarquee((prev) =>
+        prev.on === on && prev.shift === shift && Math.abs(prev.dur - dur) < 0.05 ? prev : { on, shift, dur },
+      );
+    };
+    measure();
+    const raf = window.requestAnimationFrame(measure);
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && cardRef.current) ro.observe(cardRef.current);
+    const topbar = cardRef.current?.closest(".topbar");
+    if (ro && topbar) ro.observe(topbar);
+    window.addEventListener("resize", measure);
+    let alive = true;
+    document.fonts?.ready
+      .then(() => {
+        if (alive) measure();
+      })
+      .catch(() => {});
+    const timer = window.setTimeout(measure, 320);
+    return () => {
+      alive = false;
+      window.cancelAnimationFrame(raf);
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+      window.clearTimeout(timer);
+    };
+  }, [collapsed, s.track?.title]);
   if (!s.track) return null;
   const pct = s.duration > 0 ? Math.min(100, (s.current / s.duration) * 100) : 0;
   const togglePlay = () => (s.playing ? audio.pause() : audio.play().catch(() => {}));
@@ -218,14 +275,25 @@ export function MusicPlayer(props: {
     );
   }
 
-  const collapsed = !!props.collapsed;
   return (
     <>
       {collapsed ? (
-        <div class="mm-collapsed" aria-label="音乐播放器（收起）">
+        <div class="mm-collapsed" ref={cardRef} aria-label="音乐播放器（收起）">
           <div class="mmc-row">
             <img class="mm-cover" src={url(s.track.cover)} alt={`${s.track.title} 封面`} />
-            <span class="mmc-title">{s.track.title}</span>
+            <span class={`mmc-title${marquee.on ? " is-scrolling" : ""}`} ref={titleBoxRef} title={s.track.title}>
+              <span
+                class="mmc-title-text"
+                ref={titleTextRef}
+                style={
+                  marquee.on
+                    ? ({ "--mmc-shift": `-${marquee.shift}px`, "--mmc-dur": `${marquee.dur}s` } as Record<string, string>)
+                    : undefined
+                }
+              >
+                {s.track.title}
+              </span>
+            </span>
             <button
               type="button"
               class="mm-btn mm-play"

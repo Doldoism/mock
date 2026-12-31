@@ -340,6 +340,31 @@ async function runMobile(browser) {
   await page.locator(".mm-toggle").click();
   check((await page.locator(".mm-collapsed").count()) === 1, "手机播放器未收起");
   check(await page.locator(".music-mobile").isHidden(), "展开态播放条未隐藏");
+  const collapseGap = await page.evaluate(() => {
+    const brand = document.querySelector(".m-brand").getBoundingClientRect();
+    const card = document.querySelector(".mm-collapsed").getBoundingClientRect();
+    return card.left - brand.right;
+  });
+  check(collapseGap >= 1, `手机收起态播放卡与品牌行至少留 1px 间隙（实际 ${collapseGap.toFixed(1)}px）`);
+  await page.setViewportSize({ width: 280, height: 844 });
+  await page.waitForTimeout(500);
+  const marquee = await page.evaluate(() => {
+    const box = document.querySelector(".mmc-title");
+    const text = document.querySelector(".mmc-title-text");
+    if (!box || !text) return { overflow: 0, name: "" };
+    return {
+      overflow: text.scrollWidth - box.clientWidth,
+      name: getComputedStyle(text).animationName,
+    };
+  });
+  check(marquee.overflow > 6 && marquee.name === "mmcMarquee", "窄屏歌名截断时启用缓慢来回滚动");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  const marqueeOff = await page.evaluate(() => {
+    const text = document.querySelector(".mmc-title-text");
+    return text ? !text.classList.contains("is-scrolling") : true;
+  });
+  check(marqueeOff, "宽度恢复后歌名滚动关闭");
   await page.locator(".mm-collapsed .mm-toggle").click();
   await page.waitForTimeout(120);
   check((await page.locator(".mm-collapsed").count()) === 0, "手机播放器未展开");

@@ -1,6 +1,14 @@
 {
   "tracks": [
     {
+      "title": "Happy New Year",
+      "artist": "范晓萱/IPIS",
+      "duration": 258.650500,
+      "audio": "范晓萱 IPIS - Happy New Year.mp3",
+      "cover": "cover-merryxmas.jpg",
+      "lrc": "范晓萱 IPIS - Happy New Year.lrc"
+    },
+    {
       "title": "两个人的下雪天",
       "artist": "许慧欣",
       "album": "快乐为主",

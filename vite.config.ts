@@ -75,6 +75,10 @@ function devLikesPlugin() {
 export default defineConfig({
   plugins: [preact(), copyMusicPlugin(), devLikesPlugin()],
   base: "/",
+  server: {
+    // 音乐资源在播放器里可能被占用（Windows EBUSY），不需要 Vite 监听
+    watch: { ignored: ["**/music/**"] },
+  },
   build: {
     rollupOptions: {
       input: {

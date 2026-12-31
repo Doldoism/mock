@@ -3688,6 +3688,7 @@ textarea.select-input {
       0 2px 0 rgba(20, 30, 60, 0.22);
   }
 
+  /* 收起态小卡宽度由组件按品牌行右缘动态收缩，保证最小间隙；这里只保留兜底样式 */
   .mmc-row {
     display: flex;
     align-items: center;
@@ -3705,26 +3706,57 @@ textarea.select-input {
   .mmc-title {
     flex: 1 1 auto;
     min-width: 0;
+    display: block;
     font-size: 12px;
     font-weight: 700;
     line-height: 1.2;
     color: var(--dot);
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
     text-shadow: 0 1px 0 rgba(20, 30, 60, 0.35);
+  }
+
+  /* 歌名在窄屏被截断时缓慢来回滚动；不截断则静止 */
+  .mmc-title-text {
+    display: inline-block;
+    vertical-align: bottom;
+    white-space: nowrap;
+  }
+
+  .mmc-title.is-scrolling .mmc-title-text {
+    animation: mmcMarquee var(--mmc-dur, 6s) ease-in-out infinite alternate;
+    will-change: transform;
+  }
+
+  @keyframes mmcMarquee {
+    0%,
+    18% {
+      transform: translateX(0);
+    }
+
+    82%,
+    100% {
+      transform: translateX(var(--mmc-shift, -40px));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mmc-title.is-scrolling .mmc-title-text {
+      animation: none;
+      transform: none;
+    }
   }
 
   .mm-collapsed .mm-play {
     flex: 0 0 auto;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
     border: 1.5px solid rgba(252, 251, 247, 0.65);
   }
 
   .mm-collapsed .mm-play .ic {
-    width: 11px;
-    height: 11px;
+    width: 10px;
+    height: 10px;
   }
 
   .mm-collapsed .mm-toggle {
