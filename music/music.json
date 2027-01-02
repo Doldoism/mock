@@ -1,6 +1,14 @@
 {
   "tracks": [
     {
+      "title": "绿色的旋律",
+      "artist": "陈洁丽",
+      "duration": 218.520000,
+      "audio": "陈洁丽 - 绿色的旋律.mp3",
+      "cover": "cover-GGBond.jpg",
+      "lrc": "陈洁丽 - 绿色的旋律.lrc"
+    },
+    {
       "title": "Happy New Year",
       "artist": "范晓萱/IPIS",
       "duration": 258.650500,
